@@ -43,6 +43,12 @@ async function CasesContent() {
           ))}
         </ul>
       )}
+      <p className="mt-6">
+        Belum hafal nama komponennya?{" "}
+        <Link href="/belajar" className="link">
+          Pelajari part rem dulu
+        </Link>
+      </p>
     </Page>
   );
 }

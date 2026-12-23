@@ -3,7 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import { logout } from "@/app/masuk/actions";
 import { getCurrentUser, homePathFor } from "@/lib/session";
 
-export type HeaderSection = "home" | "login";
+export type HeaderSection = "learn" | "home" | "login";
 
 export function SiteHeader({ current }: { current?: HeaderSection }) {
   return (
@@ -13,6 +13,9 @@ export function SiteHeader({ current }: { current?: HeaderSection }) {
           BengKelas
         </Link>
         <nav aria-label="Menu utama" className="flex items-stretch gap-4 sm:gap-6">
+          <NavLink href="/belajar" isCurrent={current === "learn"}>
+            Belajar<span className="hidden sm:inline">&nbsp;part</span>
+          </NavLink>
           <Suspense fallback={<LoginLink current={current} />}>
             <AccountLinks current={current} />
           </Suspense>
