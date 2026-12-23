@@ -57,7 +57,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
   const panelProps = { state, selected, feedback, isSaving, onSelect: setSelected, onSubmit: submit };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col landscape:flex-row">
       <div className="min-h-0 flex-1">
         <BrakeView
           selected={selected}
@@ -66,7 +66,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
           onSelect={setSelected}
         />
       </div>
-      <div className="flex h-[48%] flex-col border-t border-line lg:h-auto lg:w-96 lg:border-t-0 lg:border-l">
+      <div className="flex h-[48%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
         <PhaseTabs active={phase} onChange={changePhase} />
         <PhasePanel phase={phase} limits={limits} {...panelProps} />
       </div>

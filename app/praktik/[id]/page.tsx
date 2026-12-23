@@ -26,11 +26,11 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
 
   return (
     <main className="flex h-dvh flex-col">
-      <header className="border-b border-line px-4 py-2">
+      <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-1">
+        <h1 className="text-lg leading-tight">{attempt.case.complaint}</h1>
         <Link href="/kasus" className="inline-flex min-h-12 items-center font-semibold underline">
-          Keluar
+          Kembali
         </Link>
-        <h1 className="text-xl">{attempt.case.complaint}</h1>
       </header>
       <Workspace
         attemptId={attempt.id}
