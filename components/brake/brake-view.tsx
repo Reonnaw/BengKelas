@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import { catchError } from "next/error";
 import { useRef } from "react";
-import type { BrakeCanvasProps } from "./brake-canvas";
 import type { CameraHandle } from "./camera-controls";
+import type { InteractiveCanvasProps } from "./interactive-canvas";
 
-const BrakeCanvas = dynamic(() => import("./brake-canvas"), {
+const InteractiveCanvas = dynamic(() => import("./interactive-canvas"), {
   ssr: false,
   loading: () => (
     <p role="status" className="p-4 text-muted">
@@ -34,13 +34,13 @@ const CAMERA_BUTTONS: { symbol: string; label: string; move: (camera: CameraHand
   { symbol: "−", label: "Perkecil", move: (camera) => camera.zoom(1 / 0.85) },
 ];
 
-export function BrakeView(props: Omit<BrakeCanvasProps, "cameraRef">) {
+export function BrakeView(props: Omit<InteractiveCanvasProps, "cameraRef">) {
   const cameraRef = useRef<CameraHandle>(null);
 
   return (
     <div className="relative h-full bg-panel">
       <BrakeErrorBoundary>
-        <BrakeCanvas {...props} cameraRef={cameraRef} />
+        <InteractiveCanvas {...props} cameraRef={cameraRef} />
         <div role="group" aria-label="Sudut pandang" className="absolute bottom-2 left-4 flex gap-1">
           {CAMERA_BUTTONS.map(({ symbol, label, move }) => (
             <button

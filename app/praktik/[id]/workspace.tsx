@@ -62,7 +62,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
         <BrakeView
           selected={selected}
           removed={state.removed}
-          measured={findLatestMeasurement(steps)}
+          replaced={state.replaced}
           onSelect={setSelected}
         />
       </div>
@@ -87,13 +87,6 @@ function PhasePanel({ phase, limits, ...props }: PanelProps & { phase: Phase; li
     case "Pasang":
       return <MovePanel direction="INSTALL" {...props} />;
   }
-}
-
-/** Alat ukur hanya terlihat jika mengukur adalah langkah terakhir. */
-function findLatestMeasurement(steps: StepRecord[]) {
-  const last = steps.at(-1);
-  if (last?.type !== "MEASURE" || !last.accepted || !last.component) return null;
-  return { component: last.component, stepNumber: last.number };
 }
 
 function toFeedback(result: Awaited<ReturnType<typeof submitStep>>): Feedback {

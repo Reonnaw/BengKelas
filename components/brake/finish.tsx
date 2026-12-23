@@ -1,0 +1,100 @@
+import type { ThreeElements } from "@react-three/fiber";
+import { createContext, use } from "react";
+import { CanvasTexture, RepeatWrapping, type Side } from "three";
+
+/** Tampilan satu komponen. `ghost` membuatnya tembus pandang supaya komponen di dalamnya terlihat. */
+export type PartLook = "normal" | "selected" | "ghost";
+
+export const PartLookContext = createContext<PartLook>("normal");
+
+const SELECTED_COLOR = "#f2b705";
+
+/** Butiran halus supaya logam cor dan kampas tidak terlihat seperti plastik. */
+function createGrainTexture() {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const image = context.createImageData(size, size);
+    for (let i = 0; i < image.data.length; i += 4) {
+      const shade = 130 + Math.random() * 125;
+      image.data.set([shade, shade, shade, 255], i);
+    }
+    context.putImageData(image, 0, 0);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(2, 2);
+  return texture;
+}
+
+/** Garis melingkar bekas gesekan kampas di permukaan cakram. */
+function createBrushedTexture(discRadius: number) {
+  const size = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#d6d6d6";
+    context.fillRect(0, 0, size, size);
+    for (let radius = 0; radius < size / 2; radius += 1.5) {
+      const shade = Math.round(150 + Math.random() * 105);
+      context.strokeStyle = `rgba(${shade}, ${shade}, ${shade}, 0.4)`;
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
+      context.stroke();
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.repeat.set(1 / (discRadius * 2), 1 / (discRadius * 2));
+  texture.offset.set(0.5, 0.5);
+  texture.anisotropy = 4;
+  return texture;
+}
+
+const grain = createGrainTexture();
+const brushed = createBrushedTexture(1.6);
+
+/** Semua bahan memakai abu netral. Bedanya hanya di kilap dan tekstur. */
+const FINISHES = {
+  castMetal: { color: "#a6a8a7", metalness: 0.7, roughness: 0.5, bumpMap: grain, bumpScale: 0.6 },
+  brushedMetal: { color: "#e2e4e3", metalness: 0.75, roughness: 0.55, roughnessMap: brushed, map: brushed },
+  steel: { color: "#8f9190", metalness: 0.85, roughness: 0.35 },
+  darkSteel: { color: "#565857", metalness: 0.7, roughness: 0.45 },
+  chrome: { color: "#e6e9e8", metalness: 1, roughness: 0.14 },
+  rubber: { color: "#2a2b2b", metalness: 0, roughness: 0.8 },
+  friction: { color: "#4b4c4c", metalness: 0.05, roughness: 1, bumpMap: grain, bumpScale: 2 },
+} as const;
+
+export type Finish = keyof typeof FINISHES;
+
+type SolidProps = ThreeElements["mesh"] & { finish: Finish; flatShading?: boolean; side?: Side };
+
+/** Satu benda padat dengan bahan yang mengikuti tampilan komponennya. */
+export function Solid({ finish, flatShading, side, ...mesh }: SolidProps) {
+  const look = use(PartLookContext);
+  const shared = { flatShading, side };
+
+  return (
+    <mesh castShadow={look !== "ghost"} receiveShadow={look !== "ghost"} {...mesh}>
+      {look === "selected" && (
+        <meshStandardMaterial
+          {...shared}
+          color={SELECTED_COLOR}
+          roughness={0.8}
+          envMapIntensity={0.4}
+          toneMapped={false}
+        />
+      )}
+      {look === "ghost" && (
+        <meshStandardMaterial {...shared} color="#8b918e" transparent opacity={0.17} depthWrite={false} />
+      )}
+      {look === "normal" && <meshStandardMaterial {...shared} {...FINISHES[finish]} />}
+    </mesh>
+  );
+}
