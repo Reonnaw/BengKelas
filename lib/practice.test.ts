@@ -107,3 +107,18 @@ test("part hanya bisa diganti setelah diagnosis dan setelah dilepas", () => {
   assert.equal(statusAfter(diagnose, removeDisc), "accepted");
   assert.equal(statusAfter(diagnose, removeDisc, replaceDisc), "ignored");
 });
+
+test("kasus baru bisa diselesaikan setelah diagnosis dan semua komponen terpasang", () => {
+  const diagnose: StepInput = { type: "DIAGNOSE", diagnosis: "DISC_WORN", evidence: ["DISC"] };
+  const installCaliper: StepInput[] = [
+    { type: "INSTALL", component: "CALIPER_BODY" },
+    { type: "INSTALL", component: "CALIPER_BOLTS" },
+    { type: "INSTALL", component: "PAD_PIN" },
+  ];
+  const statusAfter = (...steps: StepInput[]) =>
+    judgeStep(replaySteps(run(...steps)), { type: "FINISH" }).status;
+
+  assert.equal(statusAfter(), "ignored");
+  assert.equal(statusAfter(...removeCaliper, measureDisc, diagnose), "ignored");
+  assert.equal(statusAfter(...removeCaliper, measureDisc, diagnose, ...installCaliper), "accepted");
+});

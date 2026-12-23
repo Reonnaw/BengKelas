@@ -1,0 +1,80 @@
+import type { Component, Diagnosis, Tool } from "../generated/prisma/enums.ts";
+import { replaySteps, type StepRecord } from "./practice.ts";
+
+export type AnswerKey = {
+  correctDiagnosis: Diagnosis;
+  partsToReplace: Component[];
+  measurements: {
+    component: Component;
+    correctTool: Tool;
+    actualMm: number;
+    limitMm: number;
+    points: number;
+  }[];
+};
+
+export type Score = { diagnosis: number; order: number; measurement: number; parts: number };
+
+const CAUSE_POINTS = 24;
+const EVIDENCE_POINTS = 16;
+const WRONG_EVIDENCE_PENALTY = 8;
+const REJECTED_STEP_PENALTY = 5;
+const WRONG_PART_PENALTY = 5;
+
+/** Nilai maksimal pengukuran sama dengan jumlah `points` semua ukuran di kasus, yaitu 20. */
+export const MAX_SCORE: Score = {
+  diagnosis: CAUSE_POINTS + EVIDENCE_POINTS,
+  order: 25,
+  measurement: 20,
+  parts: 15,
+};
+
+export function calculateScore(steps: readonly StepRecord[], key: AnswerKey): Score {
+  return {
+    diagnosis: scoreDiagnosis(steps, key),
+    order: scoreOrder(steps),
+    measurement: scoreMeasurement(steps, key),
+    parts: scoreParts(steps, key),
+  };
+}
+
+export function totalScore({ diagnosis, order, measurement, parts }: Score) {
+  return diagnosis + order + measurement + parts;
+}
+
+function scoreDiagnosis(steps: readonly StepRecord[], key: AnswerKey) {
+  const answer = steps.find(({ type, accepted }) => type === "DIAGNOSE" && accepted);
+  if (!answer) return 0;
+
+  const proof = key.measurements
+    .filter(({ actualMm, limitMm }) => actualMm < limitMm)
+    .map(({ component }) => component);
+  const correctCount = answer.evidence.filter((item) => proof.includes(item)).length;
+  const wrongCount = answer.evidence.length - correctCount;
+  const earned = proof.length === 0 ? 0 : (EVIDENCE_POINTS * correctCount) / proof.length;
+
+  const causePoints = answer.diagnosis === key.correctDiagnosis ? CAUSE_POINTS : 0;
+  return causePoints + Math.max(0, Math.round(earned) - wrongCount * WRONG_EVIDENCE_PENALTY);
+}
+
+function scoreOrder(steps: readonly StepRecord[]) {
+  const rejectedCount = steps.filter(({ accepted }) => !accepted).length;
+  return Math.max(0, MAX_SCORE.order - rejectedCount * REJECTED_STEP_PENALTY);
+}
+
+/** Yang dinilai adalah pengukuran terakhir tiap komponen. */
+function scoreMeasurement(steps: readonly StepRecord[], key: AnswerKey) {
+  const { readings } = replaySteps(steps);
+  return key.measurements
+    .filter(({ component, correctTool }) => readings.get(component)?.tool === correctTool)
+    .reduce((sum, { points }) => sum + points, 0);
+}
+
+function scoreParts(steps: readonly StepRecord[], key: AnswerKey) {
+  const { replaced } = replaySteps(steps);
+  if (replaced.size === 0) return 0;
+
+  const missingCount = key.partsToReplace.filter((part) => !replaced.has(part)).length;
+  const extraCount = [...replaced].filter((part) => !key.partsToReplace.includes(part)).length;
+  return Math.max(0, MAX_SCORE.parts - (missingCount + extraCount) * WRONG_PART_PENALTY);
+}

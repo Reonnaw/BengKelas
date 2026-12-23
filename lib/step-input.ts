@@ -27,6 +27,8 @@ export function parseStepInput(value: unknown): StepInput | null {
         value.evidence.every((item) => isOneOf(Component, item))
         ? { type: "DIAGNOSE", diagnosis: value.diagnosis, evidence: [...new Set(value.evidence)] }
         : null;
+    case "FINISH":
+      return { type: "FINISH" };
     default:
       return null;
   }

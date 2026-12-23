@@ -17,7 +17,8 @@ export const DIAGNOSIS_LABELS: Record<Diagnosis, string> = {
 export type StepInput =
   | { type: "REMOVE" | "INSTALL" | "REPLACE"; component: Component }
   | { type: "MEASURE"; component: Component; tool: Tool }
-  | { type: "DIAGNOSE"; diagnosis: Diagnosis; evidence: Component[] };
+  | { type: "DIAGNOSE"; diagnosis: Diagnosis; evidence: Component[] }
+  | { type: "FINISH" };
 
 export type StepRecord = {
   number: number;
@@ -84,7 +85,15 @@ export function judgeStep(state: PracticeState, step: StepInput): Verdict {
       return judgeMeasure(state, step.component);
     case "DIAGNOSE":
       return judgeDiagnose(state, step.evidence);
+    case "FINISH":
+      return canFinish(state)
+        ? ACCEPTED
+        : ignored("Kirim diagnosis dan pasang semua komponen sebelum menyelesaikan kasus.");
   }
+}
+
+export function canFinish({ removed, diagnosis }: PracticeState) {
+  return diagnosis !== null && removed.size === 0;
 }
 
 function judgeRemove({ removed }: PracticeState, component: Component): Verdict {
@@ -159,7 +168,7 @@ export function describeStep({ type, component, tool, valueMm, diagnosis }: Step
         : `${label} diukur.`;
     case "DIAGNOSE":
       return `Diagnosis dikirim: ${diagnosis ? DIAGNOSIS_LABELS[diagnosis].toLowerCase() : "-"}.`;
-    default:
-      return "Langkah dicatat.";
+    case "FINISH":
+      return "Kasus selesai.";
   }
 }

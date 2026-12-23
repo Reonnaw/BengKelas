@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { readWithTool } from "@/lib/brake";
 import { db } from "@/lib/db";
 import {
@@ -8,6 +9,7 @@ import {
   type StepRecord,
   type Verdict,
 } from "@/lib/practice";
+import { calculateScore } from "@/lib/scoring";
 
 const STEP_FIELDS = {
   number: true,
@@ -116,6 +118,33 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
       },
       select: STEP_FIELDS,
     });
-    return { status: verdict.status, message, steps: [...steps, step] };
+    const allSteps = [...steps, step];
+    if (input.type === "FINISH") await saveScore(tx, attemptId, attempt.caseId, allSteps);
+
+    return { status: verdict.status, message, steps: allSteps };
+  });
+}
+
+/** Skor disimpan saat selesai, supaya tidak berubah jika kunci jawaban diperbarui. */
+async function saveScore(
+  tx: Prisma.TransactionClient,
+  attemptId: string,
+  caseId: string,
+  steps: StepRecord[],
+) {
+  const answerKey = await tx.case.findUniqueOrThrow({
+    where: { id: caseId },
+    select: { correctDiagnosis: true, partsToReplace: true, measurements: true },
+  });
+  const score = calculateScore(steps, answerKey);
+  await tx.attempt.update({
+    where: { id: attemptId },
+    data: {
+      finishedAt: new Date(),
+      diagnosisScore: score.diagnosis,
+      orderScore: score.order,
+      measurementScore: score.measurement,
+      partsScore: score.parts,
+    },
   });
 }

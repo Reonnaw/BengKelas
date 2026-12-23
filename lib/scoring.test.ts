@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Component, Diagnosis, StepType, Tool } from "../generated/prisma/enums.ts";
+import type { StepRecord } from "./practice.ts";
+import { type AnswerKey, calculateScore, MAX_SCORE, totalScore } from "./scoring.ts";
+
+const wornPads: AnswerKey = {
+  correctDiagnosis: "PADS_WORN",
+  partsToReplace: ["INNER_PAD", "OUTER_PAD"],
+  measurements: [
+    { component: "INNER_PAD", correctTool: "VERNIER_CALIPER", actualMm: 0.7, limitMm: 1, points: 5 },
+    { component: "OUTER_PAD", correctTool: "VERNIER_CALIPER", actualMm: 0.8, limitMm: 1, points: 5 },
+    { component: "DISC", correctTool: "MICROMETER", actualMm: 3.42, limitMm: 3, points: 10 },
+  ],
+};
+
+function step(type: StepType, fields: Partial<StepRecord> = {}): StepRecord {
+  return {
+    number: 0,
+    type,
+    accepted: true,
+    component: null,
+    tool: null,
+    valueMm: null,
+    diagnosis: null,
+    evidence: [],
+    ...fields,
+  };
+}
+
+const measure = (component: Component, tool: Tool) => step("MEASURE", { component, tool, valueMm: 1 });
+const diagnose = (diagnosis: Diagnosis, ...evidence: Component[]) => step("DIAGNOSE", { diagnosis, evidence });
+const replace = (component: Component) => step("REPLACE", { component });
+const rejectedStep = step("REMOVE", { component: "PISTON", accepted: false });
+
+const perfectSteps = [
+  measure("INNER_PAD", "VERNIER_CALIPER"),
+  measure("OUTER_PAD", "VERNIER_CALIPER"),
+  measure("DISC", "MICROMETER"),
+  diagnose("PADS_WORN", "INNER_PAD", "OUTER_PAD"),
+  replace("INNER_PAD"),
+  replace("OUTER_PAD"),
+];
+
+test("pekerjaan tanpa kesalahan mendapat 100", () => {
+  const score = calculateScore(perfectSteps, wornPads);
+  assert.deepEqual(score, MAX_SCORE);
+  assert.equal(totalScore(score), 100);
+});
+
+test("tanpa langkah apa pun hanya nilai urutan yang utuh", () => {
+  assert.deepEqual(calculateScore([], wornPads), { diagnosis: 0, order: 25, measurement: 0, parts: 0 });
+});
+
+test("diagnosis: penyebab dan bukti dinilai terpisah", () => {
+  const score = (...args: Parameters<typeof diagnose>) =>
+    calculateScore([diagnose(...args)], wornPads).diagnosis;
+  assert.equal(score("PADS_WORN", "INNER_PAD"), 32);
+  assert.equal(score("PADS_WORN", "INNER_PAD", "OUTER_PAD", "DISC"), 32);
+  assert.equal(score("PADS_WORN", "DISC"), 24);
+  assert.equal(score("DISC_WORN", "INNER_PAD", "OUTER_PAD"), 16);
+  assert.equal(score("DISC_WORN", "DISC"), 0);
+});
+
+test("urutan: berkurang 5 tiap langkah ditolak dan tidak pernah negatif", () => {
+  const score = (count: number) =>
+    calculateScore(Array.from({ length: count }, () => rejectedStep), wornPads).order;
+  assert.equal(score(1), 20);
+  assert.equal(score(5), 0);
+  assert.equal(score(9), 0);
+});
+
+test("pengukuran: alat harus benar dan yang terakhir yang dihitung", () => {
+  const score = (...steps: StepRecord[]) => calculateScore(steps, wornPads).measurement;
+  assert.equal(score(measure("DISC", "VERNIER_CALIPER")), 0);
+  assert.equal(score(measure("DISC", "VERNIER_CALIPER"), measure("DISC", "MICROMETER")), 10);
+  assert.equal(score(measure("DISC", "MICROMETER"), measure("DISC", "VERNIER_CALIPER")), 0);
+});
+
+test("part: kurang dan berlebih sama-sama mengurangi nilai", () => {
+  const score = (...parts: Component[]) => calculateScore(parts.map(replace), wornPads).parts;
+  assert.equal(score("INNER_PAD"), 10);
+  assert.equal(score("INNER_PAD", "OUTER_PAD", "DISC"), 10);
+  assert.equal(score("DISC"), 0);
+  assert.equal(score(), 0);
+});
