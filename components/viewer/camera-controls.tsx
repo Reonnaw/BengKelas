@@ -15,18 +15,21 @@ const MAX_DISTANCE = 14;
 const MIN_POLAR_ANGLE = 0.2;
 const MAX_POLAR_ANGLE = Math.PI - 0.2;
 
-/** Melebarkan sudut pandang di layar sempit supaya semua part tetap terlihat. */
-export function useFittedView() {
+/**
+ * Melebarkan sudut pandang di layar sempit supaya semua part tetap terlihat.
+ * `widthShare` adalah bagian lebar kanvas yang tidak tertutup teks.
+ */
+export function useFittedView(widthShare = 1) {
   const { camera, invalidate, size } = useThree();
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
 
-    const widening = Math.max(1, (MIN_ASPECT * size.height) / size.width);
+    const widening = Math.max(1, (MIN_ASPECT * size.height) / (size.width * widthShare));
     const halfAngle = Math.atan(Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * widening);
     camera.setFocalLength(camera.getFilmHeight() / (2 * Math.tan(halfAngle)));
     invalidate();
-  }, [camera, invalidate, size]);
+  }, [camera, invalidate, size, widthShare]);
 }
 
 export function CameraControls() {

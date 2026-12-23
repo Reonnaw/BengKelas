@@ -1,18 +1,28 @@
 import type { Component } from "@/generated/prisma/enums";
+import type { SystemId } from "@/lib/guide/types";
 
 type Point = [x: number, y: number, z: number];
 
-/** Satu keadaan rem di layar. */
-export type Frame = { removed: readonly Component[]; selected: Component | null };
+/** Satu keadaan di layar. Satuan jaraknya mengikuti model rem, dan titik nolnya di tengah cakram. */
+export type Scene = {
+  removed: readonly Component[];
+  /** Part rem yang sedang dilepas atau dipasang. */
+  selected: Component | null;
+  /** Sistem yang menyala di motor tembus pandang. */
+  system: SystemId | null;
+  motor: "solid" | "ghost" | "hidden";
+  camera: { position: Point; target: Point };
+  showsTools: boolean;
+};
 
 export type Chapter = {
   title: string;
   text: string;
-  frames: readonly Frame[];
-  camera: { position: Point; target: Point };
-  /** Ditulis di depan nama part yang sedang bergerak. */
+  /** Panjang guliran bab ini, ditulis sebagai kelas Tailwind. */
+  length: string;
+  scenes: readonly Scene[];
+  /** Ditulis di atas nama part yang sedang bergerak. */
   action?: string;
-  showsTools?: boolean;
 };
 
 const REMOVAL_ORDER: readonly Component[] = [
@@ -23,54 +33,95 @@ const REMOVAL_ORDER: readonly Component[] = [
   "INNER_PAD",
 ];
 
-const WHOLE: Frame = { removed: [], selected: null };
-const APART: Frame = { removed: REMOVAL_ORDER, selected: null };
-const REMOVING: readonly Frame[] = REMOVAL_ORDER.map((selected, i) => ({
-  removed: REMOVAL_ORDER.slice(0, i + 1),
-  selected,
-}));
-const INSTALLING: readonly Frame[] = REMOVAL_ORDER.map((selected, i) => ({
-  removed: REMOVAL_ORDER.slice(0, i),
-  selected,
-})).reverse();
+const BRAKE: Scene = {
+  removed: [],
+  selected: null,
+  system: null,
+  motor: "hidden",
+  camera: { position: [4, 2.4, 8.5], target: [0, 0, 0] },
+  showsTools: false,
+};
 
-const FRONT: Chapter["camera"] = { position: [4, 2.4, 8.5], target: [0, 0, 0] };
+const XRAY: Scene = { ...BRAKE, motor: "ghost" };
 
-/** Bab pertama dipakai bagian pembuka, jadi judul dan teksnya ditulis di halaman. */
-export const OPENING: Pick<Chapter, "frames" | "camera"> = { frames: [WHOLE], camera: FRONT };
+/** Bagian pembuka. Judul dan teksnya ditulis di halaman. */
+export const OPENING: Pick<Chapter, "scenes"> = {
+  scenes: [
+    { ...BRAKE, motor: "solid", camera: { position: [-15, 9.4, 40], target: [11.5, 4.3, -1] } },
+  ],
+};
+
+const SHORT = "min-h-[62dvh] lg:min-h-[95dvh]";
 
 export const CHAPTERS: readonly Chapter[] = [
   {
     title: "Terima keluhan",
     text: "Pelanggan bilang, “Rem depan bunyi dan kurang pakem.” Penyebabnya harus kamu cari sendiri.",
-    frames: [WHOLE],
-    camera: { position: [5, 1.6, 5.2], target: [1, 0, 0] },
+    length: SHORT,
+    scenes: [{ ...XRAY, camera: { position: [-3.5, 1.5, 9], target: [0.4, 0, 0] } }],
   },
   {
     title: "Bongkar sesuai urutan",
     text: "Lepas pin, baut, kaliper, lalu kampas. Langkah yang salah urutan ditolak dan mengurangi skor.",
-    frames: REMOVING,
+    length: "min-h-[140dvh] lg:min-h-[180dvh]",
+    scenes: REMOVAL_ORDER.map((selected, i) => ({
+      ...BRAKE,
+      removed: REMOVAL_ORDER.slice(0, i + 1),
+      selected,
+    })),
     action: "Dilepas",
-    camera: FRONT,
   },
   {
     title: "Ukur",
     text: "Pilih jangka sorong atau mikrometer, lalu ukur kampas dan cakram. Bandingkan hasilnya dengan batas minimal.",
-    frames: [APART],
-    camera: { position: [1.6, 0.6, 9.4], target: [0.2, -0.3, 0] },
-    showsTools: true,
+    length: SHORT,
+    scenes: [
+      {
+        ...BRAKE,
+        removed: REMOVAL_ORDER,
+        camera: { position: [1.6, 0.6, 9.4], target: [0.2, -0.3, 0] },
+        showsTools: true,
+      },
+    ],
   },
   {
     title: "Diagnosis dengan bukti",
     text: "Pilih kerusakannya, lalu tunjukkan hasil ukur yang membuktikannya. Tanpa bukti, diagnosis tidak bisa dikirim.",
-    frames: [APART],
-    camera: { position: [7, 1.4, 6], target: [0.4, 0, 0] },
+    length: SHORT,
+    scenes: [
+      {
+        ...BRAKE,
+        removed: REMOVAL_ORDER,
+        camera: { position: [7, 1.4, 6], target: [0.4, 0, 0] },
+      },
+    ],
   },
   {
     title: "Ganti, lalu pasang lagi",
     text: "Ganti part yang rusak saja. Pasang semuanya dengan urutan terbalik sampai rem utuh, lalu lihat skormu.",
-    frames: [...INSTALLING, WHOLE],
+    length: "min-h-[150dvh] lg:min-h-[190dvh]",
+    scenes: [
+      ...REMOVAL_ORDER.map((selected, i) => ({
+        ...BRAKE,
+        removed: REMOVAL_ORDER.slice(0, i),
+        selected,
+      })).reverse(),
+      BRAKE,
+    ],
     action: "Dipasang",
-    camera: FRONT,
+  },
+  {
+    title: "Lihat isi motornya",
+    text: "Pilih satu sistem, lalu baca fungsi dan cara kerja tiap part-nya. Bisa dibuka tanpa akun.",
+    length: "min-h-[240dvh] lg:min-h-[280dvh]",
+    scenes: [
+      { ...XRAY, system: "DISC_BRAKE", camera: { position: [-15, 8, 40], target: [11.5, 3.6, -1] } },
+      { ...XRAY, system: "DRUM_BRAKE", camera: { position: [38, 9, 37], target: [11.5, 3.6, -1] } },
+      { ...XRAY, system: "CVT", camera: { position: [17, 4, 47], target: [11.5, 3.6, -1] } },
+      { ...XRAY, system: "ENGINE", camera: { position: [-4, 3, 45], target: [11.5, 3.6, -1] } },
+    ],
   },
 ];
+
+/** Semua adegan dari atas ke bawah halaman. */
+export const SCENES: readonly Scene[] = [OPENING, ...CHAPTERS].flatMap(({ scenes }) => scenes);

@@ -18,8 +18,6 @@ export type AssemblyProps = {
   selected?: string | null;
   /** Membuat part lain tembus pandang supaya letak yang dipilih terlihat. */
   isolateSelected?: boolean;
-  /** Mulai dari keadaan terurai, lalu merakit diri. */
-  startsApart?: boolean;
   onSelect?: (part: string) => void;
   /** Benda tambahan yang menempel pada satu part, misalnya alat ukur. */
   attachment?: { part: string; node: ReactNode } | null;
@@ -32,7 +30,6 @@ export function Assembly({
   replaced,
   selected,
   isolateSelected = false,
-  startsApart = false,
   onSelect,
   attachment,
 }: AssemblyProps & { model: Model }) {
@@ -51,7 +48,7 @@ export function Assembly({
 
     for (const part of new Set(model.pieces.map((piece) => piece.part))) {
       const target = removed.has(part) ? 1 : 0;
-      const current = progressRef.current.get(part) ?? (startsApart ? 1 : target);
+      const current = progressRef.current.get(part) ?? target;
       const isDone = skipsMotion || Math.abs(target - current) < 0.001;
       progressRef.current.set(part, isDone ? target : MathUtils.damp(current, target, SPEED, seconds));
       isMoving ||= !isDone;

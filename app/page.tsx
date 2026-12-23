@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
-import { COMPONENTS } from "@/lib/brake";
-import { partPath } from "@/lib/guide";
-import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
 import { MAX_SCORE, type Score, SCORE_LABELS } from "@/lib/scoring";
 import { Story } from "./_landing/story";
 
@@ -11,15 +8,12 @@ export default function LandingPage() {
     <>
       <SiteHeader />
       <main>
-        <Story>
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-            Bongkar rem tanpa antre alat praktik
-          </h1>
-          <p className="mt-4 max-w-prose text-lg">
-            BengKelas adalah tempat latihan servis rem cakram untuk siswa SMK jurusan sepeda motor.
-            Remnya 3D dan bisa dikerjakan di HP.
+        <Story title="Bongkar motor tanpa antre alat praktik">
+          <p className="max-w-prose text-pretty sm:text-lg">
+            Latihan servis rem cakram dan belajar part motor matic dalam 3D, langsung di HP. Untuk
+            siswa SMK jurusan sepeda motor.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="mt-4 flex flex-col items-start gap-1">
             <Link href="/masuk" className="btn btn-primary">
               Masuk dan mulai kasus
             </Link>
@@ -29,7 +23,6 @@ export default function LandingPage() {
           </div>
         </Story>
         <ScoreRules />
-        <PartIndex />
         <Closing />
       </main>
     </>
@@ -63,34 +56,6 @@ function ScoreRules() {
           </div>
         ))}
       </dl>
-    </section>
-  );
-}
-
-function PartIndex() {
-  return (
-    <section className="border-t border-line">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-28">
-        <div className="lg:sticky lg:top-12 lg:self-start">
-          <h2 className="text-3xl sm:text-4xl">Kenali dulu part-nya</h2>
-          <p className="mt-3 max-w-prose">
-            Baca fungsi, cara kerja, dan yang harus diperiksa di setiap part. Halaman ini bisa dibuka
-            tanpa akun.
-          </p>
-        </div>
-        <ul className="mt-8 border-t border-line lg:mt-0">
-          {COMPONENTS.map((component) => (
-            <li key={component} className="border-b border-line">
-              <Link href={partPath(DISC_BRAKE_GUIDE, component)} className="group block py-4">
-                <span className="font-heading text-2xl font-semibold decoration-active decoration-4 underline-offset-4 group-hover:underline">
-                  {DISC_BRAKE_GUIDE.parts[component].label}
-                </span>
-                <span className="mt-1 block text-muted">{DISC_BRAKE_GUIDE.parts[component].role}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

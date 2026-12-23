@@ -2,125 +2,153 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { catchError } from "next/error";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { COMPONENT_LABELS } from "@/lib/brake";
-import brakeImage from "@/public/rem-depan.webp";
-import { type Chapter, CHAPTERS, type Frame, OPENING } from "./chapters";
+import { SYSTEMS, systemPath } from "@/lib/guide";
+import type { SystemId } from "@/lib/guide/types";
+import motorImage from "@/public/motor-matic.webp";
+import { type Chapter, CHAPTERS, OPENING, type Scene, SCENES } from "./chapters";
 
 const StoryCanvas = dynamic(() => import("./story-canvas"), {
   ssr: false,
   loading: () => (
-    <p role="status" className="p-4 text-muted">
-      Memuat rem 3D...
+    <p role="status" className="flex h-full items-center justify-end p-4 text-muted sm:p-6">
+      Memuat motor 3D...
     </p>
   ),
 });
 
-const CanvasBoundary = catchError(function StoryImage() {
+const CanvasBoundary = catchError(function MotorImage() {
   return (
     <Image
-      src={brakeImage}
-      alt="Rem cakram depan"
-      sizes="(min-width: 64rem) 40rem, 100vw"
+      src={motorImage}
+      alt="Motor matic dilihat dari kiri depan"
+      sizes="(min-width: 64rem) 60vw, 100vw"
       loading="eager"
-      className="h-full w-full object-contain p-8"
+      className="ml-auto h-full w-full object-contain p-4 lg:w-3/5"
     />
   );
 });
 
-/** Bab berganti saat bagian atasnya melewati garis ini, dihitung dari atas layar. */
+/** Adegan berganti saat garis awalnya melewati titik ini, dihitung dari atas layar. */
 const TRIGGER = 0.7;
+/** Kamera mulai bergerak saat adegan berikutnya masuk dari bawah layar, dan sampai saat melewati titik ini. */
+const ARRIVED = 0.45;
 
-/** Menggulir halaman berarti membongkar rem, dan menggulir balik memasangnya lagi. */
-export function Story({ children }: { children: ReactNode }) {
+type StoryProps = { title: string; children: ReactNode };
+
+/** Menggulir halaman berarti menyelam ke rem motor, membongkarnya, lalu keluar lagi. */
+export function Story({ title, children }: StoryProps) {
   const chaptersRef = useRef<HTMLDivElement>(null);
-  const { chapter, frame } = useStoryPosition(chaptersRef);
-  const current = [OPENING, ...CHAPTERS][chapter];
+  const { scene, progressRef } = useStoryPosition(chaptersRef);
 
   return (
-    <div className="bg-panel">
-      <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[25rem_1fr]">
-        <div
-          aria-hidden="true"
-          className="sticky top-0 z-10 h-[46dvh] bg-panel lg:order-last lg:h-dvh"
-        >
-          <CanvasBoundary>
-            <StoryCanvas
-              frame={current.frames[frame]}
-              camera={current.camera}
-              showsTools={chapter > 0 && Boolean(CHAPTERS[chapter - 1].showsTools)}
-            />
-          </CanvasBoundary>
+    <div className="relative bg-panel">
+      <div className="mx-auto max-w-6xl px-4 pt-7 sm:px-6 lg:absolute lg:inset-x-0 lg:pt-12">
+        <h1 className="max-w-[6.2em] text-[2.75rem] leading-[0.98] sm:text-[min(4.5rem,17vh)] lg:text-[clamp(5rem,min(8.4vw,16.5vh),8.75rem)] lg:leading-[0.94]">
+          {title}
+        </h1>
+      </div>
+      {/* Di laptop, motornya digambar di depan judul dan di belakang teks bab. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none sticky top-0 z-10 h-[46dvh] bg-panel lg:h-dvh lg:bg-transparent"
+      >
+        <CanvasBoundary>
+          <StoryCanvas scene={scene} progressRef={progressRef} />
+        </CanvasBoundary>
+      </div>
+      <div ref={chaptersRef} className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:z-20 lg:-mt-[100dvh]">
+        <div className="pb-16 lg:flex lg:min-h-[calc(100dvh-3.5rem)] lg:max-w-sm lg:flex-col lg:justify-end lg:pb-14">
+          {children}
         </div>
-        <div ref={chaptersRef} className="px-4 sm:px-6">
-          <div className="flex min-h-[46dvh] flex-col justify-center pb-10 lg:min-h-[calc(100dvh-3.5rem)] lg:pb-24">
-            {children}
-          </div>
-          {CHAPTERS.map((item, i) => (
-            <ChapterText
-              key={item.title}
-              chapter={item}
-              activeFrame={chapter === i + 1 ? item.frames[frame] : null}
-            />
-          ))}
-        </div>
+        {CHAPTERS.map((chapter) => (
+          <ChapterText
+            key={chapter.title}
+            chapter={chapter}
+            activeScene={chapter.scenes.includes(scene) ? scene : null}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
-function ChapterText({ chapter, activeFrame }: { chapter: Chapter; activeFrame: Frame | null }) {
-  const { title, text, frames, action } = chapter;
-  // Bab dengan banyak keadaan dibuat lebih panjang supaya tiap part sempat terlihat dilepas.
-  const height = frames.length > 1 ? "min-h-[130dvh] lg:min-h-[180dvh]" : "min-h-[62dvh] lg:min-h-[90dvh]";
+function ChapterText({ chapter, activeScene }: { chapter: Chapter; activeScene: Scene | null }) {
+  const { title, text, length, scenes, action } = chapter;
+  const listsSystems = scenes.some(({ system }) => system);
 
   return (
-    <section className={height}>
-      <div className="sticky top-[50dvh] pb-10 lg:top-[36dvh]">
-        <h2 className="text-2xl leading-snug sm:text-3xl">
+    <section className={`${length} lg:w-96`}>
+      <div className="sticky top-[50dvh] pb-10 lg:top-[30dvh]">
+        <h2 className="text-3xl leading-snug sm:text-4xl">
           <span
             className={`-ml-2 box-decoration-clone px-2 py-0.5 transition-colors duration-300 ${
-              activeFrame ? "bg-active" : ""
+              activeScene ? "bg-active" : ""
             }`}
           >
             {title}
           </span>
         </h2>
-        <p className="mt-3 max-w-prose text-lg">{text}</p>
+        <p className="mt-3 max-w-prose text-lg leading-snug">{text}</p>
         {action && (
-          <p className="mt-3 min-h-6">
-            {activeFrame?.selected && (
+          <p className="mt-4 min-h-18 border-t border-line pt-2">
+            {activeScene?.selected && (
               <>
-                {action}: <strong>{COMPONENT_LABELS[activeFrame.selected].toLowerCase()}</strong>
+                <span className="block text-muted">{action}</span>
+                <span className="font-heading text-4xl font-semibold">
+                  {COMPONENT_LABELS[activeScene.selected]}
+                </span>
               </>
             )}
           </p>
         )}
+        {listsSystems && <SystemLinks active={activeScene?.system ?? null} />}
       </div>
     </section>
   );
 }
 
-function useStoryPosition(chaptersRef: { current: HTMLElement | null }) {
-  const [position, setPosition] = useState({ chapter: 0, frame: 0 });
+function SystemLinks({ active }: { active: SystemId | null }) {
+  return (
+    <ul className="mt-4 border-t border-ink">
+      {SYSTEMS.map((system) => (
+        <li key={system.id} className="border-b border-line">
+          <Link
+            href={systemPath(system)}
+            className={`-mx-2 flex min-h-12 items-baseline justify-between gap-3 px-2 py-2 -outline-offset-3 transition-colors duration-300 hover:bg-white ${
+              system.id === active ? "bg-active hover:bg-active" : ""
+            }`}
+          >
+            <span className="font-heading text-2xl font-semibold">{system.label}</span>
+            <span>{Object.keys(system.parts).length} part</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function useStoryPosition(chaptersRef: RefObject<HTMLElement | null>) {
+  const [sceneIndex, setSceneIndex] = useState(0);
+  /** Urutan adegan dalam pecahan. Nilai 2,5 berarti di tengah perjalanan dari adegan 2 ke adegan 3. */
+  const progressRef = useRef(0);
 
   useEffect(() => {
     function update() {
-      const container = chaptersRef.current;
-      if (!container) return;
+      const elements = chaptersRef.current?.children;
+      if (!elements) return;
 
-      const trigger = innerHeight * TRIGGER;
-      const boxes = [...container.children].map((element) => element.getBoundingClientRect());
-      const chapter = Math.max(0, boxes.findLastIndex(({ top }) => top <= trigger));
-      const { top, height } = boxes[chapter];
-      const { frames } = [OPENING, ...CHAPTERS][chapter];
-      const passed = Math.floor(((trigger - top) / height) * frames.length);
-      const frame = Math.min(Math.max(passed, 0), frames.length - 1);
-
-      setPosition((last) =>
-        last.chapter === chapter && last.frame === frame ? last : { chapter, frame },
-      );
+      const tops = [OPENING, ...CHAPTERS].flatMap(({ scenes }, i) => {
+        const { top, height } = elements[i].getBoundingClientRect();
+        return scenes.map((_, j) => (top + (height * j) / scenes.length) / innerHeight);
+      });
+      setSceneIndex(Math.max(0, tops.findLastIndex((top) => top <= TRIGGER)));
+      progressRef.current = tops
+        .slice(1)
+        .reduce((sum, top) => sum + Math.min(Math.max((1 - top) / (1 - ARRIVED), 0), 1), 0);
     }
 
     update();
@@ -132,5 +160,5 @@ function useStoryPosition(chaptersRef: { current: HTMLElement | null }) {
     };
   }, [chaptersRef]);
 
-  return position;
+  return { scene: SCENES[sceneIndex], progressRef };
 }

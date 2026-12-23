@@ -11,7 +11,7 @@ import { CRANK_X, DRIVEN_X, REAR_AXLE_Y, WHEELBASE } from "./bodywork";
 type Place = Pick<ThreeElements["group"], "position" | "rotation" | "scale">;
 
 /** Rem cakram menempel di sisi kiri roda depan. */
-const DISC_BRAKE_PLACE = { z: 0.62, scale: 0.594 };
+export const DISC_BRAKE_PLACE = { z: 0.62, scale: 0.594 };
 
 /** Letak tiap sistem di dalam motor. Kepala silindernya menghadap ke depan. */
 const SYSTEMS_IN_SCOOTER: Record<SystemId, { model: Model; place: Place }> = {
