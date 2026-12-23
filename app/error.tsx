@@ -11,7 +11,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <Page title="Halaman gagal dimuat">
       <p>Periksa koneksi internet, lalu coba lagi. Langkah yang sudah tersimpan tidak hilang.</p>
-      <button type="button" className="btn btn-primary mt-4" onClick={retry}>
+      <button type="button" className="btn btn-primary mt-6" onClick={retry}>
         Coba lagi
       </button>
     </Page>

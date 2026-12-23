@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser, homePathFor } from "@/lib/session";
+import brakeImage from "@/public/rem-depan.webp";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Masuk" };
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-6">
-      <Suspense>
-        <RedirectIfLoggedIn />
-      </Suspense>
-      <h1 className="text-3xl">Masuk ke BengKelas</h1>
-      <p className="mt-2 mb-6">Pakai akun dari guru untuk mulai latihan servis rem.</p>
-      <LoginForm />
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader current="login" />
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pt-6 pb-12">
+        <Suspense>
+          <RedirectIfLoggedIn />
+        </Suspense>
+        <Image src={brakeImage} alt="" sizes="9rem" className="w-24 sm:w-36" priority />
+        <h1 className="mt-4 text-3xl">Masuk ke BengKelas</h1>
+        <p className="mt-2 mb-6 text-muted">Pakai akun yang dibagikan guru.</p>
+        <LoginForm />
+      </main>
+    </div>
   );
 }
 

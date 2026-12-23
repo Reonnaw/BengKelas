@@ -21,6 +21,12 @@
 }
 
 @layer base {
+  html {
+    accent-color: var(--color-ink);
+    caret-color: var(--color-ink);
+    scrollbar-color: var(--color-muted) var(--color-panel);
+  }
+
   body {
     @apply bg-white text-ink text-base;
   }
@@ -28,7 +34,15 @@
   h1,
   h2,
   h3 {
-    @apply font-heading font-semibold;
+    @apply font-heading font-semibold text-balance;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  ::selection {
+    @apply bg-active text-ink;
   }
 
   :focus-visible {
@@ -39,14 +53,18 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-base border border-ink px-4 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-base border border-ink px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-panel disabled:text-muted;
   }
 
   .btn-primary {
-    @apply bg-ink text-white;
+    @apply bg-ink text-white enabled:hover:bg-muted [a&]:hover:bg-muted;
   }
 
   .btn-secondary {
-    @apply bg-white text-ink;
+    @apply bg-white text-ink enabled:hover:bg-panel [a&]:hover:bg-panel;
+  }
+
+  .link {
+    @apply font-semibold underline decoration-1 underline-offset-4 hover:decoration-active hover:decoration-4;
   }
 }
