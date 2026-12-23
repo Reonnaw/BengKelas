@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { BrakeView } from "@/components/brake/brake-view";
 import type { Component } from "@/generated/prisma/enums";
@@ -19,6 +20,7 @@ type WorkspaceProps = {
 };
 
 export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
+  const router = useRouter();
   const [steps, setSteps] = useState(initialSteps);
   const [selected, setSelected] = useState<Component>("PAD_PIN");
   const [phase, setPhase] = useState<Phase>("Bongkar");
@@ -30,6 +32,10 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
     startSaving(async () => {
       try {
         const result = await submitStep(attemptId, input);
+        if (input.type === "FINISH" && result.status === "accepted") {
+          router.replace(`/hasil/${attemptId}`);
+          return;
+        }
         if (result.status !== "failed") setSteps(result.steps);
         setFeedback(toFeedback(result));
       } catch {

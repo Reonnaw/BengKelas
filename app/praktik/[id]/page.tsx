@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { getAttempt } from "@/lib/attempts";
@@ -22,6 +22,7 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
   const { id } = await params;
   const attempt = await getAttempt(student.id, id);
   if (!attempt) notFound();
+  if (attempt.finishedAt) redirect(`/hasil/${id}`);
 
   return (
     <main className="flex h-dvh flex-col">

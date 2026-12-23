@@ -43,17 +43,15 @@ export function totalScore({ diagnosis, order, measurement, parts }: Score) {
 }
 
 function scoreDiagnosis(steps: readonly StepRecord[], key: AnswerKey) {
-  const answer = steps.find(({ type, accepted }) => type === "DIAGNOSE" && accepted);
-  if (!answer) return 0;
-
+  const { diagnosis, evidence } = replaySteps(steps);
   const proof = key.measurements
     .filter(({ actualMm, limitMm }) => actualMm < limitMm)
     .map(({ component }) => component);
-  const correctCount = answer.evidence.filter((item) => proof.includes(item)).length;
-  const wrongCount = answer.evidence.length - correctCount;
+  const correctCount = evidence.filter((item) => proof.includes(item)).length;
+  const wrongCount = evidence.length - correctCount;
   const earned = proof.length === 0 ? 0 : (EVIDENCE_POINTS * correctCount) / proof.length;
 
-  const causePoints = answer.diagnosis === key.correctDiagnosis ? CAUSE_POINTS : 0;
+  const causePoints = diagnosis === key.correctDiagnosis ? CAUSE_POINTS : 0;
   return causePoints + Math.max(0, Math.round(earned) - wrongCount * WRONG_EVIDENCE_PENALTY);
 }
 

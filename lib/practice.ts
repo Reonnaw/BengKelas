@@ -38,6 +38,8 @@ export type PracticeState = {
   /** Hasil ukur terakhir tiap komponen. */
   readings: ReadonlyMap<Component, Reading>;
   diagnosis: Diagnosis | null;
+  /** Komponen yang hasil ukurnya dipilih sebagai bukti diagnosis. */
+  evidence: readonly Component[];
   /** Komponen yang sudah diganti dengan part baru. */
   replaced: ReadonlySet<Component>;
 };
@@ -47,11 +49,13 @@ export function replaySteps(steps: readonly StepRecord[]): PracticeState {
   const removed = new Set<Component>();
   const readings = new Map<Component, Reading>();
   const replaced = new Set<Component>();
-  let submittedDiagnosis: Diagnosis | null = null;
+  let diagnosis: Diagnosis | null = null;
+  let evidence: readonly Component[] = [];
 
-  for (const { type, accepted, component, tool, valueMm, diagnosis } of steps) {
+  for (const step of steps) {
+    const { type, accepted, component, tool, valueMm } = step;
     if (!accepted) continue;
-    if (type === "DIAGNOSE") submittedDiagnosis = diagnosis;
+    if (type === "DIAGNOSE") ({ diagnosis, evidence } = step);
     if (type === "REMOVE" && component) removed.add(component);
     if (type === "INSTALL" && component) removed.delete(component);
     if (type === "REPLACE" && component) replaced.add(component);
@@ -59,7 +63,7 @@ export function replaySteps(steps: readonly StepRecord[]): PracticeState {
       readings.set(component, { tool, valueMm });
     }
   }
-  return { removed, readings, diagnosis: submittedDiagnosis, replaced };
+  return { removed, readings, diagnosis, evidence, replaced };
 }
 
 /**
@@ -149,7 +153,7 @@ function ignored(reason: string): Verdict {
 
 const listFormat = new Intl.ListFormat("id");
 
-function listLabels(components: readonly Component[]) {
+export function listLabels(components: readonly Component[]) {
   return listFormat.format(components.map((component) => COMPONENT_LABELS[component].toLowerCase()));
 }
 
@@ -171,4 +175,18 @@ export function describeStep({ type, component, tool, valueMm, diagnosis }: Step
     case "FINISH":
       return "Kasus selesai.";
   }
+}
+
+const STEP_VERBS: Record<StepType, string> = {
+  REMOVE: "Lepas",
+  INSTALL: "Pasang",
+  MEASURE: "Ukur",
+  DIAGNOSE: "Kirim diagnosis",
+  REPLACE: "Ganti",
+  FINISH: "Selesai",
+};
+
+/** Untuk langkah yang ditolak: apa yang dicoba siswa, bukan apa yang terjadi. */
+export function describeTriedStep({ type, component }: StepRecord): string {
+  return component ? `${STEP_VERBS[type]} ${listLabels([component])}` : STEP_VERBS[type];
 }

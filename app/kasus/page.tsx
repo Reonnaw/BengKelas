@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AccountBar } from "@/components/account-bar";
 import { Loading } from "@/components/loading";
 import { Page } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
-import { getCasesWithAttempts } from "@/lib/attempts";
+import { getCasesWithAttempts, readScore } from "@/lib/attempts";
+import { totalScore } from "@/lib/scoring";
 import { requireStudent } from "@/lib/session";
 import { startCase } from "./actions";
 
@@ -35,9 +37,14 @@ async function CasesContent() {
                 <h2 className="text-xl">{title}</h2>
                 <p className="mt-1">Keluhan: {complaint}</p>
                 <p className="mt-1 text-muted">{statusOf(lastAttempt)}</p>
-                <form action={startCase} className="mt-3">
+                <form action={startCase} className="mt-3 flex flex-wrap gap-2">
                   <input type="hidden" name="caseId" value={id} />
                   <SubmitButton label={actionOf(lastAttempt)} pendingLabel="Membuka..." />
+                  {lastAttempt?.finishedAt && (
+                    <Link href={`/hasil/${lastAttempt.id}`} className="btn btn-secondary">
+                      Lihat hasil
+                    </Link>
+                  )}
                 </form>
               </li>
             ))}
@@ -48,11 +55,13 @@ async function CasesContent() {
   );
 }
 
-type LastAttempt = { finishedAt: Date | null } | undefined;
+type LastAttempt = Awaited<ReturnType<typeof getCasesWithAttempts>>[number]["attempts"][number] | undefined;
 
 function statusOf(attempt: LastAttempt) {
   if (!attempt) return "Belum dikerjakan";
-  return attempt.finishedAt ? "Sudah selesai" : "Sedang dikerjakan";
+  return attempt.finishedAt
+    ? `Selesai, skor ${totalScore(readScore(attempt))} dari 100`
+    : "Sedang dikerjakan";
 }
 
 function actionOf(attempt: LastAttempt) {

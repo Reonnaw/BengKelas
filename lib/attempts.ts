@@ -9,7 +9,7 @@ import {
   type StepRecord,
   type Verdict,
 } from "@/lib/practice";
-import { calculateScore } from "@/lib/scoring";
+import { calculateScore, type Score } from "@/lib/scoring";
 
 const STEP_FIELDS = {
   number: true,
@@ -22,6 +22,24 @@ const STEP_FIELDS = {
   evidence: true,
 } as const;
 
+const SCORE_FIELDS = {
+  diagnosisScore: true,
+  orderScore: true,
+  measurementScore: true,
+  partsScore: true,
+} as const;
+
+type SavedScore = Record<keyof typeof SCORE_FIELDS, number | null>;
+
+export function readScore(attempt: SavedScore): Score {
+  return {
+    diagnosis: attempt.diagnosisScore ?? 0,
+    order: attempt.orderScore ?? 0,
+    measurement: attempt.measurementScore ?? 0,
+    parts: attempt.partsScore ?? 0,
+  };
+}
+
 export function getCasesWithAttempts(studentId: string) {
   return db.case.findMany({
     orderBy: { title: "asc" },
@@ -33,7 +51,7 @@ export function getCasesWithAttempts(studentId: string) {
         where: { studentId },
         orderBy: { startedAt: "desc" },
         take: 1,
-        select: { id: true, finishedAt: true },
+        select: { id: true, finishedAt: true, ...SCORE_FIELDS },
       },
     },
   });
@@ -66,6 +84,20 @@ export function getAttempt(studentId: string, attemptId: string) {
           // Hanya batas servis. Ukuran sebenarnya dan alat yang benar tidak boleh sampai ke browser.
           measurements: { select: { component: true, limitMm: true } },
         },
+      },
+      steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
+    },
+  });
+}
+
+/** Memuat kunci jawaban, jadi hanya mengembalikan percobaan yang sudah selesai. */
+export function getFinishedAttempt(studentId: string, attemptId: string) {
+  return db.attempt.findFirst({
+    where: { id: attemptId, studentId, finishedAt: { not: null } },
+    select: {
+      ...SCORE_FIELDS,
+      case: {
+        select: { title: true, correctDiagnosis: true, partsToReplace: true, measurements: true },
       },
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
