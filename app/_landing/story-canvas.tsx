@@ -15,6 +15,8 @@ import { Stage } from "@/components/viewer/stage";
 import { SYSTEMS } from "@/lib/guide";
 import type { SystemId } from "@/lib/guide/types";
 import { type Scene, SCENES } from "./chapters";
+import { useEntrance } from "./use-entrance";
+import { FloorLines, FloorShadow } from "./workshop-floor";
 
 const SPEED = 4.5;
 const MAX_FRAME_SECONDS = 1 / 30;
@@ -47,17 +49,20 @@ const isWideScreen = () => matchMedia("(min-width: 64rem)").matches;
 type WorkshopProps = StoryCanvasProps & { onSolidChange: (isSolid: boolean) => void };
 
 function Workshop({ scene, progressRef, onSolidChange }: WorkshopProps) {
+  const motorRef = useRef<Group>(null);
   const solidRef = useRef<Group>(null);
   const ghostRef = useRef<Group>(null);
+  const linesRef = useRef<Group>(null);
   const systemsRef = useRef<Group>(null);
   const shownRef = useRef<number | null>(null);
   const invalidate = useThree((three) => three.invalidate);
   const removed = useMemo(() => new Set(scene.removed), [scene]);
 
   useFittedView(isWideScreen() ? MODEL_WIDTH_SHARE : 1);
+  useEntrance(motorRef);
 
   useLayoutEffect(() => {
-    for (const group of [solidRef.current, ghostRef.current]) {
+    for (const group of [solidRef.current, ghostRef.current, linesRef.current]) {
       forEachMaterial(group, (material) => {
         material.transparent = true;
         material.userData.fullOpacity = material.opacity;
@@ -80,6 +85,7 @@ function Workshop({ scene, progressRef, onSolidChange }: WorkshopProps) {
     const solid = strengthOf(({ motor }) => motor === "solid", shown);
     fade(solidRef.current, solid);
     fade(ghostRef.current, strengthOf(({ motor }) => motor === "ghost", shown));
+    fade(linesRef.current, solid);
     if (systemsRef.current) systemsRef.current.visible = scenesAt(shown).some(({ motor }) => motor === "ghost");
     onSolidChange(solid > 0);
     if (shown !== target) invalidate();
@@ -87,22 +93,28 @@ function Workshop({ scene, progressRef, onSolidChange }: WorkshopProps) {
 
   return (
     <>
-      <group visible={scene.system !== "DISC_BRAKE"}>
-        <Assembly model={BRAKE_IN_WHEEL} removed={removed} selected={scene.selected} />
-      </group>
-      <Tools isVisible={scene.showsTools} />
-      <group scale={MOTOR_SCALE} position={MOTOR_POSITION}>
-        <group ref={solidRef}>
-          <Scooter />
+      <group ref={motorRef}>
+        <group visible={scene.system !== "DISC_BRAKE"}>
+          <Assembly model={BRAKE_IN_WHEEL} removed={removed} selected={scene.selected} />
         </group>
-        <group ref={ghostRef}>
-          <PartLookContext value="ghost">
+        <Tools isVisible={scene.showsTools} />
+        <group scale={MOTOR_SCALE} position={MOTOR_POSITION}>
+          <group ref={solidRef}>
             <Scooter />
-          </PartLookContext>
+            <FloorShadow />
+          </group>
+          <group ref={ghostRef}>
+            <PartLookContext value="ghost">
+              <Scooter />
+            </PartLookContext>
+          </group>
+          <group ref={systemsRef}>
+            <SystemsInside active={scene.system} />
+          </group>
         </group>
-        <group ref={systemsRef}>
-          <SystemsInside active={scene.system} />
-        </group>
+      </group>
+      <group ref={linesRef} scale={MOTOR_SCALE} position={MOTOR_POSITION}>
+        <FloorLines />
       </group>
     </>
   );

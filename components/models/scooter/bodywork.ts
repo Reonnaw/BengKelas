@@ -19,7 +19,9 @@ import {
 
 export const WHEELBASE = 12.56;
 export const REAR_AXLE_Y = 0.09;
+export const WHEEL_RADIUS = 2.5;
 export const REAR_WHEEL_SCALE = 1.036;
+export const GROUND_Y = -WHEEL_RADIUS;
 /** Poros engkol dan poros puli belakang CVT. */
 export const CRANK_X = 8.95;
 export const DRIVEN_X = 10.84;
