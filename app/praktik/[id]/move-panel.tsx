@@ -1,3 +1,4 @@
+import type { Component } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, COMPONENTS } from "@/lib/brake";
 import { ComponentList } from "./component-list";
 import { PanelLayout, type PanelProps } from "./panel";
@@ -7,6 +8,8 @@ type MovePanelProps = PanelProps & { direction: "REMOVE" | "INSTALL" };
 export function MovePanel({ direction, state, selected, feedback, isSaving, onSelect, onSubmit }: MovePanelProps) {
   const label = COMPONENT_LABELS[selected];
   const isRemoving = direction === "REMOVE";
+  const statusOf = (component: Component) =>
+    `${state.removed.has(component) ? "dilepas" : "terpasang"}${state.replaced.has(component) ? ", baru" : ""}`;
   const isDone = state.removed.has(selected) === isRemoving;
 
   return (
@@ -27,7 +30,7 @@ export function MovePanel({ direction, state, selected, feedback, isSaving, onSe
     >
       <ComponentList
         components={COMPONENTS}
-        statusOf={(component) => (state.removed.has(component) ? "dilepas" : "terpasang")}
+        statusOf={statusOf}
         selected={selected}
         onSelect={onSelect}
       />

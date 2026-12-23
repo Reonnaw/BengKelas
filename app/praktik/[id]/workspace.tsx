@@ -10,6 +10,7 @@ import { MeasurePanel, type ServiceLimit } from "./measure-panel";
 import { MovePanel } from "./move-panel";
 import type { Feedback, PanelProps } from "./panel";
 import { type Phase, PhaseTabs } from "./phase-tabs";
+import { ReplacePanel } from "./replace-panel";
 
 type WorkspaceProps = {
   attemptId: string;
@@ -75,6 +76,8 @@ function PhasePanel({ phase, limits, ...props }: PanelProps & { phase: Phase; li
       return <MeasurePanel limits={limits} {...props} />;
     case "Diagnosis":
       return <DiagnosePanel limits={limits} {...props} />;
+    case "Ganti":
+      return <ReplacePanel {...props} />;
     case "Pasang":
       return <MovePanel direction="INSTALL" {...props} />;
   }

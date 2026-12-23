@@ -94,3 +94,16 @@ test("setelah diagnosis, siswa tidak bisa mengukur atau mengubah diagnosis", () 
   assert.equal(judgeStep(state, measureDisc).status, "ignored");
   assert.equal(judgeStep(state, { ...diagnose, diagnosis: "PADS_WORN" }).status, "ignored");
 });
+
+test("part hanya bisa diganti setelah diagnosis dan setelah dilepas", () => {
+  const diagnose: StepInput = { type: "DIAGNOSE", diagnosis: "DISC_WORN", evidence: ["DISC"] };
+  const removeDisc: StepInput = { type: "REMOVE", component: "DISC" };
+  const replaceDisc: StepInput = { type: "REPLACE", component: "DISC" };
+  const statusAfter = (...steps: StepInput[]) =>
+    judgeStep(replaySteps(run(...removeCaliper, measureDisc, ...steps)), replaceDisc).status;
+
+  assert.equal(statusAfter(removeDisc), "rejected");
+  assert.equal(statusAfter(diagnose), "rejected");
+  assert.equal(statusAfter(diagnose, removeDisc), "accepted");
+  assert.equal(statusAfter(diagnose, removeDisc, replaceDisc), "ignored");
+});

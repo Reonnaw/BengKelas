@@ -15,7 +15,7 @@ export const DIAGNOSIS_LABELS: Record<Diagnosis, string> = {
 };
 
 export type StepInput =
-  | { type: "REMOVE" | "INSTALL"; component: Component }
+  | { type: "REMOVE" | "INSTALL" | "REPLACE"; component: Component }
   | { type: "MEASURE"; component: Component; tool: Tool }
   | { type: "DIAGNOSE"; diagnosis: Diagnosis; evidence: Component[] };
 
@@ -37,12 +37,15 @@ export type PracticeState = {
   /** Hasil ukur terakhir tiap komponen. */
   readings: ReadonlyMap<Component, Reading>;
   diagnosis: Diagnosis | null;
+  /** Komponen yang sudah diganti dengan part baru. */
+  replaced: ReadonlySet<Component>;
 };
 
 /** Menyusun keadaan rem dari catatan langkah. Langkah yang ditolak tidak mengubah rem. */
 export function replaySteps(steps: readonly StepRecord[]): PracticeState {
   const removed = new Set<Component>();
   const readings = new Map<Component, Reading>();
+  const replaced = new Set<Component>();
   let submittedDiagnosis: Diagnosis | null = null;
 
   for (const { type, accepted, component, tool, valueMm, diagnosis } of steps) {
@@ -50,11 +53,12 @@ export function replaySteps(steps: readonly StepRecord[]): PracticeState {
     if (type === "DIAGNOSE") submittedDiagnosis = diagnosis;
     if (type === "REMOVE" && component) removed.add(component);
     if (type === "INSTALL" && component) removed.delete(component);
+    if (type === "REPLACE" && component) replaced.add(component);
     if (type === "MEASURE" && component && tool && valueMm !== null) {
       readings.set(component, { tool, valueMm });
     }
   }
-  return { removed, readings, diagnosis: submittedDiagnosis };
+  return { removed, readings, diagnosis: submittedDiagnosis, replaced };
 }
 
 /**
@@ -74,6 +78,8 @@ export function judgeStep(state: PracticeState, step: StepInput): Verdict {
       return judgeRemove(state, step.component);
     case "INSTALL":
       return judgeInstall(state, step.component);
+    case "REPLACE":
+      return judgeReplace(state, step.component);
     case "MEASURE":
       return judgeMeasure(state, step.component);
     case "DIAGNOSE":
@@ -93,6 +99,18 @@ function judgeInstall({ removed }: PracticeState, component: Component): Verdict
 
   const blockers = findInstallBlockers(component, removed);
   return blockers.length === 0 ? ACCEPTED : rejected(`Pasang ${listLabels(blockers)} dulu.`);
+}
+
+function judgeReplace(
+  { removed, diagnosis, replaced }: PracticeState,
+  component: Component,
+): Verdict {
+  if (replaced.has(component)) return ignored(`${COMPONENT_LABELS[component]} sudah diganti.`);
+  if (!diagnosis) return rejected("Kirim diagnosis dulu sebelum mengganti part.");
+
+  return removed.has(component)
+    ? ACCEPTED
+    : rejected(`Lepas ${listLabels([component])} dulu sebelum menggantinya.`);
 }
 
 function judgeMeasure({ removed, diagnosis }: PracticeState, component: Component): Verdict {
@@ -133,6 +151,8 @@ export function describeStep({ type, component, tool, valueMm, diagnosis }: Step
       return `${label} dilepas.`;
     case "INSTALL":
       return `${label} dipasang.`;
+    case "REPLACE":
+      return `${label} diganti baru.`;
     case "MEASURE":
       return tool && valueMm !== null
         ? `${label} diukur: ${formatMm(valueMm, tool)}.`
