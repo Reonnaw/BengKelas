@@ -6,6 +6,7 @@ import {
   findRemoveBlockers,
   formatMm,
 } from "./brake.ts";
+import { joinLabels } from "./labels.ts";
 
 export const DIAGNOSIS_LABELS: Record<Diagnosis, string> = {
   PADS_WORN: "Kampas habis",
@@ -151,10 +152,8 @@ function ignored(reason: string): Verdict {
   return { status: "ignored", reason };
 }
 
-const listFormat = new Intl.ListFormat("id");
-
 export function listLabels(components: readonly Component[]) {
-  return listFormat.format(components.map((component) => COMPONENT_LABELS[component].toLowerCase()));
+  return joinLabels(components.map((component) => COMPONENT_LABELS[component]));
 }
 
 export function describeStep({ type, component, tool, valueMm, diagnosis }: StepRecord): string {

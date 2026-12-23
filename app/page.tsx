@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
-import { COMPONENT_LABELS, COMPONENTS } from "@/lib/brake";
-import { PART_GUIDE, partPath } from "@/lib/part-guide";
+import { COMPONENTS } from "@/lib/brake";
+import { partPath } from "@/lib/guide";
+import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
 import { MAX_SCORE, type Score, SCORE_LABELS } from "@/lib/scoring";
 import { Story } from "./_landing/story";
 
@@ -80,11 +81,11 @@ function PartIndex() {
         <ul className="mt-8 border-t border-line lg:mt-0">
           {COMPONENTS.map((component) => (
             <li key={component} className="border-b border-line">
-              <Link href={partPath(component)} className="group block py-4">
+              <Link href={partPath(DISC_BRAKE_GUIDE, component)} className="group block py-4">
                 <span className="font-heading text-2xl font-semibold decoration-active decoration-4 underline-offset-4 group-hover:underline">
-                  {COMPONENT_LABELS[component]}
+                  {DISC_BRAKE_GUIDE.parts[component].label}
                 </span>
-                <span className="mt-1 block text-muted">{PART_GUIDE[component].role}</span>
+                <span className="mt-1 block text-muted">{DISC_BRAKE_GUIDE.parts[component].role}</span>
               </Link>
             </li>
           ))}

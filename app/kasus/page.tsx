@@ -7,6 +7,8 @@ import { Page } from "@/components/page";
 import { SiteHeader } from "@/components/site-header";
 import { SubmitButton } from "@/components/submit-button";
 import { getCasesWithAttempts, readScore } from "@/lib/attempts";
+import { systemPath } from "@/lib/guide";
+import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
 import { totalScore } from "@/lib/scoring";
 import { requireStudent } from "@/lib/session";
 import brakeImage from "@/public/rem-depan.webp";
@@ -45,7 +47,7 @@ async function CasesContent() {
       )}
       <p className="mt-6">
         Belum hafal nama komponennya?{" "}
-        <Link href="/belajar" className="link">
+        <Link href={systemPath(DISC_BRAKE_GUIDE)} className="link">
           Pelajari part rem dulu
         </Link>
       </p>
