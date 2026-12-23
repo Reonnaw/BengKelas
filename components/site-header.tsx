@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { logout } from "@/app/masuk/actions";
+import { Logo } from "@/components/logo";
 import { getCurrentUser, homePathFor } from "@/lib/session";
 
 export type HeaderSection = "learn" | "home" | "login";
@@ -9,8 +10,8 @@ export function SiteHeader({ current }: { current?: HeaderSection }) {
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-6xl items-stretch justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="inline-flex min-h-14 items-center font-heading text-xl font-semibold">
-          BengKelas
+        <Link href="/" className="inline-flex min-h-14 items-center">
+          <Logo />
         </Link>
         <nav aria-label="Menu utama" className="flex items-stretch gap-4 sm:gap-6">
           <NavLink href="/belajar" isCurrent={current === "learn"}>

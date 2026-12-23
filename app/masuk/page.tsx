@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { LogoMark } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser, homePathFor } from "@/lib/session";
-import brakeImage from "@/public/rem-depan.webp";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Masuk" };
@@ -17,8 +16,8 @@ export default function LoginPage() {
         <Suspense>
           <RedirectIfLoggedIn />
         </Suspense>
-        <Image src={brakeImage} alt="" sizes="9rem" className="w-24 sm:w-36" priority />
-        <h1 className="mt-4 text-3xl">Masuk ke BengKelas</h1>
+        <LogoMark className="h-20 w-auto self-start sm:h-24" />
+        <h1 className="mt-6 text-3xl">Masuk ke BengKelas</h1>
         <p className="mt-2 mb-6 text-muted">Pakai akun yang dibagikan guru.</p>
         <LoginForm />
       </main>
