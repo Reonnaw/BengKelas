@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { MAX_SCORE, type Score, SCORE_LABELS } from "@/lib/scoring";
+import { LogoMeaning } from "./_landing/logo-meaning";
 import { ScoreRuler } from "./_landing/score-ruler";
 import { Story } from "./_landing/story";
 
@@ -61,10 +62,14 @@ function ScoreRules() {
 function Closing() {
   return (
     <footer className="bg-ink text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:py-16">
+      <LogoMeaning />
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-14 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:pb-20">
         <div>
-          <p className="font-heading text-3xl font-semibold">Sudah dapat akun dari guru?</p>
-          <Link href="/masuk" className="btn mt-5 border-white bg-white text-ink hover:bg-panel focus-visible:outline-white">
+          <p className="font-heading text-3xl font-semibold sm:text-4xl">Sudah dapat akun dari guru?</p>
+          <Link
+            href="/masuk"
+            className="btn mt-5 border-white bg-white text-ink hover:bg-panel focus-visible:outline-white"
+          >
             Masuk dan mulai kasus
           </Link>
         </div>
