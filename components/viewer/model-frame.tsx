@@ -38,7 +38,7 @@ export function ModelFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full flex-col bg-panel">
       <ModelErrorBoundary>
-        <div className="min-h-0 flex-1">
+        <div className="relative min-h-0 flex-1">
           <CameraContext value={cameraRef}>{children}</CameraContext>
         </div>
         <div role="group" aria-label="Sudut pandang" className="mx-4 mb-3 flex w-fit shrink-0 divide-x divide-line rounded-base border border-line bg-white">

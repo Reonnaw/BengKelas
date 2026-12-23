@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { catchError } from "next/error";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { LoadingModel } from "@/components/viewer/loading-model";
 import { COMPONENT_LABELS } from "@/lib/brake";
 import { SYSTEMS, systemPath } from "@/lib/guide";
 import type { SystemId } from "@/lib/guide/types";
@@ -13,11 +14,7 @@ import { type Chapter, CHAPTERS, OPENING, type Scene, SCENES } from "./chapters"
 
 const StoryCanvas = dynamic(() => import("./story-canvas"), {
   ssr: false,
-  loading: () => (
-    <p role="status" className="flex h-full items-center justify-end p-4 text-muted sm:p-6">
-      Memuat motor 3D...
-    </p>
-  ),
+  loading: LoadingModel,
 });
 
 const CanvasBoundary = catchError(function MotorImage() {

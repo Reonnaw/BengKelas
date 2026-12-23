@@ -3,13 +3,8 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { AssemblyProps } from "@/components/viewer/assembly";
+import { LoadingModel } from "@/components/viewer/loading-model";
 import type { SystemId } from "@/lib/guide/types";
-
-const LoadingModel = () => (
-  <p role="status" className="p-4 text-muted">
-    Memuat model 3D...
-  </p>
-);
 
 // Kanvas hanya bisa dibuat di peramban, dan tiap model dimuat saat halamannya dibuka.
 export const DiscBrakeCanvas = dynamic(() => import("./disc-brake/canvas"), { ssr: false, loading: LoadingModel });

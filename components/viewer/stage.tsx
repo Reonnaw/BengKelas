@@ -1,9 +1,10 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { NeutralToneMapping, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { LoadingModel } from "./loading-model";
 
 type StageProps = {
   children: ReactNode;
@@ -15,18 +16,27 @@ type StageProps = {
 
 /** Kanvas 3D beserta cahaya bengkel. */
 export function Stage({ children, shadowReach = 4, maxPixelRatio = 2 }: StageProps) {
+  // Bahan disiapkan di belakang layar. Tanpa ini, halaman macet sebentar di HP yang lambat.
+  const [isPrepared, setIsPrepared] = useState(false);
+
   return (
-    <Canvas
-      shadows="percentage"
-      frameloop="demand"
-      dpr={[1, maxPixelRatio]}
-      camera={{ position: [4, 2.4, 8.5] }}
-      gl={{ toneMapping: NeutralToneMapping }}
-    >
-      <WorkshopReflections />
-      <WorkshopLight key={shadowReach} shadowReach={shadowReach} />
-      {children}
-    </Canvas>
+    <>
+      <Canvas
+        shadows="percentage"
+        frameloop={isPrepared ? "demand" : "never"}
+        dpr={[1, maxPixelRatio]}
+        camera={{ position: [4, 2.4, 8.5] }}
+        gl={{ toneMapping: NeutralToneMapping }}
+        onCreated={({ gl, scene, camera }) => {
+          gl.compileAsync(scene, camera).finally(() => setIsPrepared(true));
+        }}
+      >
+        <WorkshopReflections />
+        <WorkshopLight key={shadowReach} shadowReach={shadowReach} />
+        {children}
+      </Canvas>
+      {!isPrepared && <LoadingModel />}
+    </>
   );
 }
 
