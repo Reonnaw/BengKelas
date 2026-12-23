@@ -73,3 +73,15 @@ const listFormat = new Intl.ListFormat("id");
 function listLabels(components: readonly Component[]) {
   return listFormat.format(components.map((component) => COMPONENT_LABELS[component].toLowerCase()));
 }
+
+export function describeStep({ type, component }: StepRecord): string {
+  const label = component ? COMPONENT_LABELS[component] : "";
+  switch (type) {
+    case "REMOVE":
+      return `${label} dilepas.`;
+    case "INSTALL":
+      return `${label} dipasang.`;
+    default:
+      return "Langkah dicatat.";
+  }
+}

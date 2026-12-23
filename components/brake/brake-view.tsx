@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { catchError } from "next/error";
 import { useRef } from "react";
-import type { Component } from "@/generated/prisma/enums";
+import type { BrakeCanvasProps } from "./brake-canvas";
 import type { CameraHandle } from "./camera-controls";
 
 const BrakeCanvas = dynamic(() => import("./brake-canvas"), {
@@ -34,18 +34,13 @@ const CAMERA_BUTTONS: { symbol: string; label: string; move: (camera: CameraHand
   { symbol: "−", label: "Perkecil", move: (camera) => camera.zoom(1 / 0.85) },
 ];
 
-type BrakeViewProps = {
-  selected: Component;
-  onSelect: (component: Component) => void;
-};
-
-export function BrakeView({ selected, onSelect }: BrakeViewProps) {
+export function BrakeView(props: Omit<BrakeCanvasProps, "cameraRef">) {
   const cameraRef = useRef<CameraHandle>(null);
 
   return (
     <div className="relative h-full bg-panel">
       <BrakeErrorBoundary>
-        <BrakeCanvas selected={selected} onSelect={onSelect} cameraRef={cameraRef} />
+        <BrakeCanvas {...props} cameraRef={cameraRef} />
         <div role="group" aria-label="Sudut pandang" className="absolute bottom-2 left-4 flex gap-1">
           {CAMERA_BUTTONS.map(({ symbol, label, move }) => (
             <button
