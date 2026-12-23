@@ -9,7 +9,7 @@ export function LoginForm() {
   const [state, action, isPending] = useActionState(login, { username: "", error: null });
 
   return (
-    <form action={action} className="max-w-sm space-y-4">
+    <form action={action} className="space-y-4">
       <label className="block font-semibold">
         Username
         <input
