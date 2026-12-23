@@ -59,7 +59,36 @@ function createBrushedTexture(discRadius: number) {
   return texture;
 }
 
+/** Alur ban miring ke dua arah, seperti anak panah yang mengikuti putaran roda. */
+function createTreadTexture() {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, size, size);
+    context.lineWidth = 15;
+    for (const x of [0, 64, 128]) {
+      context.beginPath();
+      context.moveTo(x - 40, 0);
+      context.lineTo(x + 6, 48);
+      context.moveTo(x + 26, 80);
+      context.lineTo(x - 20, 128);
+      context.stroke();
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.anisotropy = 4;
+  texture.repeat.set(1.4, 1.18);
+  return texture;
+}
+
 const grain = createGrainTexture();
+const tread = createTreadTexture();
 const brushed = createBrushedTexture(1.6);
 
 /** Semua bahan memakai abu netral. Bedanya hanya di kilap dan tekstur. */
@@ -70,7 +99,12 @@ const FINISHES = {
   darkSteel: { color: "#565857", metalness: 0.7, roughness: 0.45 },
   chrome: { color: "#e6e9e8", metalness: 1, roughness: 0.14 },
   rubber: { color: "#2a2b2b", metalness: 0, roughness: 0.8 },
+  tyre: { color: "#2a2b2b", metalness: 0, roughness: 0.85, bumpMap: tread, bumpScale: 6 },
+  seat: { color: "#262827", metalness: 0, roughness: 0.62 },
   ceramic: { color: "#f2f3f2", metalness: 0, roughness: 0.25 },
+  paint: { color: "#b4b8b6", metalness: 0.5, roughness: 0.32 },
+  plastic: { color: "#2b2d2c", metalness: 0, roughness: 0.55 },
+  glass: { color: "#1c1f1e", metalness: 0.3, roughness: 0.06 },
   friction: { color: "#4b4c4c", metalness: 0.05, roughness: 1, bumpMap: grain, bumpScale: 2 },
 } as const;
 
