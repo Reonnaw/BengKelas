@@ -14,8 +14,10 @@ const LoadingModel = () => (
 // Kanvas hanya bisa dibuat di peramban, dan tiap model dimuat saat halamannya dibuka.
 export const DiscBrakeCanvas = dynamic(() => import("./disc-brake/canvas"), { ssr: false, loading: LoadingModel });
 const DrumBrakeCanvas = dynamic(() => import("./drum-brake/canvas"), { ssr: false, loading: LoadingModel });
+const CvtCanvas = dynamic(() => import("./cvt/canvas"), { ssr: false, loading: LoadingModel });
 
 export const SYSTEM_CANVASES: Record<SystemId, ComponentType<AssemblyProps>> = {
   DISC_BRAKE: DiscBrakeCanvas,
   DRUM_BRAKE: DrumBrakeCanvas,
+  CVT: CvtCanvas,
 };

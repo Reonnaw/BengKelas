@@ -10,6 +10,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { LoftGeometry } from "three/addons/geometries/LoftGeometry.js";
 
 type Point = [x: number, y: number];
 
@@ -119,4 +120,49 @@ export function coil(radius: number, length: number, turns: number, wire: number
 export function tube(points: [number, number, number][], radius: number, segments = 32) {
   const curve = new CatmullRomCurve3(points.map((point) => new Vector3(...point)));
   return new TubeGeometry(curve, segments, radius, 12);
+}
+
+/** Roda yang dilingkari sabuk atau rantai. `x` adalah letak porosnya. */
+type Wheel = { x: number; radius: number };
+
+/**
+ * Sabuk atau rantai yang melingkari dua roda. `section` memberi titik-titik penampangnya
+ * sebagai [jarak ke luar, posisi z] untuk setiap ruas, jadi gerigi bisa dibuat berselang-seling.
+ */
+export function loop(left: Wheel, right: Wheel, links: number, section: (link: number) => Point[]) {
+  const distance = right.x - left.x;
+  const slope = Math.asin((right.radius - left.radius) / distance);
+  const straight = Math.sqrt(distance ** 2 - (right.radius - left.radius) ** 2);
+  const rightTurn = Math.PI + slope * 2;
+  const leftTurn = Math.PI - slope * 2;
+  const top = Math.PI / 2 + slope;
+  const lengths = [right.radius * rightTurn, straight, left.radius * leftTurn, straight];
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+
+  function pointAt(travel: number) {
+    let rest = travel;
+    let part = 0;
+    while (part < 3 && rest > lengths[part]) rest -= lengths[part++];
+    const progress = rest / lengths[part];
+    const onRight = (angle: number) => ({ angle, x: right.x, radius: right.radius });
+    const onLeft = (angle: number) => ({ angle, x: left.x, radius: left.radius });
+
+    if (part === 0) return onRight(-top + rightTurn * progress);
+    if (part === 2) return onLeft(top + leftTurn * progress);
+    const [from, to] = part === 1 ? [onRight(top), onLeft(top)] : [onLeft(-top), onRight(-top)];
+    return {
+      angle: from.angle,
+      x: from.x + (to.x - from.x) * progress,
+      radius: from.radius + (to.radius - from.radius) * progress,
+    };
+  }
+
+  const sections = Array.from({ length: links + 1 }, (_, i) => {
+    const { angle, x, radius } = pointAt((i / links) * total);
+    return section(i % links).map(
+      ([out, z]) =>
+        new Vector3(x + Math.cos(angle) * (radius + out), Math.sin(angle) * (radius + out), z),
+    );
+  });
+  return new LoftGeometry(sections);
 }

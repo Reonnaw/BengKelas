@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DISC_BRAKE_GUIDE } from "./disc-brake.ts";
 import { describeRemoval, findPart, findSystem, partPath, SYSTEMS, systemPath } from "./index.ts";
 
 const lastSegment = (path: string) => path.split("/").at(-1) ?? "";
@@ -31,9 +30,15 @@ test("part ditulis sesuai urutan bongkar", () => {
 });
 
 test("petunjuk bongkar menyebut semua part yang menahan", () => {
-  assert.equal(describeRemoval(DISC_BRAKE_GUIDE, "PAD_PIN"), "Part ini bisa dilepas paling awal.");
+  const cvt = SYSTEMS.find(({ id }) => id === "CVT");
+  assert.ok(cvt);
+  assert.equal(describeRemoval(cvt, "FAN_PULLEY"), "Part ini bisa dilepas paling awal.");
   assert.equal(
-    describeRemoval(DISC_BRAKE_GUIDE, "CALIPER_BODY"),
-    "Lepas baut kaliper dulu, baru part ini bisa dilepas.",
+    describeRemoval(cvt, "ROLLER_HOUSING"),
+    "Lepas V-belt dulu, baru part ini bisa dilepas.",
+  );
+  assert.equal(
+    describeRemoval(cvt, "BELT"),
+    "Lepas kipas puli depan dan mangkuk kopling dulu, baru part ini bisa dilepas.",
   );
 });
