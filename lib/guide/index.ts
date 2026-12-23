@@ -2,9 +2,15 @@ import { joinLabels } from "../labels.ts";
 import { CVT_GUIDE } from "./cvt.ts";
 import { DISC_BRAKE_GUIDE } from "./disc-brake.ts";
 import { DRUM_BRAKE_GUIDE } from "./drum-brake.ts";
+import { ENGINE_GUIDE } from "./engine.ts";
 import type { SystemGuide } from "./types.ts";
 
-export const SYSTEMS: readonly SystemGuide[] = [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, CVT_GUIDE];
+export const SYSTEMS: readonly SystemGuide[] = [
+  DISC_BRAKE_GUIDE,
+  DRUM_BRAKE_GUIDE,
+  CVT_GUIDE,
+  ENGINE_GUIDE,
+];
 
 /** Alamat halaman dibuat dari namanya: "Kampas luar" menjadi "kampas-luar". */
 function toSlug(label: string) {

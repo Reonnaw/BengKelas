@@ -70,6 +70,7 @@ const FINISHES = {
   darkSteel: { color: "#565857", metalness: 0.7, roughness: 0.45 },
   chrome: { color: "#e6e9e8", metalness: 1, roughness: 0.14 },
   rubber: { color: "#2a2b2b", metalness: 0, roughness: 0.8 },
+  ceramic: { color: "#f2f3f2", metalness: 0, roughness: 0.25 },
   friction: { color: "#4b4c4c", metalness: 0.05, roughness: 1, bumpMap: grain, bumpScale: 2 },
 } as const;
 
