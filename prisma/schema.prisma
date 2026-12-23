@@ -1,0 +1,113 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+}
+
+enum Component {
+  DISC
+  CALIPER_BODY
+  PISTON
+  PISTON_SEAL
+  INNER_PAD
+  OUTER_PAD
+  PAD_PIN
+  CALIPER_BOLTS
+}
+
+enum Tool {
+  VERNIER_CALIPER
+  MICROMETER
+}
+
+enum Diagnosis {
+  PADS_WORN
+  DISC_WORN
+  PISTON_STUCK
+  PISTON_SEAL_LEAK
+}
+
+enum StepType {
+  REMOVE
+  INSTALL
+  MEASURE
+  DIAGNOSE
+  REPLACE
+  FINISH
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  username     String    @unique
+  passwordHash String
+  role         Role
+  attempts     Attempt[]
+}
+
+model Case {
+  id               String            @id @default(cuid())
+  slug             String            @unique
+  title            String
+  complaint        String
+  correctDiagnosis Diagnosis
+  partsToReplace   Component[]
+  measurements     CaseMeasurement[]
+  attempts         Attempt[]
+}
+
+model CaseMeasurement {
+  caseId      String
+  case        Case      @relation(fields: [caseId], references: [id])
+  component   Component
+  correctTool Tool
+  actualMm    Float
+  limitMm     Float
+  points      Int
+
+  @@id([caseId, component])
+}
+
+model Attempt {
+  id               String    @id @default(cuid())
+  studentId        String
+  student          User      @relation(fields: [studentId], references: [id])
+  caseId           String
+  case             Case      @relation(fields: [caseId], references: [id])
+  startedAt        DateTime  @default(now())
+  finishedAt       DateTime?
+  diagnosisScore   Int?
+  orderScore       Int?
+  measurementScore Int?
+  partsScore       Int?
+  steps            Step[]
+
+  @@index([studentId, caseId])
+}
+
+/// Catatan langkah siswa. Trigger di database menolak UPDATE dan DELETE.
+model Step {
+  id        String      @id @default(cuid())
+  attemptId String
+  attempt   Attempt     @relation(fields: [attemptId], references: [id])
+  number    Int
+  type      StepType
+  accepted  Boolean
+  component Component?
+  tool      Tool?
+  valueMm   Float?
+  diagnosis Diagnosis?
+  evidence  Component[]
+  createdAt DateTime    @default(now())
+
+  @@unique([attemptId, number])
+}
