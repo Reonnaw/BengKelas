@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BrakeView } from "@/components/brake/brake-view";
 import { Loading } from "@/components/loading";
 import { getAttempt } from "@/lib/attempts";
 import { requireStudent } from "@/lib/session";
+import { Workspace } from "./workspace";
 
 export const metadata: Metadata = { title: "Ruang praktik" };
 
@@ -31,9 +31,7 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
         </Link>
         <h1 className="text-xl">{attempt.case.complaint}</h1>
       </header>
-      <div className="min-h-0 flex-1">
-        <BrakeView />
-      </div>
+      <Workspace />
     </main>
   );
 }
