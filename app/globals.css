@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Hapus palet bawaan supaya warna di luar tabel tidak bisa dipakai. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-panel: #f1f3f2;
+  --color-ink: #1c1f1e;
+  --color-muted: #56605b;
+  --color-line: #c9cecb;
+  --color-active: #f2b705;
+  --color-correct: #1f7a3d;
+  --color-wrong: #b3261e;
+
+  --radius-*: initial;
+  --radius-base: 4px;
+  --shadow-*: initial;
+
+  --font-sans: var(--font-barlow), sans-serif;
+  --font-heading: var(--font-barlow-semi-condensed), sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    @apply bg-white text-ink text-base;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-semibold;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-base border border-ink px-4 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-ink text-white;
+  }
+
+  .btn-secondary {
+    @apply bg-white text-ink;
+  }
 }
