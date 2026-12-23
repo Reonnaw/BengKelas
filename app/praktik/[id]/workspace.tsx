@@ -40,7 +40,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
         setFeedback(toFeedback(result));
       } catch {
         setFeedback({
-          tone: "text-wrong",
+          kind: "wrong",
           text: "Langkah gagal disimpan. Periksa koneksi, lalu coba lagi.",
         });
       }
@@ -58,7 +58,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col landscape:flex-row">
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
         <BrakeView
           selected={selected}
           removed={state.removed}
@@ -67,7 +67,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
           onSelect={setSelected}
         />
       </div>
-      <div className="flex h-[48%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
+      <div className="flex h-[52%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
         <PhaseTabs active={phase} onChange={changePhase} />
         <PhasePanel phase={phase} limits={limits} {...panelProps} />
       </div>
@@ -104,14 +104,14 @@ function toFeedback(result: Awaited<ReturnType<typeof submitStep>>): Feedback {
       // Hanya urutan yang dinilai langsung. Pilihan alat baru dinilai di halaman hasil.
       const isMove = step.type === "REMOVE" || step.type === "INSTALL";
       return isMove
-        ? { tone: "text-correct", text: `Benar. ${describeStep(step)}` }
-        : { tone: "text-ink", text: describeStep(step) };
+        ? { kind: "correct", text: `Benar. ${describeStep(step)}` }
+        : { kind: "info", text: describeStep(step) };
     }
     case "rejected":
-      return { tone: "text-wrong", text: `Salah urutan. ${result.message}` };
+      return { kind: "wrong", text: `Salah urutan. ${result.message}` };
     case "ignored":
-      return { tone: "text-ink", text: result.message ?? "" };
+      return { kind: "info", text: result.message ?? "" };
     case "failed":
-      return { tone: "text-wrong", text: result.message };
+      return { kind: "wrong", text: result.message };
   }
 }

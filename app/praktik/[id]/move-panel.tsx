@@ -1,5 +1,5 @@
 import type { Component } from "@/generated/prisma/enums";
-import { COMPONENT_LABELS, COMPONENTS } from "@/lib/brake";
+import { COMPONENT_LABELS } from "@/lib/brake";
 import { canFinish, listLabels } from "@/lib/practice";
 import { ComponentList } from "./component-list";
 import { PanelLayout, type PanelProps } from "./panel";
@@ -28,7 +28,7 @@ export function MovePanel({ direction, state, selected, feedback, isSaving, onSe
           </button>
         }
       >
-        <p className="py-3">
+        <p>
           Semua komponen terpasang. Part yang diganti:{" "}
           {state.replaced.size > 0 ? listLabels([...state.replaced]) : "belum ada"}.
         </p>
@@ -52,12 +52,7 @@ export function MovePanel({ direction, state, selected, feedback, isSaving, onSe
         </button>
       }
     >
-      <ComponentList
-        components={COMPONENTS}
-        statusOf={statusOf}
-        selected={selected}
-        onSelect={onSelect}
-      />
+      <ComponentList statusOf={statusOf} selected={selected} onSelect={onSelect} />
     </PanelLayout>
   );
 }

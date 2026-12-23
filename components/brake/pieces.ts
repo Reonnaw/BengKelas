@@ -40,7 +40,10 @@ function pose(position: Triple, rotation: Triple = [0, 0, 0]): Pose {
 const PAD_X = 1.28;
 const BOLT_X = PAD_X + BOLT_POSITION.x;
 
-/** Part yang dilepas ditata berjajar di sekitar cakram, seperti di atas meja kerja. */
+/**
+ * Part yang dilepas ditata berjajar di sekitar cakram, seperti di atas meja kerja.
+ * Pojok kanan atas dikosongkan karena di sana ada tombol.
+ */
 export const PIECES: Piece[] = [
   {
     id: "disc",
@@ -75,35 +78,35 @@ export const PIECES: Piece[] = [
     component: "PISTON",
     Shape: Piston,
     installed: pose([PAD_X, 0, 0.39]),
-    removed: pose([2.35, 1.95, 0.2], [0.35, 2.6, 0]),
+    removed: pose([-1.95, -2, 0.3], [0.35, 2.6, 0]),
   },
   {
     id: "piston-seal",
     component: "PISTON_SEAL",
     Shape: PistonSeal,
     installed: pose([PAD_X, 0, 0.39]),
-    removed: pose([3.15, 1.95, 0.2], [0.35, 0.7, 0]),
+    removed: pose([-1.05, -2, 0.3], [0.35, 0.7, 0]),
   },
   {
     id: "pin",
     component: "PAD_PIN",
     Shape: PadPin,
     installed: pose([PAD_X + PIN_X, 0, 0]),
-    removed: pose([-0.75, 2, 0.2], [0, QUARTER_TURN, 0]),
+    removed: pose([-1.5, 1.95, 0.2], [0, QUARTER_TURN, 0]),
   },
   {
     id: "bolt-top",
     component: "CALIPER_BOLTS",
     Shape: CaliperBolt,
     installed: pose([BOLT_X, BOLT_POSITION.y, 0]),
-    removed: pose([0.85, 2.18, 0.2], [0, QUARTER_TURN, 0]),
+    removed: pose([0.15, 2.16, 0.2], [0, QUARTER_TURN, 0]),
   },
   {
     id: "bolt-bottom",
     component: "CALIPER_BOLTS",
     Shape: CaliperBolt,
     installed: pose([BOLT_X, -BOLT_POSITION.y, 0]),
-    removed: pose([0.85, 1.76, 0.2], [0, QUARTER_TURN, 0]),
+    removed: pose([0.15, 1.74, 0.2], [0, QUARTER_TURN, 0]),
   },
 ];
 

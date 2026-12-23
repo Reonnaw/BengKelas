@@ -1,4 +1,4 @@
-import { COMPONENT_LABELS, COMPONENTS } from "@/lib/brake";
+import { COMPONENT_LABELS } from "@/lib/brake";
 import { ComponentList } from "./component-list";
 import { PanelLayout, type PanelProps } from "./panel";
 
@@ -20,9 +20,8 @@ export function ReplacePanel({ state, selected, feedback, isSaving, onSelect, on
         </button>
       }
     >
-      <p className="py-2">Ganti hanya part yang rusak. Part yang sudah diganti tidak bisa dibatalkan.</p>
+      <p className="mb-3">Ganti hanya part yang rusak. Penggantian tidak bisa dibatalkan.</p>
       <ComponentList
-        components={COMPONENTS}
         statusOf={(component) => (state.replaced.has(component) ? "part baru" : "part lama")}
         selected={selected}
         onSelect={onSelect}

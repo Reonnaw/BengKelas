@@ -80,7 +80,11 @@ export function Assembly({
 
   function lookOf(component: Component): PartLook {
     if (component === selected) return "selected";
-    return isolateSelected && selected ? "ghost" : "normal";
+    if (!selected) return "normal";
+    // Piston dan seal tidak terlihat selama masih di dalam bodi kaliper.
+    const coversSelected =
+      component === "CALIPER_BODY" && INSIDE_CALIPER_BODY.has(selected) && !removed.has(selected);
+    return isolateSelected || coversSelected ? "ghost" : "normal";
   }
 
   return (

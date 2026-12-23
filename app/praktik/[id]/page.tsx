@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { BackIcon } from "@/components/icons";
 import { Loading } from "@/components/loading";
 import { getAttempt } from "@/lib/attempts";
 import { requireStudent } from "@/lib/session";
@@ -26,11 +27,18 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
 
   return (
     <main className="flex h-dvh flex-col">
-      <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-1">
-        <h1 className="text-lg leading-tight">{attempt.case.complaint}</h1>
-        <Link href="/kasus" className="inline-flex min-h-12 items-center font-semibold underline">
-          Kembali
+      <header className="flex items-center gap-2 border-b border-line px-2 py-1">
+        <Link
+          href="/kasus"
+          aria-label="Kembali ke daftar kasus"
+          title="Kembali ke daftar kasus"
+          className="flex size-12 shrink-0 items-center justify-center rounded-base hover:bg-panel"
+        >
+          <BackIcon />
         </Link>
+        <h1 className="text-lg leading-tight">
+          <span className="text-muted">Keluhan:</span> {attempt.case.complaint}
+        </h1>
       </header>
       <Workspace
         attemptId={attempt.id}

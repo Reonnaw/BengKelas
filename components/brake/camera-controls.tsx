@@ -5,9 +5,9 @@ import { type Ref, useEffect, useImperativeHandle, useLayoutEffect } from "react
 import { MathUtils, PerspectiveCamera, Spherical } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const FIELD_OF_VIEW = 35;
+const FIELD_OF_VIEW = 32;
 /** Lebar dibanding tinggi kanvas terkecil yang masih memuat semua komponen yang dilepas. */
-const MIN_ASPECT = 1.15;
+const MIN_ASPECT = 1.25;
 const MIN_DISTANCE = 4;
 const MAX_DISTANCE = 14;
 /** Batas supaya kamera tidak melewati titik tepat di atas atau di bawah rem. */
@@ -19,8 +19,9 @@ export type CameraHandle = {
   zoom: (factor: number) => void;
 };
 
-export function CameraControls({ handleRef }: { handleRef: Ref<CameraHandle> }) {
-  const { camera, gl, invalidate, size } = useThree();
+/** Melebarkan sudut pandang di layar sempit supaya semua komponen tetap terlihat. */
+export function useFittedView() {
+  const { camera, invalidate, size } = useThree();
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
@@ -30,6 +31,11 @@ export function CameraControls({ handleRef }: { handleRef: Ref<CameraHandle> }) 
     camera.setFocalLength(camera.getFilmHeight() / (2 * Math.tan(halfAngle)));
     invalidate();
   }, [camera, invalidate, size]);
+}
+
+export function CameraControls({ handleRef }: { handleRef: Ref<CameraHandle> }) {
+  const { camera, gl, invalidate } = useThree();
+  useFittedView();
 
   useEffect(() => {
     const controls = new OrbitControls(camera, gl.domElement);

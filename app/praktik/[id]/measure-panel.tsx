@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Component, Tool } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, formatMm, TOOLS } from "@/lib/brake";
-import { ComponentList } from "./component-list";
+import { Choice, ChoiceGrid } from "./choice";
 import { PanelLayout, type PanelProps } from "./panel";
 
 export type ServiceLimit = { component: Component; limitMm: number };
@@ -14,12 +14,7 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
   const [tool, setTool] = useState<Tool>("VERNIER_CALIPER");
   const label = COMPONENT_LABELS[selected];
   const isClosed = state.diagnosis !== null;
-  const limit = limits.find(({ component }) => component === selected);
-
-  function statusOf(component: Component) {
-    const reading = state.readings.get(component);
-    return reading ? formatMm(reading.valueMm, reading.tool) : "belum diukur";
-  }
+  const isMeasurable = limits.some(({ component }) => component === selected);
 
   return (
     <PanelLayout
@@ -28,45 +23,78 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
         <button
           type="button"
           className="btn btn-primary w-full"
-          disabled={!limit || isClosed || isSaving}
+          disabled={!isMeasurable || isClosed || isSaving}
           onClick={() => onSubmit({ type: "MEASURE", component: selected, tool })}
         >
           {isClosed
             ? "Pengukuran sudah ditutup"
-            : limit
+            : isMeasurable
               ? `Ukur ${label.toLowerCase()}`
               : `${label} tidak diukur di kasus ini`}
         </button>
       }
     >
-      <ComponentList
-        components={limits.map(({ component }) => component)}
-        statusOf={statusOf}
-        selected={selected}
-        onSelect={onSelect}
-      />
-      <fieldset className="mt-2 flex flex-wrap gap-x-4">
-        <legend className="sr-only">Pilih alat ukur</legend>
+      <ChoiceGrid legend="Pilih alat ukur">
         {TOOL_OPTIONS.map((option) => (
-          <label key={option} className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input
-              type="radio"
-              name="tool"
-              className="size-5 accent-ink"
-              checked={option === tool}
-              onChange={() => setTool(option)}
-            />
-            {TOOLS[option].label}
-          </label>
+          <Choice
+            key={option}
+            type="radio"
+            name="tool"
+            isChecked={option === tool}
+            onChange={() => setTool(option)}
+          >
+            <span className="font-semibold">{TOOLS[option].label}</span>
+          </Choice>
         ))}
-      </fieldset>
-      {limit && (
-        <p>
-          Tebal minimal:{" "}
-          <strong className="font-heading">{formatMm(limit.limitMm, "VERNIER_CALIPER")}</strong>{" "}
-          <span className="text-muted">(BELUM DIVERIFIKASI)</span>
-        </p>
-      )}
+      </ChoiceGrid>
+      <div className="mt-3">
+        <ChoiceGrid legend="Pilih komponen yang diukur" columns={1}>
+          {limits.map(({ component, limitMm }) => (
+            <Choice
+              key={component}
+              type="radio"
+              name="component"
+              isChecked={component === selected}
+              onChange={() => onSelect(component)}
+            >
+              <MeasureRow
+                label={COMPONENT_LABELS[component]}
+                limitMm={limitMm}
+                reading={state.readings.get(component)}
+                isSelected={component === selected}
+              />
+            </Choice>
+          ))}
+        </ChoiceGrid>
+      </div>
+      <p className="mt-2 text-muted">Batas minimal BELUM DIVERIFIKASI ke buku servis.</p>
     </PanelLayout>
+  );
+}
+
+type MeasureRowProps = {
+  label: string;
+  limitMm: number;
+  reading: { tool: Tool; valueMm: number } | undefined;
+  isSelected: boolean;
+};
+
+function MeasureRow({ label, limitMm, reading, isSelected }: MeasureRowProps) {
+  return (
+    <span className="flex flex-1 items-center justify-between gap-3">
+      <span>
+        <span className="block font-semibold">{label}</span>
+        <span className={isSelected ? "" : "text-muted"}>
+          minimal {formatMm(limitMm, "VERNIER_CALIPER")}
+        </span>
+      </span>
+      {reading ? (
+        <span className="font-heading text-2xl font-semibold tabular-nums">
+          {formatMm(reading.valueMm, reading.tool)}
+        </span>
+      ) : (
+        <span className={isSelected ? "" : "text-muted"}>belum diukur</span>
+      )}
+    </span>
   );
 }
