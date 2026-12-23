@@ -29,6 +29,13 @@ export const MAX_SCORE: Score = {
   parts: 15,
 };
 
+export const SCORE_LABELS: Record<keyof Score, string> = {
+  diagnosis: "Diagnosis",
+  order: "Urutan kerja",
+  measurement: "Pengukuran",
+  parts: "Ketepatan part",
+};
+
 export function calculateScore(steps: readonly StepRecord[], key: AnswerKey): Score {
   return {
     diagnosis: scoreDiagnosis(steps, key),
