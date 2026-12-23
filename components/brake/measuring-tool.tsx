@@ -110,6 +110,17 @@ const TOOL_SHAPES: Record<Tool, { fixed: ReactNode; moving: ReactNode }> = {
   MICROMETER: { fixed: <MicrometerFixed />, moving: <MicrometerMoving /> },
 };
 
+/** Alat ukur yang tergeletak, belum menjepit apa pun. */
+export function RestingTool({ tool }: { tool: Tool }) {
+  const { fixed, moving } = TOOL_SHAPES[tool];
+  return (
+    <>
+      {fixed}
+      <group position={[0, 0, 0.15]}>{moving}</group>
+    </>
+  );
+}
+
 /** Alat ukur yang menjepit komponen. Beri `key` baru untuk memutar ulang gerakannya. */
 export function MeasuringTool({ component, tool }: { component: Component; tool: Tool }) {
   const movingRef = useRef<Group>(null);

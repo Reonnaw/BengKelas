@@ -11,7 +11,8 @@ export async function login(_previous: LoginState, form: FormData): Promise<Logi
     await signIn("credentials", {
       username,
       password: String(form.get("password") ?? ""),
-      redirectTo: "/",
+      // Guru dipindahkan ke halamannya sendiri oleh requireStudent.
+      redirectTo: "/kasus",
     });
   } catch (error) {
     // signIn juga melempar error khusus untuk berpindah halaman, jadi yang lain diteruskan.
