@@ -47,7 +47,7 @@ const XRAY: Scene = { ...BRAKE, motor: "ghost" };
 /** Bagian pembuka. Judul dan teksnya ditulis di halaman. */
 export const OPENING: Pick<Chapter, "scenes"> = {
   scenes: [
-    { ...BRAKE, motor: "solid", camera: { position: [-15, 9.4, 40], target: [11.5, 4.3, -1] } },
+    { ...BRAKE, motor: "solid", camera: { position: [-16.5, 9.4, 39], target: [10, 4.3, -2] } },
   ],
 };
 
@@ -79,7 +79,7 @@ export const CHAPTERS: readonly Chapter[] = [
       {
         ...BRAKE,
         removed: REMOVAL_ORDER,
-        camera: { position: [1.6, 0.6, 9.4], target: [0.2, -0.3, 0] },
+        camera: { position: [1.8, 0.8, 10.6], target: [0.2, -0.2, 0] },
         showsTools: true,
       },
     ],
@@ -92,7 +92,7 @@ export const CHAPTERS: readonly Chapter[] = [
       {
         ...BRAKE,
         removed: REMOVAL_ORDER,
-        camera: { position: [7, 1.4, 6], target: [0.4, 0, 0] },
+        camera: { position: [8.2, 1.3, 7], target: [0.4, -0.3, 0] },
       },
     ],
   },

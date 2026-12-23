@@ -15,10 +15,10 @@ export function FloorLines() {
   return (
     <group rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]}>
       {LINES.map(({ at: [x, z], size }) => (
-        // Digambar paling dulu, supaya bayangan motor jatuh di atas garisnya.
+        // Digambar paling dulu tanpa mencatat jaraknya, supaya bayangan motor selalu jatuh di atas garis.
         <mesh key={`${x},${z}`} position={[x, -z, 0]} renderOrder={-1}>
           <planeGeometry args={size} />
-          <meshBasicMaterial color={LINE_COLOR} toneMapped={false} />
+          <meshBasicMaterial color={LINE_COLOR} toneMapped={false} depthWrite={false} />
         </mesh>
       ))}
     </group>

@@ -10,7 +10,7 @@ import { COMPONENT_LABELS } from "@/lib/brake";
 import { SYSTEMS, systemPath } from "@/lib/guide";
 import type { SystemId } from "@/lib/guide/types";
 import motorImage from "@/public/motor-matic.webp";
-import { type Chapter, CHAPTERS, OPENING, type Scene, SCENES } from "./chapters";
+import { type Chapter, CHAPTERS, type Scene, SCENES } from "./chapters";
 
 const StoryCanvas = dynamic(() => import("./story-canvas"), {
   ssr: false,
@@ -42,25 +42,28 @@ export function Story({ title, children }: StoryProps) {
   const { scene, progressRef } = useStoryPosition(chaptersRef);
 
   return (
-    <div className="relative bg-panel">
-      <div className="mx-auto max-w-6xl px-4 pt-7 sm:px-6 lg:absolute lg:inset-x-0 lg:pt-12">
-        <h1 className="max-w-[6.2em] text-[2.75rem] leading-[0.98] sm:text-[min(4.5rem,17vh)] lg:text-[clamp(5rem,min(8.4vw,16.5vh),8.75rem)] lg:leading-[0.94]">
-          {title}
-        </h1>
-      </div>
-      {/* Di laptop, motornya digambar di depan judul dan di belakang teks bab. */}
+    <div className="relative flex flex-col bg-panel lg:block">
+      {/* Di laptop, motornya digambar di depan judul dan di belakang teks. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none sticky top-0 z-10 h-[46dvh] bg-panel lg:h-dvh lg:bg-transparent"
+        className="pointer-events-none sticky top-0 z-10 h-[43dvh] bg-panel lg:h-dvh lg:bg-transparent"
       >
         <CanvasBoundary>
           <StoryCanvas scene={scene} progressRef={progressRef} />
         </CanvasBoundary>
       </div>
-      <div ref={chaptersRef} className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:z-20 lg:-mt-[100dvh]">
-        <div className="pb-16 lg:flex lg:min-h-[calc(100dvh-3.5rem)] lg:max-w-sm lg:flex-col lg:justify-end lg:pb-14">
-          {children}
+      {/* Di HP, gambarnya berada di antara judul dan teks pembuka. */}
+      <div className="contents lg:-mt-[100dvh] lg:block lg:min-h-[calc(100dvh-3.5rem)]">
+        <div className="-order-1 mx-auto w-full max-w-6xl px-4 pt-7 pb-2 sm:px-6 lg:pt-12">
+          <h1 className="max-w-[6.2em] text-[2.75rem] leading-[0.98] sm:text-[min(4.5rem,17vh)] lg:text-[clamp(3.5rem,min(8.4vw,24vh_-_4rem),7rem)] lg:leading-[0.94]">
+            {title}
+          </h1>
         </div>
+        <div className="relative mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:z-20 lg:pt-8 lg:pb-14">
+          <div className="lg:max-w-sm">{children}</div>
+        </div>
+      </div>
+      <div ref={chaptersRef} className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:z-20">
         {CHAPTERS.map((chapter) => (
           <ChapterText
             key={chapter.title}
@@ -79,7 +82,7 @@ function ChapterText({ chapter, activeScene }: { chapter: Chapter; activeScene: 
 
   return (
     <section className={`${length} lg:w-96`}>
-      <div className="sticky top-[50dvh] pb-10 lg:top-[30dvh]">
+      <div className="sticky top-[47dvh] pb-10 lg:top-[30dvh]">
         <h2 className="text-3xl leading-snug sm:text-4xl">
           <span
             className={`-ml-2 box-decoration-clone px-2 py-0.5 transition-colors duration-300 ${
@@ -138,14 +141,16 @@ function useStoryPosition(chaptersRef: RefObject<HTMLElement | null>) {
       const elements = chaptersRef.current?.children;
       if (!elements) return;
 
-      const tops = [OPENING, ...CHAPTERS].flatMap(({ scenes }, i) => {
+      const tops = CHAPTERS.flatMap(({ scenes }, i) => {
         const { top, height } = elements[i].getBoundingClientRect();
         return scenes.map((_, j) => (top + (height * j) / scenes.length) / innerHeight);
       });
-      setSceneIndex(Math.max(0, tops.findLastIndex((top) => top <= TRIGGER)));
-      progressRef.current = tops
-        .slice(1)
-        .reduce((sum, top) => sum + Math.min(Math.max((1 - top) / (1 - ARRIVED), 0), 1), 0);
+      // Adegan pertama milik pembuka, jadi adegan bab dimulai dari urutan kedua.
+      setSceneIndex(tops.findLastIndex((top) => top <= TRIGGER) + 1);
+      progressRef.current = tops.reduce(
+        (sum, top) => sum + Math.min(Math.max((1 - top) / (1 - ARRIVED), 0), 1),
+        0,
+      );
     }
 
     update();
