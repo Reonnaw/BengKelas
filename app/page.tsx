@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { MAX_SCORE, type Score, SCORE_LABELS } from "@/lib/scoring";
+import { ScoreRuler } from "./_landing/score-ruler";
 import { Story } from "./_landing/story";
 
 export default function LandingPage() {
@@ -36,26 +37,23 @@ const SCORE_RULES: Record<keyof Score, string> = {
   parts: "Part rusak diganti, part yang masih bagus dibiarkan.",
 };
 
-const ASPECTS = Object.keys(SCORE_RULES) as (keyof Score)[];
+const SCORE_ROWS = (Object.keys(SCORE_RULES) as (keyof Score)[]).map((aspect) => ({
+  label: SCORE_LABELS[aspect],
+  rule: SCORE_RULES[aspect],
+  points: MAX_SCORE[aspect],
+}));
 
 function ScoreRules() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 lg:pt-28 lg:pb-32">
-      <h2 className="max-w-2xl text-3xl sm:text-4xl">Skor penuh 100, dihitung dari cara kerjamu</h2>
-      <dl className="mt-8 border-t border-ink">
-        {ASPECTS.map((aspect) => (
-          <div
-            key={aspect}
-            className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 border-b border-line py-4 sm:grid-cols-[7rem_14rem_1fr]"
-          >
-            <dd className="row-span-2 font-heading text-5xl font-semibold tabular-nums sm:row-span-1 sm:text-6xl">
-              {MAX_SCORE[aspect]}
-            </dd>
-            <dt className="font-heading text-xl font-semibold sm:text-2xl">{SCORE_LABELS[aspect]}</dt>
-            <dd className="text-muted sm:text-lg">{SCORE_RULES[aspect]}</dd>
-          </div>
-        ))}
-      </dl>
+    <section className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 lg:grid lg:grid-cols-[1fr_38rem] lg:gap-16 lg:pt-28 lg:pb-32">
+      <div className="lg:sticky lg:top-[30dvh] lg:self-start">
+        <h2 className="text-4xl leading-tight sm:text-5xl">Cara kerjamu diukur dari 0 sampai 100</h2>
+        <p className="mt-4 max-w-prose text-lg leading-snug">
+          Setiap langkah dicatat. Skornya dihitung dari empat hal, dan rinciannya bisa kamu baca di
+          halaman hasil.
+        </p>
+      </div>
+      <ScoreRuler rows={SCORE_ROWS} />
     </section>
   );
 }
