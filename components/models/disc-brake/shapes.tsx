@@ -7,8 +7,8 @@ import {
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { Solid } from "./finish";
-import { circleHole, hexagon, LATHE_SIDE, plate, roundedShape, threadProfile, turned } from "./geometry";
+import { Solid } from "@/components/viewer/finish";
+import { circleHole, hexagon, LATHE_SIDE, plate, roundedShape, threadProfile, turned } from "@/components/viewer/geometry";
 
 // BELUM DIVERIFIKASI: bentuk dan proporsi disederhanakan, bukan ukuran asli.
 // Sumbu z searah poros roda. Sisi luar motor, tempat piston, ada di z positif.

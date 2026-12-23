@@ -4,12 +4,9 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { type ReactNode, useMemo } from "react";
 import { NeutralToneMapping, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { Assembly, type AssemblyProps } from "./assembly";
 
-type BrakeSceneProps = AssemblyProps & { children?: ReactNode };
-
-/** Rem 3D beserta cahayanya. `children` untuk kamera dan tambahan lain. */
-export function BrakeScene({ children, ...assembly }: BrakeSceneProps) {
+/** Kanvas 3D beserta cahaya bengkel. */
+export function Stage({ children }: { children: ReactNode }) {
   return (
     <Canvas
       shadows="percentage"
@@ -19,7 +16,6 @@ export function BrakeScene({ children, ...assembly }: BrakeSceneProps) {
       gl={{ toneMapping: NeutralToneMapping }}
     >
       <WorkshopLight />
-      <Assembly {...assembly} />
       {children}
     </Canvas>
   );

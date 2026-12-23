@@ -4,8 +4,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { type Group, MathUtils, Shape } from "three";
 import type { Component, Tool } from "@/generated/prisma/enums";
-import { Solid } from "./finish";
-import { LATHE_SIDE, plate, roundedShape, turned } from "./geometry";
+import { Solid } from "@/components/viewer/finish";
+import { LATHE_SIDE, plate, roundedShape, turned } from "@/components/viewer/geometry";
 
 type Triple = [x: number, y: number, z: number];
 type Target = { position: Triple; rotation: Triple; halfThickness: number };

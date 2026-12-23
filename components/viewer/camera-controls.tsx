@@ -1,25 +1,21 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
-import { type Ref, useEffect, useImperativeHandle, useLayoutEffect } from "react";
+import { use, useEffect, useImperativeHandle, useLayoutEffect } from "react";
 import { MathUtils, PerspectiveCamera, Spherical } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CameraContext } from "./camera-context";
 
 const FIELD_OF_VIEW = 32;
-/** Lebar dibanding tinggi kanvas terkecil yang masih memuat semua komponen yang dilepas. */
+/** Lebar dibanding tinggi kanvas terkecil yang masih memuat semua part yang dilepas. */
 const MIN_ASPECT = 1.25;
 const MIN_DISTANCE = 4;
 const MAX_DISTANCE = 14;
-/** Batas supaya kamera tidak melewati titik tepat di atas atau di bawah rem. */
+/** Batas supaya kamera tidak melewati titik tepat di atas atau di bawah model. */
 const MIN_POLAR_ANGLE = 0.2;
 const MAX_POLAR_ANGLE = Math.PI - 0.2;
 
-export type CameraHandle = {
-  orbit: (horizontal: number, vertical: number) => void;
-  zoom: (factor: number) => void;
-};
-
-/** Melebarkan sudut pandang di layar sempit supaya semua komponen tetap terlihat. */
+/** Melebarkan sudut pandang di layar sempit supaya semua part tetap terlihat. */
 export function useFittedView() {
   const { camera, invalidate, size } = useThree();
 
@@ -33,7 +29,7 @@ export function useFittedView() {
   }, [camera, invalidate, size]);
 }
 
-export function CameraControls({ handleRef }: { handleRef: Ref<CameraHandle> }) {
+export function CameraControls() {
   const { camera, gl, invalidate } = useThree();
   useFittedView();
 
@@ -49,7 +45,7 @@ export function CameraControls({ handleRef }: { handleRef: Ref<CameraHandle> }) 
   }, [camera, gl, invalidate]);
 
   useImperativeHandle(
-    handleRef,
+    use(CameraContext),
     () => ({
       orbit(horizontal, vertical) {
         const position = new Spherical().setFromVector3(camera.position);

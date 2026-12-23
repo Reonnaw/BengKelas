@@ -3,9 +3,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type Group, MathUtils, Vector3 } from "three";
-import { BrakeScene } from "@/components/brake/brake-scene";
-import { useFittedView } from "@/components/brake/camera-controls";
-import { RestingTool } from "@/components/brake/measuring-tool";
+import { RestingTool } from "@/components/models/disc-brake/measuring-tool";
+import { DISC_BRAKE } from "@/components/models/disc-brake/model";
+import { Assembly } from "@/components/viewer/assembly";
+import { useFittedView } from "@/components/viewer/camera-controls";
+import { Stage } from "@/components/viewer/stage";
 import type { Chapter, Frame } from "./chapters";
 
 const SPEED = 3.5;
@@ -17,10 +19,11 @@ export default function StoryCanvas({ frame, camera, showsTools }: StoryCanvasPr
   const removed = useMemo(() => new Set(frame.removed), [frame]);
 
   return (
-    <BrakeScene removed={removed} selected={frame.selected} startsApart>
+    <Stage>
+      <Assembly model={DISC_BRAKE} removed={removed} selected={frame.selected} startsApart />
       <MovingCamera {...camera} />
       <Tools isVisible={showsTools} />
-    </BrakeScene>
+    </Stage>
   );
 }
 

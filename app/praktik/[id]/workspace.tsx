@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { BrakeView } from "@/components/brake/brake-view";
+import { DiscBrakeCanvas } from "@/components/models/canvases";
+import { ModelFrame } from "@/components/viewer/model-frame";
 import type { Component } from "@/generated/prisma/enums";
+import { COMPONENTS } from "@/lib/brake";
 import { describeStep, replaySteps, type StepInput, type StepRecord } from "@/lib/practice";
 import { submitStep } from "./actions";
 import { DiagnosePanel } from "./diagnose-panel";
@@ -48,6 +50,11 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
     });
   }
 
+  function selectPart(part: string) {
+    const component = COMPONENTS.find((other) => other === part);
+    if (component) setSelected(component);
+  }
+
   function changePhase(next: Phase) {
     setPhase(next);
     setFeedback(null);
@@ -60,13 +67,15 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col landscape:flex-row">
       <div className="relative min-h-0 flex-1">
-        <BrakeView
-          selected={selected}
-          removed={state.removed}
-          replaced={state.replaced}
-          measurement={findLatestMeasurement(steps)}
-          onSelect={setSelected}
-        />
+        <ModelFrame>
+          <DiscBrakeCanvas
+            selected={selected}
+            removed={state.removed}
+            replaced={state.replaced}
+            measurement={findLatestMeasurement(steps)}
+            onSelect={selectPart}
+          />
+        </ModelFrame>
         <PartInfo component={selected} />
       </div>
       <div className="flex h-[52%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">

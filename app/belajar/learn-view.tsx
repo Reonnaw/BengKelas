@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BrakeView } from "@/components/brake/brake-view";
+import { DiscBrakeCanvas } from "@/components/models/canvases";
+import { ModelFrame } from "@/components/viewer/model-frame";
 import type { Component } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, COMPONENTS } from "@/lib/brake";
 import { findPartBySlug, partPath } from "@/lib/part-guide";
@@ -17,15 +18,22 @@ export function LearnView() {
   const selected = findPartBySlug(useSelectedLayoutSegment());
   const [isApart, setIsApart] = useState(false);
 
+  function openPart(part: string) {
+    const component = COMPONENTS.find((other) => other === part);
+    if (component) router.push(partPath(component), { scroll: false });
+  }
+
   return (
     <div className="lg:sticky lg:top-0 lg:flex lg:h-[calc(100dvh-3.75rem)] lg:max-h-[52rem] lg:flex-col lg:self-start lg:border-l lg:border-line">
       <div className="relative h-[42dvh] min-h-64 lg:h-auto lg:flex-1">
-        <BrakeView
-          removed={isApart ? ALL_PARTS : NO_PARTS}
-          selected={selected}
-          isolateSelected={!isApart}
-          onSelect={(component) => router.push(partPath(component), { scroll: false })}
-        />
+        <ModelFrame>
+          <DiscBrakeCanvas
+            removed={isApart ? ALL_PARTS : NO_PARTS}
+            selected={selected}
+            isolateSelected={!isApart}
+            onSelect={openPart}
+          />
+        </ModelFrame>
         <button
           type="button"
           className="btn btn-secondary absolute top-3 right-4"

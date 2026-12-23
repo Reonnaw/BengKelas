@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { catchError } from "next/error";
 import { type ReactNode, useRef } from "react";
 import {
@@ -11,22 +10,12 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from "@/components/icons";
-import type { CameraHandle } from "./camera-controls";
-import type { InteractiveCanvasProps } from "./interactive-canvas";
+import { CameraContext, type CameraHandle } from "./camera-context";
 
-const InteractiveCanvas = dynamic(() => import("./interactive-canvas"), {
-  ssr: false,
-  loading: () => (
-    <p role="status" className="p-4 text-muted">
-      Memuat rem 3D...
-    </p>
-  ),
-});
-
-const BrakeErrorBoundary = catchError(function BrakeFallback() {
+const ModelErrorBoundary = catchError(function ModelFallback() {
   return (
     <p role="alert" className="flex h-full items-center p-4">
-      Rem 3D tidak bisa ditampilkan di perangkat ini. Pakai daftar komponen dan tombol di bawah.
+      Model 3D tidak bisa ditampilkan di perangkat ini. Pakai daftar part dan tombol di bawah.
     </p>
   );
 });
@@ -42,14 +31,15 @@ const CAMERA_BUTTONS: { icon: ReactNode; label: string; move: (camera: CameraHan
   { icon: <ZoomOutIcon />, label: "Perkecil", move: (camera) => camera.zoom(1 / 0.85) },
 ];
 
-export function BrakeView(props: Omit<InteractiveCanvasProps, "cameraRef">) {
+/** Bingkai kanvas 3D. Tombolnya membuat model bisa diputar tanpa menggeser layar. */
+export function ModelFrame({ children }: { children: ReactNode }) {
   const cameraRef = useRef<CameraHandle>(null);
 
   return (
     <div className="flex h-full flex-col bg-panel">
-      <BrakeErrorBoundary>
+      <ModelErrorBoundary>
         <div className="min-h-0 flex-1">
-          <InteractiveCanvas {...props} cameraRef={cameraRef} />
+          <CameraContext value={cameraRef}>{children}</CameraContext>
         </div>
         <div role="group" aria-label="Sudut pandang" className="mx-4 mb-3 flex w-fit shrink-0 divide-x divide-line rounded-base border border-line bg-white">
           {CAMERA_BUTTONS.map(({ icon, label, move }) => (
@@ -65,7 +55,7 @@ export function BrakeView(props: Omit<InteractiveCanvasProps, "cameraRef">) {
             </button>
           ))}
         </div>
-      </BrakeErrorBoundary>
+      </ModelErrorBoundary>
     </div>
   );
 }
