@@ -1,4 +1,4 @@
-import type { Component, StepType, Tool } from "../generated/prisma/enums.ts";
+import type { Component, Diagnosis, StepType, Tool } from "../generated/prisma/enums.ts";
 import {
   COMPONENT_LABELS,
   findInstallBlockers,
@@ -7,9 +7,17 @@ import {
   formatMm,
 } from "./brake.ts";
 
+export const DIAGNOSIS_LABELS: Record<Diagnosis, string> = {
+  PADS_WORN: "Kampas habis",
+  DISC_WORN: "Cakram aus",
+  PISTON_STUCK: "Piston macet",
+  PISTON_SEAL_LEAK: "Seal piston bocor",
+};
+
 export type StepInput =
   | { type: "REMOVE" | "INSTALL"; component: Component }
-  | { type: "MEASURE"; component: Component; tool: Tool };
+  | { type: "MEASURE"; component: Component; tool: Tool }
+  | { type: "DIAGNOSE"; diagnosis: Diagnosis; evidence: Component[] };
 
 export type StepRecord = {
   number: number;
@@ -18,6 +26,8 @@ export type StepRecord = {
   component: Component | null;
   tool: Tool | null;
   valueMm: number | null;
+  diagnosis: Diagnosis | null;
+  evidence: Component[];
 };
 
 export type Reading = { tool: Tool; valueMm: number };
@@ -26,22 +36,25 @@ export type PracticeState = {
   removed: ReadonlySet<Component>;
   /** Hasil ukur terakhir tiap komponen. */
   readings: ReadonlyMap<Component, Reading>;
+  diagnosis: Diagnosis | null;
 };
 
 /** Menyusun keadaan rem dari catatan langkah. Langkah yang ditolak tidak mengubah rem. */
 export function replaySteps(steps: readonly StepRecord[]): PracticeState {
   const removed = new Set<Component>();
   const readings = new Map<Component, Reading>();
+  let submittedDiagnosis: Diagnosis | null = null;
 
-  for (const { type, accepted, component, tool, valueMm } of steps) {
+  for (const { type, accepted, component, tool, valueMm, diagnosis } of steps) {
     if (!accepted) continue;
+    if (type === "DIAGNOSE") submittedDiagnosis = diagnosis;
     if (type === "REMOVE" && component) removed.add(component);
     if (type === "INSTALL" && component) removed.delete(component);
     if (type === "MEASURE" && component && tool && valueMm !== null) {
       readings.set(component, { tool, valueMm });
     }
   }
-  return { removed, readings };
+  return { removed, readings, diagnosis: submittedDiagnosis };
 }
 
 /**
@@ -63,6 +76,8 @@ export function judgeStep(state: PracticeState, step: StepInput): Verdict {
       return judgeInstall(state, step.component);
     case "MEASURE":
       return judgeMeasure(state, step.component);
+    case "DIAGNOSE":
+      return judgeDiagnose(state, step.evidence);
   }
 }
 
@@ -80,11 +95,21 @@ function judgeInstall({ removed }: PracticeState, component: Component): Verdict
   return blockers.length === 0 ? ACCEPTED : rejected(`Pasang ${listLabels(blockers)} dulu.`);
 }
 
-function judgeMeasure({ removed }: PracticeState, component: Component): Verdict {
+function judgeMeasure({ removed, diagnosis }: PracticeState, component: Component): Verdict {
+  if (diagnosis) return ignored("Pengukuran ditutup setelah diagnosis dikirim.");
+
   const blockers = findMeasureBlockers(component, removed);
   return blockers.length === 0
     ? ACCEPTED
     : rejected(`Lepas ${listLabels(blockers)} dulu sebelum mengukur.`);
+}
+
+function judgeDiagnose({ readings, diagnosis }: PracticeState, evidence: Component[]): Verdict {
+  if (diagnosis) return ignored("Diagnosis sudah dikirim dan tidak bisa diubah.");
+  if (readings.size === 0) return rejected("Ukur komponen dulu sebelum memilih kerusakan.");
+
+  const hasValidEvidence = evidence.length > 0 && evidence.every((item) => readings.has(item));
+  return hasValidEvidence ? ACCEPTED : ignored("Pilih minimal satu hasil ukur sebagai bukti.");
 }
 
 function rejected(reason: string): Verdict {
@@ -101,7 +126,7 @@ function listLabels(components: readonly Component[]) {
   return listFormat.format(components.map((component) => COMPONENT_LABELS[component].toLowerCase()));
 }
 
-export function describeStep({ type, component, tool, valueMm }: StepRecord): string {
+export function describeStep({ type, component, tool, valueMm, diagnosis }: StepRecord): string {
   const label = component ? COMPONENT_LABELS[component] : "";
   switch (type) {
     case "REMOVE":
@@ -112,6 +137,8 @@ export function describeStep({ type, component, tool, valueMm }: StepRecord): st
       return tool && valueMm !== null
         ? `${label} diukur: ${formatMm(valueMm, tool)}.`
         : `${label} diukur.`;
+    case "DIAGNOSE":
+      return `Diagnosis dikirim: ${diagnosis ? DIAGNOSIS_LABELS[diagnosis].toLowerCase() : "-"}.`;
     default:
       return "Langkah dicatat.";
   }

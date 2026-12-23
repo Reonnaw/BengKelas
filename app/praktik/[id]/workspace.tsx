@@ -5,6 +5,7 @@ import { BrakeView } from "@/components/brake/brake-view";
 import type { Component } from "@/generated/prisma/enums";
 import { describeStep, replaySteps, type StepInput, type StepRecord } from "@/lib/practice";
 import { submitStep } from "./actions";
+import { DiagnosePanel } from "./diagnose-panel";
 import { MeasurePanel, type ServiceLimit } from "./measure-panel";
 import { MovePanel } from "./move-panel";
 import type { Feedback, PanelProps } from "./panel";
@@ -58,7 +59,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
           onSelect={setSelected}
         />
       </div>
-      <div className="flex max-h-[50%] flex-col border-t border-line lg:max-h-none lg:w-96 lg:border-t-0 lg:border-l">
+      <div className="flex h-[48%] flex-col border-t border-line lg:h-auto lg:w-96 lg:border-t-0 lg:border-l">
         <PhaseTabs active={phase} onChange={changePhase} />
         <PhasePanel phase={phase} limits={limits} {...panelProps} />
       </div>
@@ -72,6 +73,8 @@ function PhasePanel({ phase, limits, ...props }: PanelProps & { phase: Phase; li
       return <MovePanel direction="REMOVE" {...props} />;
     case "Ukur":
       return <MeasurePanel limits={limits} {...props} />;
+    case "Diagnosis":
+      return <DiagnosePanel limits={limits} {...props} />;
     case "Pasang":
       return <MovePanel direction="INSTALL" {...props} />;
   }

@@ -19,7 +19,7 @@ type PanelLayoutProps = { feedback: Feedback | null; action: ReactNode; children
 export function PanelLayout({ feedback, action, children }: PanelLayoutProps) {
   return (
     <>
-      <div className="min-h-0 overflow-y-auto px-4">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4">{children}</div>
       <div className="px-4 py-2">
         <p role="status" className={`min-h-6 ${feedback?.tone ?? ""}`}>
           {feedback?.text}

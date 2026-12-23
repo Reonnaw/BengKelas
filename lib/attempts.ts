@@ -16,6 +16,8 @@ const STEP_FIELDS = {
   component: true,
   tool: true,
   valueMm: true,
+  diagnosis: true,
+  evidence: true,
 } as const;
 
 export function getCasesWithAttempts(studentId: string) {

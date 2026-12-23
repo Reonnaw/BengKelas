@@ -8,6 +8,8 @@ const removeCaliper: StepInput[] = [
   { type: "REMOVE", component: "CALIPER_BODY" },
 ];
 
+const measureDisc: StepInput = { type: "MEASURE", component: "DISC", tool: "MICROMETER" };
+
 /** Menjalankan langkah berurutan seperti di server, lalu mengembalikan catatannya. */
 function run(...inputs: StepInput[]) {
   const steps: StepRecord[] = [];
@@ -17,7 +19,10 @@ function run(...inputs: StepInput[]) {
     steps.push({
       number: steps.length + 1,
       accepted: verdict.status === "accepted",
+      component: null,
       tool: null,
+      diagnosis: null,
+      evidence: [],
       valueMm: input.type === "MEASURE" ? 0.7 : null,
       ...input,
     });
@@ -61,6 +66,31 @@ test("kampas yang belum dilepas tidak bisa diukur", () => {
 
 test("cakram bisa diukur di tempat setelah kaliper lepas", () => {
   const state = replaySteps(run(...removeCaliper));
-  const measureDisc: StepInput = { type: "MEASURE", component: "DISC", tool: "MICROMETER" };
   assert.equal(judgeStep(state, measureDisc).status, "accepted");
+});
+
+test("diagnosis sebelum mengukur ditolak", () => {
+  const verdict = judgeStep(replaySteps([]), {
+    type: "DIAGNOSE",
+    diagnosis: "PADS_WORN",
+    evidence: ["INNER_PAD"],
+  });
+  assert.equal(verdict.status, "rejected");
+});
+
+test("bukti harus berasal dari hasil ukur siswa", () => {
+  const state = replaySteps(run(...removeCaliper, measureDisc));
+  const diagnose = (evidence: StepRecord["evidence"]) =>
+    judgeStep(state, { type: "DIAGNOSE", diagnosis: "DISC_WORN", evidence }).status;
+  assert.equal(diagnose([]), "ignored");
+  assert.equal(diagnose(["INNER_PAD"]), "ignored");
+  assert.equal(diagnose(["DISC"]), "accepted");
+});
+
+test("setelah diagnosis, siswa tidak bisa mengukur atau mengubah diagnosis", () => {
+  const diagnose: StepInput = { type: "DIAGNOSE", diagnosis: "DISC_WORN", evidence: ["DISC"] };
+  const state = replaySteps(run(...removeCaliper, measureDisc, diagnose));
+  assert.equal(state.diagnosis, "DISC_WORN");
+  assert.equal(judgeStep(state, measureDisc).status, "ignored");
+  assert.equal(judgeStep(state, { ...diagnose, diagnosis: "PADS_WORN" }).status, "ignored");
 });

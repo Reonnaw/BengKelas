@@ -19,8 +19,15 @@ test("data yang tidak dikenal ditolak", () => {
     { type: "REMOVE", component: "toString" },
     { type: "MEASURE", component: "DISC" },
     { type: "MEASURE", component: "DISC", tool: "PENGGARIS" },
+    { type: "DIAGNOSE", diagnosis: "PADS_WORN" },
+    { type: "DIAGNOSE", diagnosis: "PADS_WORN", evidence: ["RODA"] },
   ];
   for (const value of unknownValues) {
     assert.equal(parseStepInput(value), null);
   }
+});
+
+test("bukti yang sama hanya dihitung sekali", () => {
+  const input = { type: "DIAGNOSE", diagnosis: "PADS_WORN", evidence: ["DISC", "DISC"] };
+  assert.deepEqual(parseStepInput(input), { ...input, evidence: ["DISC"] });
 });

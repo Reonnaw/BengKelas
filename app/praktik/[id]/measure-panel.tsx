@@ -13,6 +13,7 @@ const TOOL_OPTIONS = Object.keys(TOOLS) as Tool[];
 export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSelect, onSubmit }: MeasurePanelProps) {
   const [tool, setTool] = useState<Tool>("VERNIER_CALIPER");
   const label = COMPONENT_LABELS[selected];
+  const isClosed = state.diagnosis !== null;
   const limit = limits.find(({ component }) => component === selected);
 
   function statusOf(component: Component) {
@@ -27,10 +28,14 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
         <button
           type="button"
           className="btn btn-primary w-full"
-          disabled={!limit || isSaving}
+          disabled={!limit || isClosed || isSaving}
           onClick={() => onSubmit({ type: "MEASURE", component: selected, tool })}
         >
-          {limit ? `Ukur ${label.toLowerCase()}` : `${label} tidak diukur di kasus ini`}
+          {isClosed
+            ? "Pengukuran sudah ditutup"
+            : limit
+              ? `Ukur ${label.toLowerCase()}`
+              : `${label} tidak diukur di kasus ini`}
         </button>
       }
     >
