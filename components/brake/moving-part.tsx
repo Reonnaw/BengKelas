@@ -10,12 +10,14 @@ const MAX_FRAME_SECONDS = 1 / 30;
 
 type MovingPartProps = Omit<ThreeElements["group"], "position" | "ref"> & {
   position: [number, number, number];
+  /** Posisi awal sebelum bergeser. Tanpa ini, komponen langsung muncul di `position`. */
+  from?: [number, number, number];
 };
 
 /** Menggeser komponen ke posisi baru. Langsung berpindah jika pengguna mematikan animasi. */
-export function MovingPart({ position: [x, y, z], ...props }: MovingPartProps) {
+export function MovingPart({ position: [x, y, z], from, ...props }: MovingPartProps) {
   const groupRef = useRef<Group>(null);
-  const [initialPosition] = useState<[number, number, number]>([x, y, z]);
+  const [initialPosition] = useState<[number, number, number]>(from ?? [x, y, z]);
   const invalidate = useThree((three) => three.invalidate);
 
   useEffect(() => invalidate(), [invalidate, x, y, z]);

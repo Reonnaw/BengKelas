@@ -1,4 +1,4 @@
-export const PHASES = ["Bongkar", "Pasang"] as const;
+export const PHASES = ["Bongkar", "Ukur", "Pasang"] as const;
 
 export type Phase = (typeof PHASES)[number];
 

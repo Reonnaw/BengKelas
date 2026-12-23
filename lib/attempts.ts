@@ -1,4 +1,5 @@
 import "server-only";
+import { readWithTool } from "@/lib/brake";
 import { db } from "@/lib/db";
 import {
   judgeStep,
@@ -8,7 +9,14 @@ import {
   type Verdict,
 } from "@/lib/practice";
 
-const STEP_FIELDS = { number: true, type: true, accepted: true, component: true } as const;
+const STEP_FIELDS = {
+  number: true,
+  type: true,
+  accepted: true,
+  component: true,
+  tool: true,
+  valueMm: true,
+} as const;
 
 export function getCasesWithAttempts(studentId: string) {
   return db.case.findMany({
@@ -47,7 +55,14 @@ export function getAttempt(studentId: string, attemptId: string) {
     select: {
       id: true,
       finishedAt: true,
-      case: { select: { title: true, complaint: true } },
+      case: {
+        select: {
+          title: true,
+          complaint: true,
+          // Hanya batas servis. Ukuran sebenarnya dan alat yang benar tidak boleh sampai ke browser.
+          measurements: { select: { component: true, limitMm: true } },
+        },
+      },
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
   });
@@ -61,11 +76,11 @@ export type StepResult =
 export function recordStep(studentId: string, attemptId: string, input: StepInput) {
   return db.$transaction(async (tx): Promise<StepResult> => {
     // Kunci baris percobaan supaya dua langkah bersamaan tidak memakai nomor yang sama.
-    const openAttempts = await tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM "Attempt"
+    const [attempt] = await tx.$queryRaw<{ caseId: string }[]>`
+      SELECT "caseId" FROM "Attempt"
       WHERE id = ${attemptId} AND "studentId" = ${studentId} AND "finishedAt" IS NULL
       FOR UPDATE`;
-    if (openAttempts.length === 0) {
+    if (!attempt) {
       return { status: "failed", message: "Kasus ini sudah selesai. Buka lagi dari daftar kasus." };
     }
 
@@ -78,11 +93,23 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
     const message = verdict.status === "accepted" ? null : verdict.reason;
     if (verdict.status === "ignored") return { status: verdict.status, message, steps };
 
+    let valueMm: number | null = null;
+    if (input.type === "MEASURE") {
+      const measurement = await tx.caseMeasurement.findUnique({
+        where: { caseId_component: { caseId: attempt.caseId, component: input.component } },
+      });
+      if (!measurement) {
+        return { status: "ignored", message: "Komponen ini tidak diukur di kasus ini.", steps };
+      }
+      if (verdict.status === "accepted") valueMm = readWithTool(input.tool, measurement.actualMm);
+    }
+
     const step = await tx.step.create({
       data: {
         attemptId,
         number: steps.length + 1,
         accepted: verdict.status === "accepted",
+        valueMm,
         ...input,
       },
       select: STEP_FIELDS,

@@ -10,7 +10,17 @@ test("langkah yang benar diterima tanpa data tambahan dari browser", () => {
 });
 
 test("data yang tidak dikenal ditolak", () => {
-  for (const value of [null, "REMOVE", {}, { type: "HACK" }, { type: "REMOVE" }, { type: "REMOVE", component: "toString" }]) {
+  const unknownValues = [
+    null,
+    "REMOVE",
+    {},
+    { type: "HACK" },
+    { type: "REMOVE" },
+    { type: "REMOVE", component: "toString" },
+    { type: "MEASURE", component: "DISC" },
+    { type: "MEASURE", component: "DISC", tool: "PENGGARIS" },
+  ];
+  for (const value of unknownValues) {
     assert.equal(parseStepInput(value), null);
   }
 });

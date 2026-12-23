@@ -1,4 +1,4 @@
-import type { Component } from "../generated/prisma/enums.ts";
+import type { Component, Tool } from "../generated/prisma/enums.ts";
 
 export const COMPONENT_LABELS: Record<Component, string> = {
   PAD_PIN: "Pin kampas",
@@ -12,6 +12,21 @@ export const COMPONENT_LABELS: Record<Component, string> = {
 };
 
 export const COMPONENTS = Object.keys(COMPONENT_LABELS) as Component[];
+
+/** `decimals` adalah ketelitian hasil baca tiap alat. */
+export const TOOLS: Record<Tool, { label: string; decimals: number }> = {
+  VERNIER_CALIPER: { label: "Jangka sorong", decimals: 1 },
+  MICROMETER: { label: "Mikrometer", decimals: 2 },
+};
+
+export function readWithTool(tool: Tool, actualMm: number) {
+  return Number(actualMm.toFixed(TOOLS[tool].decimals));
+}
+
+export function formatMm(valueMm: number, tool: Tool) {
+  const text = valueMm.toLocaleString("id-ID", { minimumFractionDigits: TOOLS[tool].decimals });
+  return `${text} mm`;
+}
 
 // BELUM DIVERIFIKASI: urutan ini belum dicek ke buku servis.
 /** Komponen yang harus sudah dilepas sebelum komponen ini bisa dilepas. */
@@ -35,4 +50,10 @@ export function findInstallBlockers(component: Component, removed: ReadonlySet<C
   return COMPONENTS.filter(
     (other) => removed.has(other) && REMOVED_BEFORE[other].includes(component),
   );
+}
+
+/** Cakram bisa diukur di tempat setelah kaliper lepas. Komponen lain harus dilepas dulu. */
+export function findMeasureBlockers(component: Component, removed: ReadonlySet<Component>) {
+  if (removed.has(component)) return [];
+  return component === "DISC" ? findRemoveBlockers(component, removed) : [component];
 }

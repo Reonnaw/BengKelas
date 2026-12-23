@@ -3,17 +3,20 @@
 import { useMemo, useState, useTransition } from "react";
 import { BrakeView } from "@/components/brake/brake-view";
 import type { Component } from "@/generated/prisma/enums";
-import { COMPONENT_LABELS } from "@/lib/brake";
 import { describeStep, replaySteps, type StepInput, type StepRecord } from "@/lib/practice";
 import { submitStep } from "./actions";
-import { ComponentList } from "./component-list";
+import { MeasurePanel, type ServiceLimit } from "./measure-panel";
+import { MovePanel } from "./move-panel";
+import type { Feedback, PanelProps } from "./panel";
 import { type Phase, PhaseTabs } from "./phase-tabs";
 
-type Feedback = { tone: "text-correct" | "text-wrong" | "text-muted"; text: string };
+type WorkspaceProps = {
+  attemptId: string;
+  initialSteps: StepRecord[];
+  limits: ServiceLimit[];
+};
 
-type WorkspaceProps = { attemptId: string; initialSteps: StepRecord[] };
-
-export function Workspace({ attemptId, initialSteps }: WorkspaceProps) {
+export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
   const [steps, setSteps] = useState(initialSteps);
   const [selected, setSelected] = useState<Component>("PAD_PIN");
   const [phase, setPhase] = useState<Phase>("Bongkar");
@@ -36,68 +39,65 @@ export function Workspace({ attemptId, initialSteps }: WorkspaceProps) {
     });
   }
 
+  function changePhase(next: Phase) {
+    setPhase(next);
+    setFeedback(null);
+    const isMeasurable = limits.some(({ component }) => component === selected);
+    if (next === "Ukur" && !isMeasurable && limits.length > 0) setSelected(limits[0].component);
+  }
+
+  const panelProps = { state, selected, feedback, isSaving, onSelect: setSelected, onSubmit: submit };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <div className="min-h-0 flex-1">
-        <BrakeView selected={selected} removed={state.removed} onSelect={setSelected} />
+        <BrakeView
+          selected={selected}
+          removed={state.removed}
+          measured={findLatestMeasurement(steps)}
+          onSelect={setSelected}
+        />
       </div>
       <div className="flex max-h-[50%] flex-col border-t border-line lg:max-h-none lg:w-96 lg:border-t-0 lg:border-l">
-        <PhaseTabs active={phase} onChange={setPhase} />
-        <div className="min-h-0 overflow-y-auto px-4">
-          <ComponentList state={state} selected={selected} onSelect={setSelected} />
-        </div>
-        <div className="px-4 py-2">
-          <p role="status" className={`min-h-6 ${feedback?.tone ?? ""}`}>
-            {feedback?.text}
-          </p>
-          <MoveButton
-            phase={phase}
-            component={selected}
-            isRemoved={state.removed.has(selected)}
-            isSaving={isSaving}
-            onSubmit={submit}
-          />
-        </div>
+        <PhaseTabs active={phase} onChange={changePhase} />
+        <PhasePanel phase={phase} limits={limits} {...panelProps} />
       </div>
     </div>
   );
 }
 
-type MoveButtonProps = {
-  phase: Phase;
-  component: Component;
-  isRemoved: boolean;
-  isSaving: boolean;
-  onSubmit: (input: StepInput) => void;
-};
+function PhasePanel({ phase, limits, ...props }: PanelProps & { phase: Phase; limits: ServiceLimit[] }) {
+  switch (phase) {
+    case "Bongkar":
+      return <MovePanel direction="REMOVE" {...props} />;
+    case "Ukur":
+      return <MeasurePanel limits={limits} {...props} />;
+    case "Pasang":
+      return <MovePanel direction="INSTALL" {...props} />;
+  }
+}
 
-function MoveButton({ phase, component, isRemoved, isSaving, onSubmit }: MoveButtonProps) {
-  const label = COMPONENT_LABELS[component];
-  const isRemoving = phase === "Bongkar";
-  const isDone = isRemoving === isRemoved;
-
-  return (
-    <button
-      type="button"
-      className="btn btn-primary mt-1 w-full"
-      disabled={isDone || isSaving}
-      onClick={() => onSubmit({ type: isRemoving ? "REMOVE" : "INSTALL", component })}
-    >
-      {isDone
-        ? `${label} sudah ${isRemoving ? "dilepas" : "terpasang"}`
-        : `${isRemoving ? "Lepas" : "Pasang"} ${label.toLowerCase()}`}
-    </button>
-  );
+/** Alat ukur hanya terlihat jika mengukur adalah langkah terakhir. */
+function findLatestMeasurement(steps: StepRecord[]) {
+  const last = steps.at(-1);
+  if (last?.type !== "MEASURE" || !last.accepted || !last.component) return null;
+  return { component: last.component, stepNumber: last.number };
 }
 
 function toFeedback(result: Awaited<ReturnType<typeof submitStep>>): Feedback {
   switch (result.status) {
-    case "accepted":
-      return { tone: "text-correct", text: `Benar. ${describeStep(result.steps[result.steps.length - 1])}` };
+    case "accepted": {
+      const step = result.steps[result.steps.length - 1];
+      // Hanya urutan yang dinilai langsung. Pilihan alat baru dinilai di halaman hasil.
+      const isMove = step.type === "REMOVE" || step.type === "INSTALL";
+      return isMove
+        ? { tone: "text-correct", text: `Benar. ${describeStep(step)}` }
+        : { tone: "text-ink", text: describeStep(step) };
+    }
     case "rejected":
       return { tone: "text-wrong", text: `Salah urutan. ${result.message}` };
     case "ignored":
-      return { tone: "text-muted", text: result.message ?? "" };
+      return { tone: "text-ink", text: result.message ?? "" };
     case "failed":
       return { tone: "text-wrong", text: result.message };
   }

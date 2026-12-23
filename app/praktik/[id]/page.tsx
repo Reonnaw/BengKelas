@@ -31,7 +31,11 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
         </Link>
         <h1 className="text-xl">{attempt.case.complaint}</h1>
       </header>
-      <Workspace attemptId={attempt.id} initialSteps={attempt.steps} />
+      <Workspace
+        attemptId={attempt.id}
+        initialSteps={attempt.steps}
+        limits={attempt.case.measurements}
+      />
     </main>
   );
 }

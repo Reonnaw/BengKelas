@@ -1,4 +1,4 @@
-import { Component } from "../generated/prisma/enums.ts";
+import { Component, Tool } from "../generated/prisma/enums.ts";
 import type { StepInput } from "./practice.ts";
 
 /** Memeriksa data dari browser. Mengembalikan null jika bentuknya tidak dikenal. */
@@ -10,6 +10,13 @@ export function parseStepInput(value: unknown): StepInput | null {
     case "INSTALL":
       return "component" in value && isOneOf(Component, value.component)
         ? { type: value.type, component: value.component }
+        : null;
+    case "MEASURE":
+      return "component" in value &&
+        "tool" in value &&
+        isOneOf(Component, value.component) &&
+        isOneOf(Tool, value.tool)
+        ? { type: "MEASURE", component: value.component, tool: value.tool }
         : null;
     default:
       return null;

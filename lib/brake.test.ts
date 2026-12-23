@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Component } from "../generated/prisma/enums.ts";
-import { COMPONENTS, findInstallBlockers, findRemoveBlockers } from "./brake.ts";
+import {
+  COMPONENTS,
+  findInstallBlockers,
+  findRemoveBlockers,
+  formatMm,
+  readWithTool,
+} from "./brake.ts";
 
 const removed = (...components: Component[]) => new Set(components);
 
@@ -34,4 +40,10 @@ test("semua komponen bisa dibongkar, lalu dipasang dengan urutan terbalik", () =
     state.delete(component);
   }
   assert.equal(state.size, 0);
+});
+
+test("hasil baca mengikuti ketelitian alat", () => {
+  assert.equal(readWithTool("VERNIER_CALIPER", 3.42), 3.4);
+  assert.equal(readWithTool("MICROMETER", 3.42), 3.42);
+  assert.equal(formatMm(1, "VERNIER_CALIPER"), "1,0 mm");
 });

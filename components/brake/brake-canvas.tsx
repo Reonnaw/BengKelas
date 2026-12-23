@@ -5,6 +5,7 @@ import type { Ref } from "react";
 import type { Component } from "@/generated/prisma/enums";
 import { COMPONENTS } from "@/lib/brake";
 import { CameraControls, type CameraHandle } from "./camera-controls";
+import { MeasuringJaws } from "./measuring-jaws";
 import { MovingPart } from "./moving-part";
 import { positionOf } from "./part-positions";
 import { PART_SHAPES } from "./part-shapes";
@@ -16,11 +17,19 @@ const MAX_TAP_MOVEMENT = 6;
 export type BrakeCanvasProps = {
   selected: Component;
   removed: ReadonlySet<Component>;
+  /** Pengukuran yang baru saja dilakukan. `stepNumber` membuat animasinya diputar ulang. */
+  measured: { component: Component; stepNumber: number } | null;
   onSelect: (component: Component) => void;
   cameraRef: Ref<CameraHandle>;
 };
 
-export default function BrakeCanvas({ selected, removed, onSelect, cameraRef }: BrakeCanvasProps) {
+export default function BrakeCanvas({
+  selected,
+  removed,
+  measured,
+  onSelect,
+  cameraRef,
+}: BrakeCanvasProps) {
   function handleClick(event: ThreeEvent<MouseEvent>, component: Component) {
     if (event.delta > MAX_TAP_MOVEMENT) return;
     event.stopPropagation();
@@ -45,6 +54,13 @@ export default function BrakeCanvas({ selected, removed, onSelect, cameraRef }: 
             </MovingPart>
           );
         })}
+        {measured && (
+          <MeasuringJaws
+            key={measured.stepNumber}
+            component={measured.component}
+            position={positionOf(measured.component, removed)}
+          />
+        )}
       </group>
       <CameraControls handleRef={cameraRef} />
     </Canvas>
