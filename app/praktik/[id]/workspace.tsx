@@ -10,6 +10,7 @@ import { DiagnosePanel } from "./diagnose-panel";
 import { MeasurePanel, type ServiceLimit } from "./measure-panel";
 import { MovePanel } from "./move-panel";
 import type { Feedback, PanelProps } from "./panel";
+import { PartInfo } from "./part-info";
 import { type Phase, PhaseTabs } from "./phase-tabs";
 import { ReplacePanel } from "./replace-panel";
 
@@ -66,6 +67,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
           measurement={findLatestMeasurement(steps)}
           onSelect={setSelected}
         />
+        <PartInfo component={selected} />
       </div>
       <div className="flex h-[52%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
         <PhaseTabs active={phase} onChange={changePhase} />
