@@ -1,0 +1,21 @@
+import { Component } from "../generated/prisma/enums.ts";
+import type { StepInput } from "./practice.ts";
+
+/** Memeriksa data dari browser. Mengembalikan null jika bentuknya tidak dikenal. */
+export function parseStepInput(value: unknown): StepInput | null {
+  if (typeof value !== "object" || value === null || !("type" in value)) return null;
+
+  switch (value.type) {
+    case "REMOVE":
+    case "INSTALL":
+      return "component" in value && isOneOf(Component, value.component)
+        ? { type: value.type, component: value.component }
+        : null;
+    default:
+      return null;
+  }
+}
+
+function isOneOf<T extends string>(options: Record<string, T>, value: unknown): value is T {
+  return typeof value === "string" && Object.hasOwn(options, value);
+}
