@@ -8,8 +8,8 @@ export type PartLook = "normal" | "selected" | "ghost";
 export const PartLookContext = createContext<PartLook>("normal");
 
 const SELECTED_COLOR = "#f2b705";
-/** Sebagian besar kuningnya menyala sendiri, supaya warnanya tidak berubah karena arah cahaya. */
-const SELECTED_SHADE = "#755700";
+/** Separuh kuningnya menyala sendiri, supaya tetap terbaca kuning di sisi yang gelap. */
+const SELECTED_SHADE = "#856300";
 
 /** Butiran halus supaya logam cor dan kampas tidak terlihat seperti plastik. */
 function createGrainTexture() {
@@ -89,9 +89,9 @@ export function Solid({ finish, flatShading, side, ...mesh }: SolidProps) {
           {...shared}
           color={SELECTED_SHADE}
           emissive={SELECTED_COLOR}
-          emissiveIntensity={0.6}
-          roughness={1}
-          envMapIntensity={0.3}
+          emissiveIntensity={0.42}
+          roughness={0.8}
+          envMapIntensity={0.35}
           toneMapped={false}
         />
       )}

@@ -1,11 +1,14 @@
 import {
+  CatmullRomCurve3,
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
   LatheGeometry,
   Path,
   Shape,
+  TubeGeometry,
   Vector2,
+  Vector3,
 } from "three";
 
 type Point = [x: number, y: number];
@@ -55,10 +58,27 @@ export function plate(shape: Shape | Shape[], from: number, to: number, bevel = 
 
 /** Benda putar. Tiap titik berisi [jari-jari, posisi z], urut dari z terkecil supaya sisi luarnya terlihat. */
 export function turned(profile: Point[], segments = 48) {
-  return new LatheGeometry(
+  const geometry = new LatheGeometry(
     profile.map(([radius, z]) => new Vector2(radius, z)),
     segments,
   ).rotateX(Math.PI / 2);
+  spreadTexture(geometry, profile);
+  return geometry;
+}
+
+/** Tekstur mengikuti panjang permukaan, supaya butiran logamnya tidak tertarik menjadi garis. */
+function spreadTexture(geometry: LatheGeometry, profile: Point[]) {
+  const distances = [0];
+  for (let i = 1; i < profile.length; i++) {
+    const [radius, z] = profile[i];
+    const [lastRadius, lastZ] = profile[i - 1];
+    distances.push(distances[i - 1] + Math.hypot(radius - lastRadius, z - lastZ));
+  }
+  const around = Math.ceil(TAU * Math.max(...profile.map(([radius]) => radius)) * 0.7);
+  const uv = geometry.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) * around, distances[i % profile.length]);
+  }
 }
 
 /** Ulir digambar sebagai gerigi rapat, cukup untuk dikenali sebagai baut. */
@@ -75,4 +95,28 @@ export function hexagon(radius: number, from: number, to: number) {
   return new CylinderGeometry(radius, radius, to - from, 6)
     .rotateX(Math.PI / 2)
     .translate(0, 0, (from + to) / 2);
+}
+
+/** Pita melengkung dari sudut `from` sampai `to`, misalnya kampas rem tromol. */
+export function arcBand(inner: number, outer: number, from: number, to: number) {
+  return new Shape()
+    .absarc(0, 0, outer, from, to, false)
+    .absarc(0, 0, inner, to, from, true)
+    .closePath();
+}
+
+/** Per ulir sepanjang sumbu z, berpusat di titik nol. */
+export function coil(radius: number, length: number, turns: number, wire: number) {
+  const steps = Math.round(turns * 22);
+  const points = Array.from({ length: steps + 1 }, (_, i) => {
+    const angle = (i / steps) * turns * TAU;
+    return new Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, (i / steps - 0.5) * length);
+  });
+  return new TubeGeometry(new CatmullRomCurve3(points), steps, wire, 8);
+}
+
+/** Batang bulat yang mengikuti titik-titik, misalnya selang, kait per, dan pipa. */
+export function tube(points: [number, number, number][], radius: number, segments = 32) {
+  const curve = new CatmullRomCurve3(points.map((point) => new Vector3(...point)));
+  return new TubeGeometry(curve, segments, radius, 12);
 }
