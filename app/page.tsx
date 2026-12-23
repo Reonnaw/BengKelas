@@ -1,9 +1,17 @@
-import { Page } from "@/components/page";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
+import { getCurrentUser, homePathFor } from "@/lib/session";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <Page title="BengKelas">
-      <p>Latihan servis rem cakram untuk siswa SMK.</p>
-    </Page>
+    <Suspense fallback={<Loading what="BengKelas" />}>
+      <RedirectByRole />
+    </Suspense>
   );
+}
+
+async function RedirectByRole(): Promise<never> {
+  const user = await getCurrentUser();
+  redirect(user ? homePathFor(user.role) : "/masuk");
 }
