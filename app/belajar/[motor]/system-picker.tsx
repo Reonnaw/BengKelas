@@ -14,6 +14,7 @@ export function SystemPicker({ motorId }: { motorId: MotorId }) {
   const motor = MOTORS[motorId];
   const MotorCanvas = MOTOR_CANVASES[motorId];
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [isSolid, setIsSolid] = useState(false);
 
   function openSystem(id: string) {
     const system = motor.systems.find((other) => other.id === id);
@@ -26,7 +27,14 @@ export function SystemPicker({ motorId }: { motorId: MotorId }) {
         <ModelFrame
           picture={{ of: motorId, selected: highlighted, onHover: setHighlighted, onSelect: openSystem }}
         >
-          <MotorCanvas highlighted={highlighted} onHighlight={setHighlighted} onSelect={openSystem} />
+          <MotorCanvas isSolid={isSolid} highlighted={highlighted} onHighlight={setHighlighted} onSelect={openSystem} />
+          <button
+            type="button"
+            className="btn btn-secondary absolute top-2 right-2 min-h-11 px-3 sm:top-3 sm:right-4 sm:px-5"
+            onClick={() => setIsSolid(!isSolid)}
+          >
+            {isSolid ? "Lihat isinya" : "Lihat bodinya"}
+          </button>
         </ModelFrame>
       </div>
       <ul className="mx-4 mb-10 border-t border-ink sm:mx-6 lg:mb-16">

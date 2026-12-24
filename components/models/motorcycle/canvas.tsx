@@ -15,6 +15,8 @@ const FACING = 0.85;
 const MAX_TAP_MOVEMENT = 6;
 
 export type SystemPickerProps = {
+  /** Bodi motor digambar utuh, bukan tembus pandang. */
+  isSolid: boolean;
   highlighted: string | null;
   onHighlight: (system: SystemId | null) => void;
   onSelect: (system: SystemId) => void;
@@ -27,8 +29,8 @@ type MotorcycleCanvasProps = SystemPickerProps & {
   scale: number;
 };
 
-/** Motor tembus pandang dengan sistem yang bisa dipilih. */
-export function MotorcycleCanvas({ body, systems, scale, highlighted, onHighlight, onSelect }: MotorcycleCanvasProps) {
+/** Motor dengan sistem yang bisa dipilih. */
+export function MotorcycleCanvas({ body, systems, scale, isSolid, highlighted, onHighlight, onSelect }: MotorcycleCanvasProps) {
   function handleClick(event: ThreeEvent<MouseEvent>, system: SystemId) {
     if (event.delta > MAX_TAP_MOVEMENT) return;
     event.stopPropagation();
@@ -39,7 +41,7 @@ export function MotorcycleCanvas({ body, systems, scale, highlighted, onHighligh
     <Stage>
       <group rotation={[0, FACING, 0]} scale={scale}>
         <group position={[-CENTER.x, -CENTER.y, 0]}>
-          <PartLookContext value="ghost">{body}</PartLookContext>
+          <PartLookContext value={isSolid ? "normal" : "ghost"}>{body}</PartLookContext>
           {(Object.keys(systems) as SystemId[]).map((id) => {
             const system = systems[id];
             return (

@@ -196,31 +196,3 @@ export function loop(left: Wheel, right: Wheel, links: number, section: (link: n
   });
   return new LoftGeometry(sections);
 }
-
-/** Penampang badan di satu titik: letak pusatnya, lalu jaraknya ke atas, ke bawah, dan ke samping. */
-export type Station = { at: Point; up: number; down: number; side: number };
-
-const HULL_SIDES = 48;
-
-/**
- * Badan melengkung sepanjang sumbu x yang mengikuti deretan penampang, misalnya jok dan bodi motor.
- * `squareness` 2 menghasilkan penampang lonjong, angka yang lebih besar membuatnya makin kotak.
- * `detail` adalah jumlah irisan di antara dua penampang.
- */
-export function hull(stations: Station[], squareness = 2.5, detail = 5) {
-  const bend = (value: number) => Math.sign(value) * Math.abs(value) ** (2 / squareness);
-  const lines = Array.from({ length: HULL_SIDES }, (_, i) => {
-    const angle = (i / HULL_SIDES) * TAU;
-    const [height, width] = [bend(Math.sin(angle)), -bend(Math.cos(angle))];
-    const points = stations.map(
-      ({ at: [x, y], up, down, side }) =>
-        new Vector3(x, y + height * (height > 0 ? up : down), width * side),
-    );
-    return new CatmullRomCurve3(points, false, "catmullrom", 0.5);
-  });
-  const steps = (stations.length - 1) * detail;
-  const sections = Array.from({ length: steps + 1 }, (_, i) =>
-    lines.map((line) => line.getPoint(i / steps)),
-  );
-  return new LoftGeometry(sections, { capStart: true, capEnd: true });
-}

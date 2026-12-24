@@ -1,5 +1,6 @@
 import type { ThreeElements } from "@react-three/fiber";
-import { Solid } from "@/components/viewer/finish";
+import { use } from "react";
+import { PartLookContext, Solid } from "@/components/viewer/finish";
 import { LATHE_SIDE } from "@/components/viewer/geometry";
 import type { MergedParts } from "./shapes";
 
@@ -12,4 +13,9 @@ export function Merged({ parts, ...group }: { parts: MergedParts } & ThreeElemen
       ))}
     </group>
   );
+}
+
+/** Rincian permukaan bodi. Di motor tembus pandang, rincian ini hanya menutupi part di dalamnya. */
+export function SurfaceDetails({ parts }: { parts: MergedParts }) {
+  return use(PartLookContext) === "ghost" ? null : <Merged parts={parts} />;
 }
