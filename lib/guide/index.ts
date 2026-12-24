@@ -5,12 +5,19 @@ import { DRUM_BRAKE_GUIDE } from "./drum-brake.ts";
 import { ENGINE_GUIDE } from "./engine.ts";
 import type { MotorGuide, MotorId, SystemGuide } from "./types.ts";
 
+/** Rem dan mesinnya sama. Yang berbeda cara tenaga mesin sampai ke roda belakang. */
 export const MOTORS: Record<MotorId, MotorGuide> = {
   MATIC: {
     id: "MATIC",
     label: "Motor matic",
     summary: "Tinggal buka gas. Kopling dan rasionya diatur CVT.",
     systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, CVT_GUIDE, ENGINE_GUIDE],
+  },
+  MANUAL: {
+    id: "MANUAL",
+    label: "Motor manual",
+    summary: "Gigi dipindah dengan kaki. Koplingnya membuka sendiri saat pedal gigi diinjak.",
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE],
   },
 };
 

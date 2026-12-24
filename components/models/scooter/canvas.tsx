@@ -5,5 +5,5 @@ import { Scooter } from "./scooter";
 import { SCOOTER_SYSTEMS } from "./systems";
 
 export default function ScooterCanvas(props: SystemPickerProps) {
-  return <MotorcycleCanvas body={<Scooter />} systems={SCOOTER_SYSTEMS} {...props} />;
+  return <MotorcycleCanvas body={<Scooter />} systems={SCOOTER_SYSTEMS} scale={0.36} {...props} />;
 }

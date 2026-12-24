@@ -8,8 +8,7 @@ import { Stage } from "@/components/viewer/stage";
 import type { SystemId } from "@/lib/guide/types";
 import { type InstalledSystems, SystemInMotor } from "./system-in-motor";
 
-/** Motor diperkecil dan diputar supaya seluruh sisi kirinya masuk layar. */
-const SCALE = 0.36;
+/** Motor diputar supaya seluruh sisi kirinya masuk layar. */
 const CENTER = { x: 6.6, y: 2.7 };
 const FACING = 0.85;
 /** Geseran jari di atas batas ini (piksel) berarti memutar model, bukan memilih sistem. */
@@ -21,10 +20,15 @@ export type SystemPickerProps = {
   onSelect: (system: SystemId) => void;
 };
 
-type MotorcycleCanvasProps = SystemPickerProps & { body: ReactNode; systems: InstalledSystems };
+type MotorcycleCanvasProps = SystemPickerProps & {
+  body: ReactNode;
+  systems: InstalledSystems;
+  /** Motor yang rodanya lebih besar digambar lebih kecil supaya tetap muat di layar. */
+  scale: number;
+};
 
 /** Motor tembus pandang dengan sistem yang bisa dipilih. */
-export function MotorcycleCanvas({ body, systems, highlighted, onHighlight, onSelect }: MotorcycleCanvasProps) {
+export function MotorcycleCanvas({ body, systems, scale, highlighted, onHighlight, onSelect }: MotorcycleCanvasProps) {
   function handleClick(event: ThreeEvent<MouseEvent>, system: SystemId) {
     if (event.delta > MAX_TAP_MOVEMENT) return;
     event.stopPropagation();
@@ -33,7 +37,7 @@ export function MotorcycleCanvas({ body, systems, highlighted, onHighlight, onSe
 
   return (
     <Stage>
-      <group rotation={[0, FACING, 0]} scale={SCALE}>
+      <group rotation={[0, FACING, 0]} scale={scale}>
         <group position={[-CENTER.x, -CENTER.y, 0]}>
           <PartLookContext value="ghost">{body}</PartLookContext>
           {(Object.keys(systems) as SystemId[]).map((id) => {

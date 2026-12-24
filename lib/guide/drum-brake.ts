@@ -41,7 +41,7 @@ export const DRUM_BRAKE_GUIDE: SystemGuide<DrumBrakePart> = {
       label: "Tromol",
       role: "Mangkuk logam yang berputar bersama roda dan digesek kampas dari dalam.",
       howItWorks:
-        "Gesekan kampas di dinding dalam memperlambat tromol, dan roda ikut melambat. Di motor matic, tromol menyatu dengan pelek belakang, jadi ikut lepas bersama roda.",
+        "Gesekan kampas di dinding dalam memperlambat tromol, dan roda ikut melambat. Di motor matic, tromol menyatu dengan pelek belakang, jadi ikut lepas bersama roda. Di motor berantai, tromol juga memegang gir belakang.",
       checks: [
         "Ukur diameter dalamnya, lalu bandingkan dengan batas maksimal.",
         "Alur yang dalam membuat kampas baru cepat habis.",
@@ -100,7 +100,7 @@ export const DRUM_BRAKE_GUIDE: SystemGuide<DrumBrakePart> = {
       label: "Panel rem",
       role: "Menutup tromol dan menjadi dudukan sepatu rem serta nok.",
       howItWorks:
-        "Panel ini diam, tidak ikut berputar bersama roda. Di motor matic, panelnya menyatu dengan rumah gir belakang, jadi jarang dilepas.",
+        "Panel ini diam, tidak ikut berputar bersama roda. Di motor matic, panelnya menyatu dengan rumah gir belakang, jadi jarang dilepas. Di motor berantai, panelnya terpisah dan ikut lepas bersama roda.",
       checks: [
         "Bersihkan debu kampas dengan lap basah. Jangan ditiup karena debunya berbahaya kalau terhirup.",
         "Pin tumpuan sepatu rem harus bersih dan tidak aus.",
