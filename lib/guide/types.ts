@@ -19,7 +19,7 @@ export type SystemGuide<Part extends string = string> = {
   removedAfter: Record<Part, readonly Part[]>;
 };
 
-export type MotorId = "MATIC" | "MANUAL";
+export type MotorId = "MATIC" | "MANUAL" | "KOPLING";
 
 /** Satu jenis motor beserta sistem yang bisa dipelajari di dalamnya. */
 export type MotorGuide = {

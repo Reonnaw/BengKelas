@@ -19,6 +19,12 @@ export const MOTORS: Record<MotorId, MotorGuide> = {
     summary: "Gigi dipindah dengan kaki. Koplingnya membuka sendiri saat pedal gigi diinjak.",
     systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE],
   },
+  KOPLING: {
+    id: "KOPLING",
+    label: "Motor kopling",
+    summary: "Gigi dipindah dengan kaki, sambil menarik tuas kopling dengan tangan kiri.",
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE],
+  },
 };
 
 /** Alamat halaman dibuat dari namanya: "Kampas luar" menjadi "kampas-luar". */

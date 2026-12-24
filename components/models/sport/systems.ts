@@ -1,0 +1,13 @@
+import { DISC_BRAKE } from "@/components/models/disc-brake/model";
+import { DRUM_BRAKE } from "@/components/models/drum-brake/model";
+import { ENGINE } from "@/components/models/engine/model";
+import { placeEngine } from "@/components/models/motorcycle/engine-place";
+import type { InstalledSystems } from "@/components/models/motorcycle/system-in-motor";
+import { CRANK, CYLINDER_TILT, REAR_AXLE_Y, WHEELBASE } from "./bodywork";
+
+/** Letak tiap sistem di dalam motor sport. Panel rem tromolnya di kanan, karena sisi kiri dipakai gir. */
+export const SPORT_SYSTEMS: InstalledSystems = {
+  DISC_BRAKE: { model: DISC_BRAKE, place: { position: [0, 0, 0.62], scale: 0.78 } },
+  DRUM_BRAKE: { model: DRUM_BRAKE, place: { position: [WHEELBASE, REAR_AXLE_Y, -0.2], rotation: [0, Math.PI, 0], scale: 0.56 } },
+  ENGINE: { model: ENGINE, place: placeEngine({ crank: CRANK, tilt: CYLINDER_TILT, scale: 0.85 }) },
+};
