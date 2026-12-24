@@ -1,16 +1,21 @@
-import { type BufferGeometry, Shape, Vector3 } from "three";
-import { LoftGeometry } from "three/addons/geometries/LoftGeometry.js";
+import { Shape } from "three";
 import {
   bothSides,
   box,
+  createFender,
+  createFork,
+  createGrips,
+  createShockAbsorber,
+  createWheel,
   ellipsoid,
   type Item,
   lying,
   mergeByFinish,
+  moved,
   standing,
   WHEEL_RADIUS,
 } from "@/components/models/motorcycle/shapes";
-import { coil, hexagon, plate, roundedShape, tube, turned } from "@/components/viewer/geometry";
+import { hexagon, plate, roundedShape, tube } from "@/components/viewer/geometry";
 
 // BELUM DIVERIFIKASI: bentuk umum motor matic, bukan salinan satu merek.
 // CVT ada di sisi kiri, di z positif.
@@ -22,40 +27,18 @@ export const GROUND_Y = -WHEEL_RADIUS;
 /** Poros engkol dan poros puli belakang CVT. */
 export const CRANK_X = 8.95;
 export const DRIVEN_X = 10.84;
-/** Kemiringan garpu depan dari garis tegak. */
-const RAKE = (26.5 / 180) * Math.PI;
 
-/** Garpu, dari poros roda sampai masuk ke bodi depan. */
-function createFork(): Item[] {
-  const upright = (shape: BufferGeometry) => shape.rotateX(-Math.PI / 2);
-  return bothSides((side): Item[] => {
-    const place = (shape: BufferGeometry) =>
-      shape.translate(0, 0, 0.94 * side).rotateZ(-RAKE);
-    return [
-      ["castMetal", place(upright(turned([[0, -0.42], [0.16, -0.42], [0.2, -0.34], [0.2, 2.5], [0.24, 2.54], [0.24, 2.86], [0.2, 2.9], [0, 2.9]], 32)))],
-      ["chrome", place(upright(turned([[0.145, 2.9], [0.145, 5.4]], 32)))],
-      ["castMetal", turned([[0, -0.2], [0.24, -0.2], [0.26, -0.16], [0.26, 0.16], [0.24, 0.2], [0, 0.2]], 32).translate(0, 0, 0.94 * side)],
-      ["darkSteel", hexagon(0.15, -0.07, 0.07).translate(0, 0, 1.2 * side)],
-    ];
-  }).flat();
+/** Pelek palang lima. */
+function createSpokes(): Item[] {
+  const spoke = roundedShape(
+    [[0.24, -0.15], [0.9, -0.11], [1.66, -0.42], [1.66, -0.2], [1.16, 0], [1.66, 0.2], [1.66, 0.42], [0.9, 0.11], [0.24, 0.15]],
+    0.06,
+  );
+  return [0, 1, 2, 3, 4].map((i) => ["castMetal", plate(spoke, -0.13, 0.13, 0.04).rotateZ((i / 5) * Math.PI * 2 + 0.3)]);
 }
 
-/** Spatbor depan: lembar melengkung yang mengikuti ban dan meruncing di ujung depan. */
-function createFender(): Item {
-  const [from, to] = [-0.12, Math.PI * 0.86];
-  const sections = Array.from({ length: 41 }, (_, i) => {
-    const progress = i / 40;
-    const angle = from + (to - from) * progress;
-    const width = 0.66 * (1 - Math.max(0, progress - 0.7) ** 2 * 7.5);
-    const outline = Array.from({ length: 11 }, (_, j) => (j / 10 - 0.5) * Math.PI);
-    const at = (bend: number, inset: number) => {
-      const radius = 2.52 + 0.3 * Math.cos(bend) - inset;
-      return new Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, Math.sin(bend) * (width - inset));
-    };
-    return [...outline.map((bend) => at(bend, 0)), ...outline.toReversed().map((bend) => at(bend, 0.05))];
-  });
-  return ["paint", new LoftGeometry(sections, { capStart: true, capEnd: true })];
-}
+/** Dipakai untuk roda depan dan belakang. */
+export const WHEEL = createWheel(createSpokes());
 
 function createFront(): Item[] {
   return [
@@ -91,16 +74,6 @@ function createFront(): Item[] {
 }
 
 function createHandlebar(): Item[] {
-  const sides = bothSides((side): Item[] => [
-    ["darkSteel", tube([[3.95, 7.12, 0.9 * side], [4.02, 7.22, 1.9 * side], [4.35, 7.18, 3.35 * side]], 0.11)],
-    ["rubber", tube([[4.05, 7.22, 2.1 * side], [4.2, 7.2, 2.7 * side], [4.35, 7.18, 3.32 * side]], 0.175)],
-    ["steel", turned([[0, -0.08], [0.17, -0.08], [0.17, 0.08], [0, 0.08]], 24).translate(4.36, 7.18, 3.4 * side)],
-    ["plastic", ellipsoid(0.24, 0.24, 0.28).translate(3.98, 7.2, 1.72 * side)],
-    ["steel", tube([[3.82, 7.16, 1.75 * side], [3.62, 7.08, 2.2 * side], [3.74, 7, 2.8 * side], [3.92, 6.98, 3.35 * side]], 0.065)],
-    ["darkSteel", tube([[3.95, 7.35, 1.5 * side], [3.95, 7.9, 1.75 * side], [3.9, 8.25, 2.25 * side]], 0.055)],
-    ["plastic", ellipsoid(0.16, 0.44, 0.68).rotateX(-0.12 * side).translate(3.92, 8.42, 2.5 * side)],
-    ["glass", ellipsoid(0.05, 0.38, 0.6).rotateX(-0.12 * side).translate(4.05, 8.42, 2.5 * side)],
-  ]);
   return [
     [
       "paint",
@@ -110,7 +83,7 @@ function createHandlebar(): Item[] {
       ]),
     ],
     ["glass", ellipsoid(0.5, 0.1, 0.74).rotateZ(-0.36).translate(4.22, 7.6, 0)],
-    ...sides.flat(),
+    ...moved(createGrips([1, -1]), (shape) => shape.translate(3.95, 7.12, 0)),
   ];
 }
 
@@ -182,17 +155,6 @@ function createRear(): Item[] {
   ];
 }
 
-/** Peredam kejut di sisi kiri. */
-function createShockAbsorber(): Item[] {
-  const place = (shape: BufferGeometry) =>
-    shape.rotateX(-Math.PI / 2).rotateZ(0.16).translate(12.3, 1.9, 1.22);
-  return [
-    ["chrome", place(turned([[0, -1.3], [0.09, -1.3], [0.09, 1.5], [0, 1.5]], 20))],
-    ["castMetal", place(turned([[0, -1.55], [0.19, -1.55], [0.19, -0.75], [0, -0.75]], 24))],
-    ["steel", place(coil(0.3, 2.1, 7.5, 0.055).translate(0, 0, 0.25))],
-  ];
-}
-
 /** Rumah mesin, tutup CVT, dan knalpot. */
 function createDrivetrain(): Item[] {
   const cover = (inset: number) =>
@@ -239,13 +201,13 @@ function createFrame(): Item[] {
 
 /** Semua bagian motor yang tidak ikut berputar, di luar keempat sistem yang bisa dipelajari. */
 export const BODYWORK = mergeByFinish([
-  ...createFork(),
-  createFender(),
+  ...createFork({ rake: (26.5 / 180) * Math.PI, lower: 2.9, upper: 5.4, spread: 0.94 }),
+  ["paint", createFender(2.52, 0.66, -0.12, Math.PI * 0.86)],
   ...createFront(),
   ...createHandlebar(),
   ...createFloor(),
   ...createRear(),
   ...createDrivetrain(),
-  ...createShockAbsorber(),
+  ...moved(createShockAbsorber(), (shape) => shape.rotateZ(0.16).translate(12.3, 1.9, 1.22)),
   ...createFrame(),
 ]);
