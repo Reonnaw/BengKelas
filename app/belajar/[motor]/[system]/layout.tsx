@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { findMotor, findSystem, toSlug } from "@/lib/guide";
+import { findMotor, findMotorSystem, toSlug } from "@/lib/guide";
 import { SystemView } from "./system-view";
 
 type SystemLayoutProps = LayoutProps<"/belajar/[motor]/[system]">;
@@ -21,9 +21,7 @@ export default function SystemLayout({ params, children }: SystemLayoutProps) {
 }
 
 async function SelectedSystem({ params }: Pick<SystemLayoutProps, "params">) {
-  const slugs = await params;
-  const motor = findMotor(slugs.motor);
-  const system = motor && findSystem(motor, slugs.system);
-  if (!system) notFound();
-  return <SystemView key={system.id} motorId={motor.id} system={system} />;
+  const found = findMotorSystem(await params);
+  if (!found) notFound();
+  return <SystemView key={found.system.id} motorId={found.motor.id} system={found.system} />;
 }

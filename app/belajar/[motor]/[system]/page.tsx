@@ -2,19 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { findMotor, findSystem, partPath } from "@/lib/guide";
+import { findMotorSystem, partPath } from "@/lib/guide";
 
 type SystemPageProps = PageProps<"/belajar/[motor]/[system]">;
 
-async function readParams(params: SystemPageProps["params"]) {
-  const slugs = await params;
-  const motor = findMotor(slugs.motor);
-  const system = motor && findSystem(motor, slugs.system);
-  return system ? { motor, system } : null;
-}
-
 export async function generateMetadata({ params }: SystemPageProps): Promise<Metadata> {
-  const found = await readParams(params);
+  const found = findMotorSystem(await params);
   if (!found) return {};
   const { motor, system } = found;
   return { title: `Belajar ${system.label}, ${motor.label}`, description: system.summary };
@@ -29,7 +22,7 @@ export default function SystemPage({ params }: SystemPageProps) {
 }
 
 async function SystemArticle({ params }: Pick<SystemPageProps, "params">) {
-  const found = await readParams(params);
+  const found = findMotorSystem(await params);
   if (!found) notFound();
 
   const { motor, system } = found;

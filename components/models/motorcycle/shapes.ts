@@ -1,4 +1,4 @@
-import { type BufferGeometry, SphereGeometry, Vector3 } from "three";
+import { type BufferGeometry, Shape, SphereGeometry, Vector3 } from "three";
 import { LoftGeometry } from "three/addons/geometries/LoftGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Finish } from "@/components/viewer/finish";
@@ -35,6 +35,15 @@ export function box(width: number, height: number, depth: number, radius = 0.06)
   const [x, y] = [width / 2, height / 2];
   return plate(roundedShape([[-x, -y], [x, -y], [x, y], [-x, y]], radius), -depth / 2, depth / 2, 0.02);
 }
+
+export type Point = { x: number; y: number };
+
+/** Tutup mesin lonjong. Kedua ujungnya bulat dan boleh berbeda besarnya. */
+export const cover = (from: Point, to: Point, radius: number, endRadius: number) =>
+  new Shape()
+    .absarc(from.x, from.y, radius, Math.PI / 2, Math.PI * 1.5, false)
+    .absarc(to.x, to.y, endRadius, -Math.PI / 2, Math.PI / 2, false)
+    .closePath();
 
 export const ellipsoid = (x: number, y: number, z: number) => new SphereGeometry(1, 40, 24).scale(x, y, z);
 export const upright = (shape: BufferGeometry) => shape.rotateX(-Math.PI / 2);

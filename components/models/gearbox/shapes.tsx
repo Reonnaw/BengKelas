@@ -1,4 +1,4 @@
-import { Shape, Vector3 } from "three";
+import { Shape, SphereGeometry, Vector3 } from "three";
 import { LoftGeometry } from "three/addons/geometries/LoftGeometry.js";
 import { Solid } from "@/components/viewer/finish";
 import {
@@ -147,13 +147,7 @@ export function CounterShaft() {
 
 const outerRace = turned([[0.36, -0.12], [0.44, -0.12], [0.45, -0.11], [0.45, 0.11], [0.44, 0.12], [0.36, 0.12], [0.35, 0], [0.36, -0.12]], 56);
 const innerRace = turned([[0.19, -0.12], [0.26, -0.12], [0.27, 0], [0.26, 0.12], [0.19, 0.12], [0.19, -0.12]], 48);
-const ball = turned(
-  Array.from({ length: 11 }, (_, i): [number, number] => {
-    const angle = (i / 10 - 0.5) * Math.PI;
-    return [Math.cos(angle) * 0.055, Math.sin(angle) * 0.055];
-  }),
-  16,
-);
+const ball = new SphereGeometry(0.055, 16, 10);
 
 export function Bearing() {
   return (

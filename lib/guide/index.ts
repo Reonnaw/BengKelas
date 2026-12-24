@@ -65,6 +65,13 @@ export function findSystem(motor: MotorGuide, slug: string) {
   return motor.systems.find(({ label }) => toSlug(label) === slug) ?? null;
 }
 
+/** Motor dan sistem dari alamat halamannya. */
+export function findMotorSystem(slugs: { motor: string; system: string }) {
+  const motor = findMotor(slugs.motor);
+  const system = motor && findSystem(motor, slugs.system);
+  return system ? { motor, system } : null;
+}
+
 export function findPart(system: SystemGuide, slug: string) {
   return Object.keys(system.parts).find((part) => toSlug(system.parts[part].label) === slug) ?? null;
 }

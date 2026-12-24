@@ -2,23 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { describeRemoval, findMotor, findPart, findSystem, partPath, toSlug } from "@/lib/guide";
+import { describeRemoval, findMotorSystem, findPart, partPath, toSlug } from "@/lib/guide";
 import type { MotorGuide, SystemGuide } from "@/lib/guide/types";
 
 type PartPageProps = PageProps<"/belajar/[motor]/[system]/[part]">;
 
 export function generateStaticParams({ params }: { params: { motor: string; system: string } }) {
-  const motor = findMotor(params.motor);
-  const system = motor && findSystem(motor, params.system);
-  return system ? Object.values(system.parts).map(({ label }) => ({ part: toSlug(label) })) : [];
+  const found = findMotorSystem(params);
+  return found ? Object.values(found.system.parts).map(({ label }) => ({ part: toSlug(label) })) : [];
 }
 
 async function readParams(params: PartPageProps["params"]) {
   const slugs = await params;
-  const motor = findMotor(slugs.motor);
-  const system = motor && findSystem(motor, slugs.system);
-  const part = system && findPart(system, slugs.part);
-  return part ? { motor, system, part } : null;
+  const found = findMotorSystem(slugs);
+  const part = found && findPart(found.system, slugs.part);
+  return part ? { ...found, part } : null;
 }
 
 export async function generateMetadata({ params }: PartPageProps): Promise<Metadata> {

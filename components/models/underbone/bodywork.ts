@@ -1,8 +1,9 @@
-import { Shape, Vector3 } from "three";
+import { Vector3 } from "three";
 import { LoftGeometry } from "three/addons/geometries/LoftGeometry.js";
 import {
   bothSides,
   box,
+  cover,
   createFender,
   createFork,
   createGrips,
@@ -13,6 +14,7 @@ import {
   lying,
   mergeByFinish,
   moved,
+  type Point,
   standing,
 } from "@/components/models/motorcycle/shapes";
 import { hexagon, plate, roundedShape, tube, turned } from "@/components/viewer/geometry";
@@ -26,7 +28,6 @@ export const REAR_AXLE_Y = 0.04;
 export const FRONT_WHEEL_SCALE = [1.12, 1.12, 0.8] as const;
 export const REAR_WHEEL_SCALE = [1.135, 1.135, 0.92] as const;
 
-type Point = { x: number; y: number };
 export const CRANK: Point = { x: 6.7, y: 0.3 };
 /** Poros masuk transmisi, tempat kopling sekunder. */
 export const MAIN_SHAFT: Point = { x: 7.62, y: 0.5 };
@@ -172,11 +173,6 @@ function createFrame(): Item[] {
 
 /** Mesin tidur: silindernya hampir mendatar. Silinder dan kepalanya digambar oleh model mesin. */
 function createEngineCase(): Item[] {
-  const cover = (from: Point, to: Point, radius: number, endRadius: number) =>
-    new Shape()
-      .absarc(from.x, from.y, radius, Math.PI / 2, Math.PI * 1.5, false)
-      .absarc(to.x, to.y, endRadius, -Math.PI / 2, Math.PI / 2, false)
-      .closePath();
   const bolts = (points: [number, number][], from: number, to: number) =>
     points.map(([x, y]): Item => ["darkSteel", hexagon(0.08, from, to).translate(x, y, 0)]);
   return [

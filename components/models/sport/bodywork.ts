@@ -1,7 +1,8 @@
-import { type BufferGeometry, Shape } from "three";
+import type { BufferGeometry } from "three";
 import {
   bothSides,
   box,
+  cover,
   createFender,
   createFork,
   createGrips,
@@ -12,6 +13,7 @@ import {
   lying,
   mergeByFinish,
   moved,
+  type Point,
 } from "@/components/models/motorcycle/shapes";
 import { hexagon, plate, roundedShape, tube, turned } from "@/components/viewer/geometry";
 
@@ -23,7 +25,6 @@ export const REAR_AXLE_Y = 0.06;
 export const FRONT_WHEEL_SCALE = [1.16, 1.16, 1.12] as const;
 export const REAR_WHEEL_SCALE = [1.185, 1.185, 1.5] as const;
 
-type Point = { x: number; y: number };
 export const CRANK: Point = { x: 6.5, y: 0.2 };
 /** Poros masuk transmisi, tempat kopling. */
 export const MAIN_SHAFT: Point = { x: 7.62, y: 0.62 };
@@ -167,11 +168,6 @@ function createFrame(): Item[] {
 
 /** Rumah mesin. Silinder dan kepalanya berdiri di depan, digambar oleh model mesin. */
 function createEngineCase(): Item[] {
-  const cover = (from: Point, to: Point, radius: number, endRadius: number) =>
-    new Shape()
-      .absarc(from.x, from.y, radius, Math.PI / 2, Math.PI * 1.5, false)
-      .absarc(to.x, to.y, endRadius, -Math.PI / 2, Math.PI / 2, false)
-      .closePath();
   const bolts = (points: [number, number][], from: number, to: number) =>
     points.map(([x, y]): Item => ["darkSteel", hexagon(0.085, from, to).translate(x, y, 0)]);
   return [

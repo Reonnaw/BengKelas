@@ -1,4 +1,5 @@
 import { type ComponentType } from "react";
+import { SphereGeometry } from "three";
 import { ClutchShoes } from "@/components/models/clutch/centrifugal";
 import {
   BasketBody,
@@ -99,10 +100,7 @@ const camPlate = plate(
 );
 const ballRetainer = plate(roundedShape([[-0.24, -0.15], [0.24, -0.15], [0.26, -0.08], [0.05, 0.28], [-0.05, 0.28], [-0.26, -0.08]], 0.04), 0.545, 0.565, 0.004);
 const lifterBearing = turned([[0.08, 0.42], [0.17, 0.42], [0.17, 0.5], [0.08, 0.5], [0.08, 0.42]], 36);
-const ball = turned(Array.from({ length: 13 }, (_, i) => {
-  const angle = (i / 12 - 0.5) * Math.PI;
-  return [Math.cos(angle) * 0.055, Math.sin(angle) * 0.055] as [number, number];
-}), 24);
+const ball = new SphereGeometry(0.055, 24, 12);
 const adjuster = turned([[0, 0.5], ...threadProfile(0.075, 0.5, 0.98), [0.06, 1], [0, 1]], 24);
 const lockNut = hexagon(0.14, 0.78, 0.87);
 
