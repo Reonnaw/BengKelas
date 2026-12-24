@@ -17,7 +17,7 @@ const barlowSemiCondensed = Barlow_Semi_Condensed({
 export const metadata: Metadata = {
   title: { default: "BengKelas", template: "%s | BengKelas" },
   description:
-    "Latihan servis rem cakram dan belajar part motor matic dalam 3D, untuk siswa SMK jurusan sepeda motor.",
+    "Latihan servis rem cakram dan belajar part motor matic, manual, dan kopling dalam 3D, untuk siswa SMK jurusan sepeda motor.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

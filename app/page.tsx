@@ -12,8 +12,8 @@ export default function LandingPage() {
       <main>
         <Story title="Bongkar motor tanpa antre alat praktik">
           <p className="max-w-prose text-pretty sm:text-lg">
-            Latihan servis rem cakram dan belajar part motor matic dalam 3D, langsung di HP. Untuk
-            siswa SMK jurusan sepeda motor.
+            Latihan servis rem cakram dan belajar part motor matic, manual, dan kopling dalam 3D,
+            langsung di HP. Untuk siswa SMK jurusan sepeda motor.
           </p>
           <div className="mt-4 flex flex-col items-start gap-1">
             <Link href="/masuk" className="btn btn-primary">

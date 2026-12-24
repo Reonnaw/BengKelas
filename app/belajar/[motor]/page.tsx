@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { findMotor } from "@/lib/guide";
@@ -29,6 +30,9 @@ async function MotorSystems({ params }: Pick<MotorPageProps, "params">) {
         <h1 className="text-3xl">{motor.label}</h1>
         <p className="mt-2 text-lg">{motor.summary}</p>
         <p className="mt-2">Pilih sistem yang mau kamu pelajari. Ketuk di motornya, atau pilih dari daftar.</p>
+        <Link href="/belajar" className="link mt-1 inline-flex min-h-11 items-center">
+          Ganti motor
+        </Link>
       </div>
       <SystemPicker motorId={motor.id} />
     </>

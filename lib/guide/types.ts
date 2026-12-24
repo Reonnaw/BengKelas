@@ -27,5 +27,9 @@ export type MotorGuide = {
   label: string;
   /** Yang membedakannya dari motor lain. */
   summary: string;
+  /** Dibandingkan berjajar di halaman pilih motor. */
+  gearShift: string;
+  clutch: string;
+  finalDrive: string;
   systems: readonly SystemGuide[];
 };

@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   redirects() {
     return [
-      { source: "/belajar", destination: "/belajar/motor-matic", permanent: false },
       {
         // Alamat lama, dari saat motor yang dibahas baru satu.
         source: "/belajar/:system(rem-cakram|rem-tromol|cvt|mesin)/:part*",
