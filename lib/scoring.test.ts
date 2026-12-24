@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Component, Diagnosis, StepType, Tool } from "../generated/prisma/enums.ts";
-import type { StepRecord } from "./practice.ts";
-import { type AnswerKey, calculateScore, MAX_SCORE, totalScore } from "./scoring.ts";
+import type { StepInput, StepRecord } from "./practice.ts";
+import { type AnswerKey, calculateScore, findResult, MAX_SCORE, totalScore } from "./scoring.ts";
 
 const wornPads: AnswerKey = {
   correctDiagnosis: "PADS_WORN",
@@ -43,6 +43,14 @@ const perfectSteps = [
   replace("INNER_PAD"),
   replace("OUTER_PAD"),
 ];
+
+test("temuan siswa sesuai dengan keadaan part di kasusnya", () => {
+  const result = (input: StepInput) => findResult(input, { ...wornPads, failedInspections: ["PISTON"] });
+  assert.deepEqual(result({ type: "INSPECT", component: "PISTON" }), { isFaulty: true });
+  assert.deepEqual(result({ type: "INSPECT", component: "PISTON_SEAL" }), { isFaulty: false });
+  assert.deepEqual(result({ type: "MEASURE", component: "DISC", tool: "VERNIER_CALIPER" }), { valueMm: 3.4 });
+  assert.equal(result({ type: "MEASURE", component: "PISTON", tool: "MICROMETER" }), null);
+});
 
 test("pekerjaan tanpa kesalahan mendapat 100", () => {
   const score = calculateScore(perfectSteps, wornPads);

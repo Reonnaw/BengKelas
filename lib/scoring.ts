@@ -1,5 +1,6 @@
 import type { Component, Diagnosis, Tool } from "../generated/prisma/enums.ts";
-import { replaySteps, type StepRecord } from "./practice.ts";
+import { readWithTool } from "./brake.ts";
+import { replaySteps, type StepInput, type StepRecord } from "./practice.ts";
 
 export type AnswerKey = {
   correctDiagnosis: Diagnosis;
@@ -48,6 +49,14 @@ export function calculateScore(steps: readonly StepRecord[], key: AnswerKey): Sc
 
 export function totalScore({ diagnosis, order, measurement, parts }: Score) {
   return diagnosis + order + measurement + parts;
+}
+
+/** Temuan siswa setelah mengukur atau memeriksa. `null` berarti komponennya tidak diukur di kasus ini. */
+export function findResult(input: StepInput, { measurements, failedInspections }: AnswerKey) {
+  if (input.type === "INSPECT") return { isFaulty: failedInspections.includes(input.component) };
+  if (input.type !== "MEASURE") return {};
+  const measurement = measurements.find(({ component }) => component === input.component);
+  return measurement ? { valueMm: readWithTool(input.tool, measurement.actualMm) } : null;
 }
 
 /** Part yang terbukti rusak: ukurannya di bawah batas, atau hasil periksanya buruk. */

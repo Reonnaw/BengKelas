@@ -1,6 +1,5 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { readWithTool } from "@/lib/brake";
 import { db } from "@/lib/db";
 import {
   judgeStep,
@@ -9,7 +8,7 @@ import {
   type StepRecord,
   type Verdict,
 } from "@/lib/practice";
-import { type AnswerKey, calculateScore, type Score } from "@/lib/scoring";
+import { type AnswerKey, calculateScore, findResult, type Score } from "@/lib/scoring";
 
 export const STEP_FIELDS = {
   number: true,
@@ -165,24 +164,11 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
     const message = verdict.status === "accepted" ? null : verdict.reason;
     if (verdict.status === "ignored") return { status: verdict.status, message, steps };
 
-    let valueMm: number | null = null;
-    if (input.type === "MEASURE") {
-      const measurement = await tx.caseMeasurement.findUnique({
-        where: { caseId_component: { caseId: attempt.caseId, component: input.component } },
-      });
-      if (!measurement) {
-        return { status: "ignored", message: "Komponen ini tidak diukur di kasus ini.", steps };
-      }
-      if (verdict.status === "accepted") valueMm = readWithTool(input.tool, measurement.actualMm);
-    }
-
-    let isFaulty: boolean | null = null;
-    if (input.type === "INSPECT" && verdict.status === "accepted") {
-      const { failedInspections } = await tx.case.findUniqueOrThrow({
-        where: { id: attempt.caseId },
-        select: { failedInspections: true },
-      });
-      isFaulty = failedInspections.includes(input.component);
+    // Langkah lain tidak butuh kunci jawaban, jadi tidak perlu menunggu basis data membacanya.
+    const isCheck = input.type === "MEASURE" || input.type === "INSPECT";
+    const result = isCheck ? findResult(input, await getAnswerKey(tx, attempt.caseId)) : {};
+    if (!result) {
+      return { status: "ignored", message: "Komponen ini tidak diukur di kasus ini.", steps };
     }
 
     const step = await tx.step.create({
@@ -190,8 +176,7 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
         attemptId,
         number: steps.length + 1,
         accepted: verdict.status === "accepted",
-        valueMm,
-        isFaulty,
+        ...(verdict.status === "accepted" && result),
         ...input,
       },
       select: STEP_FIELDS,
@@ -203,6 +188,10 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
   });
 }
 
+function getAnswerKey(tx: Prisma.TransactionClient, caseId: string) {
+  return tx.case.findUniqueOrThrow({ where: { id: caseId }, select: ANSWER_KEY_FIELDS });
+}
+
 /** Skor disimpan saat selesai, supaya tidak berubah jika kunci jawaban diperbarui. */
 async function saveScore(
   tx: Prisma.TransactionClient,
@@ -210,11 +199,7 @@ async function saveScore(
   caseId: string,
   steps: StepRecord[],
 ) {
-  const answerKey = await tx.case.findUniqueOrThrow({
-    where: { id: caseId },
-    select: ANSWER_KEY_FIELDS,
-  });
-  const score = calculateScore(steps, answerKey);
+  const score = calculateScore(steps, await getAnswerKey(tx, caseId));
   await tx.attempt.update({
     where: { id: attemptId },
     data: {

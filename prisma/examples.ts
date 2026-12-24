@@ -1,7 +1,7 @@
 import type { Component, Diagnosis } from "../generated/prisma/enums.ts";
-import { COMPONENTS, readWithTool } from "../lib/brake.ts";
+import { COMPONENTS } from "../lib/brake.ts";
 import { judgeStep, replaySteps, type StepInput, type StepRecord } from "../lib/practice.ts";
-import { type AnswerKey, findProof } from "../lib/scoring.ts";
+import { type AnswerKey, findProof, findResult } from "../lib/scoring.ts";
 
 /** Yang tidak disebut berarti dikerjakan dengan benar. */
 type Slips = {
@@ -61,7 +61,7 @@ export function workOn(key: AnswerKey, slips: Slips): StepRecord[] {
     const { status } = judgeStep(replaySteps(steps), input);
     if (status === "ignored") return;
 
-    const step: StepRecord = {
+    steps.push({
       number: steps.length + 1,
       accepted: status === "accepted",
       component: null,
@@ -70,16 +70,9 @@ export function workOn(key: AnswerKey, slips: Slips): StepRecord[] {
       isFaulty: null,
       diagnosis: null,
       evidence: [],
+      ...(status === "accepted" && findResult(input, key)),
       ...input,
-    };
-    if (step.accepted && input.type === "MEASURE") {
-      const actual = key.measurements.find(({ component }) => component === input.component);
-      if (actual) step.valueMm = readWithTool(input.tool, actual.actualMm);
-    }
-    if (step.accepted && input.type === "INSPECT") {
-      step.isFaulty = key.failedInspections.includes(input.component);
-    }
-    steps.push(step);
+    });
   }
   const remove = (component: Component) => take({ type: "REMOVE", component });
 
