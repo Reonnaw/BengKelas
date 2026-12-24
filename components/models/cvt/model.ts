@@ -1,9 +1,9 @@
 import { type Model, placement, pose } from "@/components/viewer/model";
+import { ClutchShoes } from "@/components/models/clutch/centrifugal";
 import type { CvtPart } from "@/lib/guide/cvt";
 import {
   Belt,
   ClutchBell,
-  ClutchShoes,
   CvtSpring,
   FanPulley,
   RampPlate,

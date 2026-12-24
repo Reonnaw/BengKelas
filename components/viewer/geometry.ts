@@ -16,6 +16,11 @@ type Point = [x: number, y: number];
 
 const TAU = Math.PI * 2;
 
+/** Sudut-sudut yang membagi rata satu lingkaran. */
+export function around(count: number, offset = 0) {
+  return Array.from({ length: count }, (_, i) => offset + (i / count) * TAU);
+}
+
 /** Permukaan dalam mangkuk piston dan ring juga harus terlihat. */
 export const LATHE_SIDE = DoubleSide;
 
@@ -43,6 +48,25 @@ export function roundedShape(points: Point[], radius: number) {
     shape.quadraticCurveTo(x, y, end.x, end.y);
   });
   shape.closePath();
+  return shape;
+}
+
+/** Lingkaran bergerigi. `radius` diukur di tengah tinggi giginya. */
+export function toothedCircle(radius: number, teeth: number, toothHeight = 0.065) {
+  const [root, tip] = [radius - toothHeight * 0.46, radius + toothHeight * 0.54];
+  const profile = [[0, root], [0.12, root], [0.35, tip], [0.65, tip], [0.88, root]];
+  return around(teeth).flatMap((start) =>
+    profile.map(([offset, reach]) => {
+      const angle = start + (offset / teeth) * TAU;
+      return new Vector2(Math.cos(angle) * reach, Math.sin(angle) * reach);
+    }),
+  );
+}
+
+/** Roda bergigi, misalnya gir rantai dan gigi transmisi. */
+export function toothedWheel(radius: number, teeth: number, hole: number, toothHeight?: number) {
+  const shape = new Shape(toothedCircle(radius, teeth, toothHeight));
+  shape.holes.push(circleHole([0, 0], hole, 28));
   return shape;
 }
 

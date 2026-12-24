@@ -1,6 +1,8 @@
 import { joinLabels } from "../labels.ts";
+import { CLUTCH_GUIDE } from "./clutch.ts";
 import { CVT_GUIDE } from "./cvt.ts";
 import { DISC_BRAKE_GUIDE } from "./disc-brake.ts";
+import { DOUBLE_CLUTCH_GUIDE } from "./double-clutch.ts";
 import { DRUM_BRAKE_GUIDE } from "./drum-brake.ts";
 import { ENGINE_GUIDE } from "./engine.ts";
 import type { MotorGuide, MotorId, SystemGuide } from "./types.ts";
@@ -23,7 +25,7 @@ export const MOTORS: Record<MotorId, MotorGuide> = {
     gearShift: "Pedal kaki kiri",
     clutch: "Otomatis",
     finalDrive: "Rantai",
-    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE],
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE, DOUBLE_CLUTCH_GUIDE],
   },
   KOPLING: {
     id: "KOPLING",
@@ -32,7 +34,7 @@ export const MOTORS: Record<MotorId, MotorGuide> = {
     gearShift: "Pedal kaki kiri",
     clutch: "Tuas tangan kiri",
     finalDrive: "Rantai",
-    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE],
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE, CLUTCH_GUIDE],
   },
 };
 

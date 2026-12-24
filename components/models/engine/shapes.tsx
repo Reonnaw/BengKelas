@@ -10,6 +10,7 @@ import {
   plate,
   roundedShape,
   threadProfile,
+  toothedWheel,
   tube,
   turned,
 } from "@/components/viewer/geometry";
@@ -33,23 +34,6 @@ function upright<T extends BufferGeometry>(geometry: T) {
   return geometry.rotateX(-Math.PI / 2) as T;
 }
 
-function createSprocket(radius: number, teeth: number, hole: number) {
-  const shape = new Shape();
-  for (let i = 0; i < teeth; i++) {
-    const at = (offset: number, reach: number) => {
-      const angle = ((i + offset) / teeth) * TAU;
-      return [Math.cos(angle) * reach, Math.sin(angle) * reach] as const;
-    };
-    if (i === 0) shape.moveTo(...at(0, radius - 0.03));
-    else shape.lineTo(...at(0, radius - 0.03));
-    shape.lineTo(...at(0.35, radius + 0.035));
-    shape.lineTo(...at(0.65, radius + 0.035));
-    shape.lineTo(...at(1, radius - 0.03));
-  }
-  shape.holes.push(circleHole([0, 0], hole, 28));
-  return shape;
-}
-
 function createCrankWeb() {
   const shape = new Shape()
     .absarc(0, 0, 0.74, Math.PI + 0.25, -0.25, false)
@@ -68,7 +52,7 @@ const crankShaft = turned(
   ],
   32,
 );
-const crankSprocket = plate(createSprocket(SPROCKET_RADIUS.crank, 14, 0.15), CHAIN_Z - 0.03, CHAIN_Z + 0.03, 0.006);
+const crankSprocket = plate(toothedWheel(SPROCKET_RADIUS.crank, 14, 0.15), CHAIN_Z - 0.03, CHAIN_Z + 0.03, 0.006);
 const bearing = turned(
   [[0.16, -0.09], [0.22, -0.09], [0.24, -0.06], [0.29, -0.06], [0.31, -0.09], [0.37, -0.09], [0.37, 0.09], [0.31, 0.09], [0.29, 0.06], [0.24, 0.06], [0.22, 0.09], [0.16, 0.09], [0.16, -0.09]],
   48,
@@ -262,7 +246,7 @@ function createLobe() {
 const camLobe = createLobe();
 const camShaft = turned([[0, -0.62], [0.09, -0.62], [0.09, 0.84], [0, 0.84]], 28);
 const camJournal = turned([[0.09, -0.07], [0.12, -0.07], [0.12, 0.07], [0.09, 0.07]], 32);
-const camSprocket = plate(createSprocket(SPROCKET_RADIUS.cam, 28, 0.09), CHAIN_Z - 0.03, CHAIN_Z + 0.03, 0.006);
+const camSprocket = plate(toothedWheel(SPROCKET_RADIUS.cam, 28, 0.09), CHAIN_Z - 0.03, CHAIN_Z + 0.03, 0.006);
 
 export function Camshaft() {
   return (

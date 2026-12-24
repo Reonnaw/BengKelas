@@ -1,4 +1,4 @@
-export type SystemId = "DISC_BRAKE" | "DRUM_BRAKE" | "CVT" | "ENGINE";
+export type SystemId = "DISC_BRAKE" | "DRUM_BRAKE" | "CVT" | "ENGINE" | "CLUTCH" | "DOUBLE_CLUTCH";
 
 export type PartGuide = {
   label: string;
