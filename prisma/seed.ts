@@ -1,30 +1,51 @@
 import { existsSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.ts";
+import type { Role } from "../generated/prisma/enums.ts";
 import { hashPassword } from "../lib/password.ts";
+import { calculateScore } from "../lib/scoring.ts";
 import { CASES } from "./cases.ts";
+import { EXAMPLES, workOn } from "./examples.ts";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
-const password = process.env.SEED_PASSWORD;
-if (!password) throw new Error("Isi SEED_PASSWORD di .env sebelum membuat data contoh.");
+const { SEED_PASSWORD, JUDGE_PASSWORD } = process.env;
+if (!SEED_PASSWORD) throw new Error("Isi SEED_PASSWORD di .env sebelum membuat data contoh.");
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-const users = [
-  { username: "siswa1", name: "Siswa Contoh 1", role: "STUDENT" },
-  { username: "siswa2", name: "Siswa Contoh 2", role: "STUDENT" },
-  { username: "guru1", name: "Guru Contoh", role: "TEACHER" },
-] as const;
+type Account = { username: string; name: string; role: Role };
+
+const student = (username: string, name: string): Account => ({ username, name, role: "STUDENT" });
+const teacher = (username: string, name: string): Account => ({ username, name, role: "TEACHER" });
+
+const CLASS = [
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((number) => student(`siswa${number}`, `Siswa Contoh ${number}`)),
+  teacher("guru1", "Guru Contoh"),
+];
+/** Tiap juri mendapat akun siswa sendiri, supaya pekerjaannya tidak tercampur. */
+const JUDGES = [
+  ...[1, 2, 3].map((number) => student(`juri${number}`, `Juri ${number}`)),
+  teacher("juri-guru", "Juri sebagai guru"),
+];
 
 async function seed() {
-  for (const user of users) {
-    const data = { ...user, passwordHash: hashPassword(password!) };
-    await db.user.upsert({ where: { username: user.username }, create: data, update: data });
-  }
+  await saveAccounts(CLASS, SEED_PASSWORD!);
+  if (JUDGE_PASSWORD) await saveAccounts(JUDGES, JUDGE_PASSWORD);
+  await saveCases();
+  await saveExamples();
+}
 
+async function saveAccounts(accounts: readonly Account[], password: string) {
+  for (const account of accounts) {
+    const data = { ...account, passwordHash: hashPassword(password) };
+    await db.user.upsert({ where: { username: account.username }, create: data, update: data });
+  }
+}
+
+async function saveCases() {
   for (const { measurements, ...data } of CASES) {
     const { id: caseId } = await db.case.upsert({
       where: { slug: data.slug },
@@ -41,6 +62,43 @@ async function seed() {
   }
 }
 
+/** Catatan langkah tidak bisa diubah, jadi pekerjaan contoh yang sudah ada dibiarkan. */
+async function saveExamples() {
+  for (const serviceCase of CASES) {
+    const { id: caseId } = await db.case.findUniqueOrThrow({ where: { slug: serviceCase.slug } });
+    for (const [username, works] of Object.entries(EXAMPLES)) {
+      const slips = works[serviceCase.slug];
+      const id = `contoh-${username}-${serviceCase.slug}`;
+      const student = await db.user.findUnique({ where: { username } });
+      if (!slips || !student || (await db.attempt.findUnique({ where: { id } }))) continue;
+
+      const steps = workOn(serviceCase, slips);
+      const score = calculateScore(steps, serviceCase);
+      const isFinished = steps.at(-1)?.type === "FINISH";
+      await db.attempt.create({
+        data: {
+          id,
+          studentId: student.id,
+          caseId,
+          steps: { createMany: { data: steps } },
+          ...(isFinished && {
+            finishedAt: new Date(),
+            diagnosisScore: score.diagnosis,
+            orderScore: score.order,
+            measurementScore: score.measurement,
+            partsScore: score.parts,
+          }),
+        },
+      });
+    }
+  }
+}
+
 await seed();
 await db.$disconnect();
-console.log(`Data contoh siap: siswa1, siswa2, guru1, dan ${CASES.length} kasus.`);
+console.log(`Data contoh siap: ${CLASS.length} akun dan ${CASES.length} kasus.`);
+console.log(
+  JUDGE_PASSWORD
+    ? `Akun juri siap: ${JUDGES.map(({ username }) => username).join(", ")}.`
+    : "Akun juri dilewati karena JUDGE_PASSWORD kosong.",
+);
