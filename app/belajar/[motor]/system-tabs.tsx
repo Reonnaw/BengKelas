@@ -28,7 +28,7 @@ export function SystemTabs({ motorId }: { motorId: MotorId }) {
             <Link
               href={path}
               aria-current={path === currentPath ? "page" : undefined}
-              className={`flex min-h-12 items-center border-b-4 pt-1 font-semibold -outline-offset-3 ${
+              className={`flex min-h-12 min-w-11 items-center justify-center border-b-4 pt-1 font-semibold -outline-offset-3 ${
                 path === currentPath ? "border-active" : "border-transparent text-muted hover:text-ink"
               }`}
             >

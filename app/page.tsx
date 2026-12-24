@@ -51,7 +51,7 @@ function ScoreRules() {
         <h2 className="text-4xl leading-tight sm:text-5xl">Cara kerjamu diukur dari 0 sampai 100</h2>
         <p className="mt-4 max-w-prose text-lg leading-snug">
           Setiap langkah dicatat. Skornya dihitung dari empat hal, dan rinciannya bisa kamu baca di
-          halaman hasil.
+          halaman hasil. Gurumu bisa memutar ulang langkah itu untuk melihat di mana kamu kesulitan.
         </p>
       </div>
       <ScoreRuler rows={SCORE_ROWS} />

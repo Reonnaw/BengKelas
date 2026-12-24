@@ -13,7 +13,7 @@ export function SiteHeader({ current }: { current?: HeaderSection }) {
         <Link href="/" className="inline-flex min-h-14 items-center">
           <Logo />
         </Link>
-        <nav aria-label="Menu utama" className="flex items-stretch gap-4 sm:gap-6">
+        <nav aria-label="Menu utama" className="flex items-stretch gap-3 min-[22.5rem]:gap-4 sm:gap-6">
           <NavLink href="/belajar" isCurrent={current === "learn"}>
             Belajar<span className="hidden sm:inline">&nbsp;part</span>
           </NavLink>
@@ -57,7 +57,7 @@ function NavLink({ href, isCurrent, children }: NavLinkProps) {
     <Link
       href={href}
       aria-current={isCurrent ? "page" : undefined}
-      className={`inline-flex items-center border-b-4 pt-1 font-semibold ${
+      className={`inline-flex min-w-11 items-center justify-center border-b-4 pt-1 font-semibold ${
         isCurrent ? "border-active" : "border-transparent hover:border-line"
       }`}
     >
