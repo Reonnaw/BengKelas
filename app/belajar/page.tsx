@@ -33,6 +33,7 @@ function MotorChoice({ motor }: { motor: MotorGuide }) {
     <li className="group relative grid content-start sm:grid-cols-2 sm:gap-x-8 lg:row-span-4 lg:grid-cols-1 lg:grid-rows-subgrid">
       <MotorImage
         motorId={motor.id}
+        preload
         sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 50vw, 100vw"
         className="w-full sm:row-span-3 sm:self-center lg:row-span-1"
       />

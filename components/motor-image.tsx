@@ -10,9 +10,9 @@ const IMAGES: Record<MotorId, StaticImageData> = {
   KOPLING: koplingImage,
 };
 
-type MotorImageProps = { motorId: MotorId; sizes: string; className: string };
+type MotorImageProps = { motorId: MotorId; sizes: string; className: string; preload?: boolean };
 
 /** Motor di garis parkir. Namanya selalu ditulis di sampingnya, jadi gambarnya tidak perlu keterangan. */
 export function MotorImage({ motorId, ...props }: MotorImageProps) {
-  return <Image src={IMAGES[motorId]} alt="" priority {...props} />;
+  return <Image src={IMAGES[motorId]} alt="" {...props} />;
 }
