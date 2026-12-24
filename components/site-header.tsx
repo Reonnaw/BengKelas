@@ -33,7 +33,7 @@ async function AccountLinks({ current }: { current?: HeaderSection }) {
   return (
     <>
       <NavLink href={homePathFor(user.role)} isCurrent={current === "home"}>
-        {user.role === "TEACHER" ? "Guru" : "Kasus"}
+        {user.role === "TEACHER" ? "Kelas" : "Kasus"}
       </NavLink>
       <form action={logout} className="flex">
         <button className="cursor-pointer font-semibold text-muted hover:text-ink">Keluar</button>

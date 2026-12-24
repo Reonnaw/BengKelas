@@ -11,7 +11,7 @@ import {
 } from "@/lib/practice";
 import { calculateScore, type Score } from "@/lib/scoring";
 
-const STEP_FIELDS = {
+export const STEP_FIELDS = {
   number: true,
   type: true,
   accepted: true,
@@ -23,14 +23,14 @@ const STEP_FIELDS = {
   evidence: true,
 } as const;
 
-const ANSWER_KEY_FIELDS = {
+export const ANSWER_KEY_FIELDS = {
   correctDiagnosis: true,
   partsToReplace: true,
   failedInspections: true,
   measurements: true,
 } as const;
 
-const SCORE_FIELDS = {
+export const SCORE_FIELDS = {
   diagnosisScore: true,
   orderScore: true,
   measurementScore: true,
