@@ -1,11 +1,13 @@
 import { DISC_BRAKE } from "@/components/models/disc-brake/model";
 import { DOUBLE_CLUTCH } from "@/components/models/double-clutch/model";
-import { SHAFT_DISTANCE } from "@/components/models/double-clutch/shapes";
+import { SHAFT_DISTANCE as CLUTCH_DISTANCE } from "@/components/models/double-clutch/shapes";
 import { DRUM_BRAKE } from "@/components/models/drum-brake/model";
 import { ENGINE } from "@/components/models/engine/model";
-import { placeEngine, placeOnRight } from "@/components/models/motorcycle/place";
+import { GEARS_IN_MOTOR } from "@/components/models/gearbox/model";
+import { SHAFT_DISTANCE as GEARBOX_DISTANCE } from "@/components/models/gearbox/shapes";
+import { placeEngine, placeShafts } from "@/components/models/motorcycle/place";
 import type { InstalledSystems } from "@/components/models/motorcycle/system-in-motor";
-import { CRANK, CYLINDER_TILT, MAIN_SHAFT, REAR_AXLE_Y, WHEELBASE } from "./bodywork";
+import { CRANK, CYLINDER_TILT, MAIN_SHAFT, OUTPUT_SHAFT, REAR_AXLE_Y, WHEELBASE } from "./bodywork";
 
 /** Letak tiap sistem di dalam motor bebek. Panel rem tromolnya di kanan, karena sisi kiri dipakai gir. */
 export const UNDERBONE_SYSTEMS: InstalledSystems = {
@@ -14,6 +16,10 @@ export const UNDERBONE_SYSTEMS: InstalledSystems = {
   ENGINE: { model: ENGINE, place: placeEngine({ crank: CRANK, tilt: CYLINDER_TILT, scale: 0.55 }) },
   DOUBLE_CLUTCH: {
     model: DOUBLE_CLUTCH,
-    place: placeOnRight({ front: CRANK, rear: MAIN_SHAFT, z: -1.17, distance: SHAFT_DISTANCE }),
+    place: placeShafts({ side: "right", front: CRANK, rear: MAIN_SHAFT, z: -1.17, distance: CLUTCH_DISTANCE }),
+  },
+  GEARBOX: {
+    model: GEARS_IN_MOTOR,
+    place: placeShafts({ side: "inside", front: MAIN_SHAFT, rear: OUTPUT_SHAFT, z: -0.2, distance: GEARBOX_DISTANCE }),
   },
 };

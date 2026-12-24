@@ -14,14 +14,30 @@ export function placeEngine({ crank, tilt, scale }: EnginePlace) {
   };
 }
 
-type ShaftPlace = { front: Point; rear: Point; z: number; distance: number };
+type ShaftsPlace = {
+  side: "left" | "right" | "inside";
+  front: Point;
+  rear: Point;
+  z: number;
+  /** Jarak kedua poros di modelnya sendiri. */
+  distance: number;
+};
 
-/** Model dua poros di sisi kanan motor, dengan jarak porosnya disamakan dengan jarak poros di motor. */
-export function placeOnRight({ front, rear, z, distance }: ShaftPlace) {
+/**
+ * Model yang punya dua poros. Ukurannya disamakan dengan jarak kedua poros itu di motor.
+ * Model di sisi kiri dan kanan menghadap ke luar. Model di dalam mesin porosnya melintang.
+ */
+export function placeShafts({ side, front, rear, z, distance }: ShaftsPlace) {
   const [width, height] = [rear.x - front.x, rear.y - front.y];
+  const slope = Math.atan2(height, width);
+  const rotations = {
+    left: [0, 0, slope],
+    right: [0, Math.PI, -slope],
+    inside: [-Math.PI / 2, -slope, -Math.PI / 2],
+  } as const;
   return {
     position: [(front.x + rear.x) / 2, (front.y + rear.y) / 2, z] as const,
-    rotation: [0, Math.PI, -Math.atan2(height, width)] as const,
+    rotation: rotations[side],
     scale: Math.hypot(width, height) / distance,
   };
 }

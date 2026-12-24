@@ -5,6 +5,7 @@ import { DISC_BRAKE_GUIDE } from "./disc-brake.ts";
 import { DOUBLE_CLUTCH_GUIDE } from "./double-clutch.ts";
 import { DRUM_BRAKE_GUIDE } from "./drum-brake.ts";
 import { ENGINE_GUIDE } from "./engine.ts";
+import { GEARBOX_GUIDE } from "./gearbox.ts";
 import type { MotorGuide, MotorId, SystemGuide } from "./types.ts";
 
 /** Rem dan mesinnya sama. Yang berbeda cara tenaga mesin sampai ke roda belakang. */
@@ -25,7 +26,7 @@ export const MOTORS: Record<MotorId, MotorGuide> = {
     gearShift: "Pedal kaki kiri",
     clutch: "Otomatis",
     finalDrive: "Rantai",
-    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE, DOUBLE_CLUTCH_GUIDE],
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE, DOUBLE_CLUTCH_GUIDE, GEARBOX_GUIDE],
   },
   KOPLING: {
     id: "KOPLING",
@@ -34,7 +35,7 @@ export const MOTORS: Record<MotorId, MotorGuide> = {
     gearShift: "Pedal kaki kiri",
     clutch: "Tuas tangan kiri",
     finalDrive: "Rantai",
-    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE, CLUTCH_GUIDE],
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, ENGINE_GUIDE, CLUTCH_GUIDE, GEARBOX_GUIDE],
   },
 };
 
