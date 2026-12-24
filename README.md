@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BengKelas
 
-## Getting Started
+BengKelas adalah aplikasi web untuk latihan servis sepeda motor. Siswa SMK membongkar rem cakram dalam 3D, mengukur part-nya, membuktikan diagnosis, mengganti part yang rusak, lalu memasangnya lagi. Server mencatat dan menilai setiap langkah, jadi guru tahu di langkah mana tiap siswa salah.
 
-First, run the development server:
+Situs: <https://bengkelas.naithef.my.id>
+
+## Yang bisa dilakukan
+
+Tanpa akun:
+
+- Mempelajari part motor matic, motor manual, dan motor kopling. Ada 8 sistem dan 67 part yang bisa diputar, diurai, dan dibaca fungsinya.
+
+Siswa:
+
+- Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa.
+- Melihat skor beserta alasan tiap nilainya.
+
+Guru:
+
+- Melihat kesalahan yang paling banyak dibuat di kelas dan skor tiap siswa.
+- Memutar ulang langkah seorang siswa satu per satu, termasuk langkah yang ditolak.
+
+Di HP yang tidak kuat memuat 3D, tombol 2D di bawah model menggantinya dengan gambar. Semua kasus tetap bisa dikerjakan sampai selesai.
+
+## Mencoba dengan akun juri
+
+Kata sandinya ada di formulir pengumpulan karya.
+
+| Akun | Peran | Isi awal |
+| --- | --- | --- |
+| `juri1`, `juri2`, `juri3` | Siswa | Satu kasus selesai, satu setengah jalan, satu belum dibuka |
+| `juri-guru` | Guru | Kelas berisi pekerjaan siswa contoh |
+
+1. Masuk sebagai `juri1`, lalu kerjakan kasus motor kopling sampai skornya keluar.
+2. Keluar, lalu masuk sebagai `juri-guru`. Halaman Kelas sudah memuat pekerjaan tadi.
+3. Tekan skor Juri 1 untuk memutar ulang langkahnya.
+
+Siswa Contoh dan pekerjaannya adalah data contoh, bukan hasil uji coba di sekolah.
+
+## Teknologi
+
+| Bagian | Yang dipakai |
+| --- | --- |
+| Halaman dan server | Next.js 16 (App Router dan Server Actions), React 19, TypeScript |
+| Tampilan | Tailwind CSS 4 |
+| Model 3D | three.js dan React Three Fiber |
+| Data | PostgreSQL dan Prisma 7 |
+| Login | Auth.js (`next-auth`) dengan kata sandi yang di-hash |
+| Hosting | Vercel untuk situs, Supabase untuk basis data |
+
+## Menjalankan di komputer sendiri
+
+Yang diperlukan: Node.js 24, pnpm 10, dan PostgreSQL.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/Reonnaw/BengKelas.git
+cd BengKelas
+pnpm install
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Isi `.env` sesuai keterangan di dalamnya, lalu:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm exec prisma migrate deploy   # membuat tabel
+pnpm db:seed                      # mengisi kasus, akun, dan pekerjaan contoh
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Buka <http://localhost:3000>, lalu masuk sebagai `siswa1` atau `guru1` dengan kata sandi dari `SEED_PASSWORD`.
 
-## Learn More
+| Perintah | Kegunaan |
+| --- | --- |
+| `pnpm test` | Menguji aturan bongkar pasang, penilaian, kasus, dan data contoh |
+| `pnpm lint` | Memeriksa gaya penulisan kode |
+| `pnpm typecheck` | Memeriksa tipe TypeScript |
+| `pnpm build` lalu `pnpm start` | Menjalankan versi produksi |
 
-To learn more about Next.js, take a look at the following resources:
+## Susunan kode
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/
+  _landing/    cerita bongkar rem di beranda
+  belajar/     materi part per motor dan sistem
+  kasus/       daftar kasus siswa
+  praktik/     ruang praktik
+  hasil/       skor siswa
+  guru/        ringkasan kelas
+  tinjau/      putar ulang langkah siswa
+components/
+  models/      bentuk 3D tiap sistem dan motor
+  viewer/      kanvas 3D, kamera, dan gambar 2D
+lib/           aturan servis, penilaian, materi, akses data, dan tesnya
+prisma/        skema, migrasi, kasus, dan data contoh
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cara kerjanya
 
-## Deploy on Vercel
+- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Ukuran sebenarnya dan jawaban kasus baru dikirim setelah kasus selesai.
+- **Keadaan rem dihitung dari catatan langkah.** Ruang praktik, penilaian, dan halaman tinjau memakai fungsi yang sama, `replaySteps`. Trigger di basis data menolak perubahan pada langkah yang sudah tercatat.
+- **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh.
+- **Model 3D disusun lewat kode.** Bentuknya ada di `components/models`, tanpa aset unduhan. Gambar 2D dirender dari model yang sama.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Memperbarui situs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Jalankan migrasi ke basis data situs sebelum menerbitkan kode baru, karena kode baru membaca kolom baru. Isi `DATABASE_URL` dengan alamat basis data situs, lalu:
+
+```bash
+pnpm exec prisma migrate deploy
+pnpm db:seed
+```
+
+`pnpm db:seed` aman diulang. Kasus dan akun contoh diperbarui, sedangkan pekerjaan yang sudah tercatat dibiarkan. Akun juri hanya dibuat kalau `JUDGE_PASSWORD` diisi.
+
+## Batasan
+
+- Ukuran, batas servis, dan urutan bongkar yang ditandai `BELUM DIVERIFIKASI` belum dicek ke buku servis. Jangan dipakai untuk menyervis motor asli.
+- Semua siswa masih dihitung sebagai satu kelas.
+- Aplikasi memerlukan internet.
