@@ -5,7 +5,8 @@ export type SystemId =
   | "ENGINE"
   | "CLUTCH"
   | "DOUBLE_CLUTCH"
-  | "GEARBOX";
+  | "GEARBOX"
+  | "CHAIN_DRIVE";
 
 export type PartGuide = {
   label: string;

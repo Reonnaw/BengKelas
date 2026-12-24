@@ -15,6 +15,7 @@ const EngineCanvas = dynamic(() => import("./engine/canvas"), { ssr: false, load
 const ClutchCanvas = dynamic(() => import("./clutch/canvas"), { ssr: false, loading: LoadingModel });
 const DoubleClutchCanvas = dynamic(() => import("./double-clutch/canvas"), { ssr: false, loading: LoadingModel });
 const GearboxCanvas = dynamic(() => import("./gearbox/canvas"), { ssr: false, loading: LoadingModel });
+const ChainDriveCanvas = dynamic(() => import("./chain-drive/canvas"), { ssr: false, loading: LoadingModel });
 const ScooterCanvas = dynamic(() => import("./scooter/canvas"), { ssr: false, loading: LoadingModel });
 const UnderboneCanvas = dynamic(() => import("./underbone/canvas"), { ssr: false, loading: LoadingModel });
 const SportCanvas = dynamic(() => import("./sport/canvas"), { ssr: false, loading: LoadingModel });
@@ -27,6 +28,7 @@ export const SYSTEM_CANVASES: Record<SystemId, ComponentType<AssemblyProps>> = {
   CLUTCH: ClutchCanvas,
   DOUBLE_CLUTCH: DoubleClutchCanvas,
   GEARBOX: GearboxCanvas,
+  CHAIN_DRIVE: ChainDriveCanvas,
 };
 
 export const MOTOR_CANVASES: Record<MotorId, ComponentType<SystemPickerProps>> = {

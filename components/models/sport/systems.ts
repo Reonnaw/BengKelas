@@ -1,3 +1,5 @@
+import { CHAIN_DRIVE } from "@/components/models/chain-drive/model";
+import { SPROCKET_DISTANCE } from "@/components/models/chain-drive/shapes";
 import { CLUTCH } from "@/components/models/clutch/model";
 import { DISC_BRAKE } from "@/components/models/disc-brake/model";
 import { DRUM_BRAKE } from "@/components/models/drum-brake/model";
@@ -6,7 +8,7 @@ import { GEARS_IN_MOTOR } from "@/components/models/gearbox/model";
 import { SHAFT_DISTANCE } from "@/components/models/gearbox/shapes";
 import { placeEngine, placeShafts } from "@/components/models/motorcycle/place";
 import type { InstalledSystems } from "@/components/models/motorcycle/system-in-motor";
-import { CRANK, CYLINDER_TILT, MAIN_SHAFT, OUTPUT_SHAFT, REAR_AXLE_Y, WHEELBASE } from "./bodywork";
+import { CHAIN_Z, CRANK, CYLINDER_TILT, MAIN_SHAFT, OUTPUT_SHAFT, REAR_AXLE_Y, WHEELBASE } from "./bodywork";
 
 /** Letak tiap sistem di dalam motor sport. Panel rem tromolnya di kanan, karena sisi kiri dipakai gir. */
 export const SPORT_SYSTEMS: InstalledSystems = {
@@ -17,5 +19,9 @@ export const SPORT_SYSTEMS: InstalledSystems = {
   GEARBOX: {
     model: GEARS_IN_MOTOR,
     place: placeShafts({ side: "inside", front: MAIN_SHAFT, rear: OUTPUT_SHAFT, z: -0.14, distance: SHAFT_DISTANCE }),
+  },
+  CHAIN_DRIVE: {
+    model: CHAIN_DRIVE,
+    place: placeShafts({ side: "left", front: OUTPUT_SHAFT, rear: { x: WHEELBASE, y: REAR_AXLE_Y }, z: CHAIN_Z, distance: SPROCKET_DISTANCE }),
   },
 };

@@ -149,11 +149,8 @@ export function tube(points: [number, number, number][], radius: number, segment
 /** Roda yang dilingkari sabuk atau rantai. `x` adalah letak porosnya. */
 type Wheel = { x: number; radius: number };
 
-/**
- * Sabuk atau rantai yang melingkari dua roda. `section` memberi titik-titik penampangnya
- * sebagai [jarak ke luar, posisi z] untuk setiap ruas, jadi gerigi bisa dibuat berselang-seling.
- */
-export function loop(left: Wheel, right: Wheel, links: number, section: (link: number) => Point[]) {
+/** Lintasan yang melingkari dua roda. `pointAt` menerima jarak tempuh dari awal lintasan. */
+export function pathAround(left: Wheel, right: Wheel) {
   const distance = right.x - left.x;
   const slope = Math.asin((right.radius - left.radius) / distance);
   const straight = Math.sqrt(distance ** 2 - (right.radius - left.radius) ** 2);
@@ -181,6 +178,15 @@ export function loop(left: Wheel, right: Wheel, links: number, section: (link: n
     };
   }
 
+  return { total, pointAt };
+}
+
+/**
+ * Sabuk atau rantai yang melingkari dua roda. `section` memberi titik-titik penampangnya
+ * sebagai [jarak ke luar, posisi z] untuk setiap ruas, jadi gerigi bisa dibuat berselang-seling.
+ */
+export function loop(left: Wheel, right: Wheel, links: number, section: (link: number) => Point[]) {
+  const { total, pointAt } = pathAround(left, right);
   const sections = Array.from({ length: links + 1 }, (_, i) => {
     const { angle, x, radius } = pointAt((i / links) * total);
     return section(i % links).map(
