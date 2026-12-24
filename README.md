@@ -112,6 +112,16 @@ pnpm db:seed
 
 `pnpm db:seed` aman diulang. Kasus dan akun contoh diperbarui, sedangkan pekerjaan yang sudah tercatat dibiarkan. Akun juri hanya dibuat kalau `JUDGE_PASSWORD` diisi.
 
+## Menjaga basis data tetap menyala
+
+Supabase paket gratis menghentikan basis data yang sepi selama seminggu. Supaya itu tidak terjadi, <https://cron-job.org> memanggil `/api/cron` sekali sehari, dan alamat itu membaca satu tabel.
+
+1. Isi `CRON_SECRET` di Vercel, lalu terbitkan ulang situsnya.
+2. Di cron-job.org, buat cronjob ke `https://bengkelas.naithef.my.id/api/cron` dengan metode GET, sekali sehari.
+3. Di tab Advanced, tambahkan header `Authorization` berisi `Bearer ` diikuti nilai `CRON_SECRET`.
+
+Jawaban 200 berarti basis data terbaca, 401 berarti kuncinya salah, dan 500 berarti basis data tidak bisa dibuka.
+
 ## Batasan
 
 - Ukuran, batas servis, dan urutan bongkar yang ditandai `BELUM DIVERIFIKASI` belum dicek ke buku servis. Jangan dipakai untuk menyervis motor asli.
