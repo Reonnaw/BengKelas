@@ -14,9 +14,12 @@ export function PartInfo({ component, motor }: { component: Component; motor: Mo
         <span className="hidden group-open:inline">{label}</span>
         <span className="hidden font-normal underline underline-offset-4 group-open:inline">Tutup</span>
       </summary>
-      <div className="border-t border-line px-3 pt-2 pb-3">
+      <div className="border-t border-line px-3 pt-2 pb-1">
         <p>{role}</p>
-        <Link href={partPath(MOTORS[motor], DISC_BRAKE_GUIDE, component)} className="link mt-2 inline-block">
+        <Link
+          href={partPath(MOTORS[motor], DISC_BRAKE_GUIDE, component)}
+          className="link inline-flex min-h-11 items-center"
+        >
           Baca penjelasan lengkap
         </Link>
       </div>

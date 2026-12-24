@@ -96,7 +96,7 @@ prisma/        skema, migrasi, kasus, dan data contoh
 
 ## Cara kerjanya
 
-- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Ukuran sebenarnya dan jawaban kasus baru dikirim setelah kasus selesai.
+- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Hasil ukur dikirim setelah siswa mengukur, sedangkan jawaban kasus dikirim setelah kasusnya selesai.
 - **Keadaan rem dihitung dari catatan langkah.** Ruang praktik, penilaian, dan halaman tinjau memakai fungsi yang sama, `replaySteps`. Trigger di basis data menolak perubahan pada langkah yang sudah tercatat.
 - **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh.
 - **Model 3D disusun lewat kode.** Bentuknya ada di `components/models`, tanpa aset unduhan. Gambar 2D dirender dari model yang sama.
