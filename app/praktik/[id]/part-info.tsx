@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Component } from "@/generated/prisma/enums";
-import { partPath } from "@/lib/guide";
+import { MOTORS, partPath } from "@/lib/guide";
 import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
 
 /** Penjelasan singkat part yang dipilih, supaya siswa tidak perlu keluar dari ruang praktik. */
@@ -16,7 +16,7 @@ export function PartInfo({ component }: { component: Component }) {
       </summary>
       <div className="border-t border-line px-3 pt-2 pb-3">
         <p>{role}</p>
-        <Link href={partPath(DISC_BRAKE_GUIDE, component)} className="link mt-2 inline-block">
+        <Link href={partPath(MOTORS.MATIC, DISC_BRAKE_GUIDE, component)} className="link mt-2 inline-block">
           Baca penjelasan lengkap
         </Link>
       </div>

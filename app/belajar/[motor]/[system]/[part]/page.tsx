@@ -2,25 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { describeRemoval, findPart, findSystem, partPath, SYSTEMS } from "@/lib/guide";
-import type { SystemGuide } from "@/lib/guide/types";
+import { describeRemoval, findMotor, findPart, findSystem, partPath, toSlug } from "@/lib/guide";
+import type { MotorGuide, SystemGuide } from "@/lib/guide/types";
 
-type PartPageProps = PageProps<"/belajar/[system]/[part]">;
+type PartPageProps = PageProps<"/belajar/[motor]/[system]/[part]">;
 
-export function generateStaticParams() {
-  return SYSTEMS.flatMap((system) =>
-    Object.keys(system.parts).map((part) => {
-      const [, , systemSlug, partSlug] = partPath(system, part).split("/");
-      return { system: systemSlug, part: partSlug };
-    }),
-  );
+export function generateStaticParams({ params }: { params: { motor: string; system: string } }) {
+  const motor = findMotor(params.motor);
+  const system = motor && findSystem(motor, params.system);
+  return system ? Object.values(system.parts).map(({ label }) => ({ part: toSlug(label) })) : [];
 }
 
 async function readParams(params: PartPageProps["params"]) {
   const slugs = await params;
-  const system = findSystem(slugs.system);
+  const motor = findMotor(slugs.motor);
+  const system = motor && findSystem(motor, slugs.system);
   const part = system && findPart(system, slugs.part);
-  return system && part ? { system, part } : null;
+  return part ? { motor, system, part } : null;
 }
 
 export async function generateMetadata({ params }: PartPageProps): Promise<Metadata> {
@@ -42,7 +40,7 @@ async function PartArticle({ params }: Pick<PartPageProps, "params">) {
   const found = await readParams(params);
   if (!found) notFound();
 
-  const { system, part } = found;
+  const { motor, system, part } = found;
   const { label, role, howItWorks, checks } = system.parts[part];
   return (
     <article>
@@ -65,12 +63,14 @@ async function PartArticle({ params }: Pick<PartPageProps, "params">) {
       <p className="mt-6 text-muted">
         Penjelasan umum. Isi dan urutannya BELUM DIVERIFIKASI ke buku servis.
       </p>
-      <Neighbours system={system} part={part} />
+      <Neighbours motor={motor} system={system} part={part} />
     </article>
   );
 }
 
-function Neighbours({ system, part }: { system: SystemGuide; part: string }) {
+type NeighboursProps = { motor: MotorGuide; system: SystemGuide; part: string };
+
+function Neighbours({ motor, system, part }: NeighboursProps) {
   const parts = Object.keys(system.parts);
   const index = parts.indexOf(part);
   const links = [
@@ -81,7 +81,7 @@ function Neighbours({ system, part }: { system: SystemGuide; part: string }) {
   return (
     <nav aria-label="Part lain" className="mt-6 flex justify-between gap-4 border-t border-line pt-3">
       {links.map(({ caption, target, align }) => (
-        <Link key={caption} href={partPath(system, target)} scroll={false} className={align}>
+        <Link key={caption} href={partPath(motor, system, target)} scroll={false} className={align}>
           <span className="block text-muted">{caption}</span>
           <span className="link">{system.parts[target].label}</span>
         </Link>

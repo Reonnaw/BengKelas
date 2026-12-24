@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { findSystem, SYSTEMS, systemPath } from "@/lib/guide";
+import { findSystem, MOTORS, motorPath, systemPath } from "@/lib/guide";
+import type { MotorId } from "@/lib/guide/types";
 import { useCurrentInView } from "./use-current-in-view";
 
-const TABS = [
-  { label: "Motor", path: "/belajar" },
-  ...SYSTEMS.map((system) => ({ label: system.label, path: systemPath(system) })),
-];
-
-/** Pindah antar sistem tanpa kembali ke halaman motor. */
-export function SystemTabs() {
-  const system = findSystem(useSelectedLayoutSegment() ?? "");
-  const currentPath = system ? systemPath(system) : "/belajar";
+/** Pindah antar sistem di motor yang sama tanpa kembali ke halaman motor. */
+export function SystemTabs({ motorId }: { motorId: MotorId }) {
+  const motor = MOTORS[motorId];
+  const tabs = [
+    { label: motor.label, path: motorPath(motor) },
+    ...motor.systems.map((system) => ({ label: system.label, path: systemPath(motor, system) })),
+  ];
+  const system = findSystem(motor, useSelectedLayoutSegment() ?? "");
+  const currentPath = system ? systemPath(motor, system) : motorPath(motor);
   const listRef = useCurrentInView(currentPath);
 
   return (
@@ -22,7 +23,7 @@ export function SystemTabs() {
         ref={listRef}
         className="relative mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 [scrollbar-width:none] sm:gap-8 sm:px-6"
       >
-        {TABS.map(({ label, path }) => (
+        {tabs.map(({ label, path }) => (
           <li key={path} className="shrink-0">
             <Link
               href={path}

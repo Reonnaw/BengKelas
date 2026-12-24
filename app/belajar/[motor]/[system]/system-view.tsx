@@ -5,16 +5,16 @@ import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useMemo, useState } from "react";
 import { SYSTEM_CANVASES } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
-import { findPart, partPath } from "@/lib/guide";
-import type { SystemGuide } from "@/lib/guide/types";
+import { findPart, MOTORS, partPath } from "@/lib/guide";
+import type { MotorId, SystemGuide } from "@/lib/guide/types";
 import { useCurrentInView } from "../use-current-in-view";
 
 const NO_PARTS: ReadonlySet<string> = new Set();
 
-type SystemViewProps = { system: SystemGuide };
+type SystemViewProps = { motorId: MotorId; system: SystemGuide };
 
 /** Model 3D dan daftar part. Tidak dimuat ulang saat berpindah dari satu part ke part lain. */
-export function SystemView({ system }: SystemViewProps) {
+export function SystemView({ motorId, system }: SystemViewProps) {
   const router = useRouter();
   const selected = findPart(system, useSelectedLayoutSegment() ?? "");
   const [isApart, setIsApart] = useState(false);
@@ -29,7 +29,7 @@ export function SystemView({ system }: SystemViewProps) {
             removed={isApart ? allParts : NO_PARTS}
             selected={selected}
             isolateSelected={!isApart}
-            onSelect={(part) => router.push(partPath(system, part), { scroll: false })}
+            onSelect={(part) => router.push(partPath(MOTORS[motorId], system, part), { scroll: false })}
           />
         </ModelFrame>
         <button
@@ -40,12 +40,12 @@ export function SystemView({ system }: SystemViewProps) {
           {isApart ? "Rakit lagi" : "Urai semua"}
         </button>
       </div>
-      <PartNav system={system} selected={selected} />
+      <PartNav motorId={motorId} system={system} selected={selected} />
     </div>
   );
 }
 
-function PartNav({ system, selected }: SystemViewProps & { selected: string | null }) {
+function PartNav({ motorId, system, selected }: SystemViewProps & { selected: string | null }) {
   const listRef = useCurrentInView(selected);
 
   return (
@@ -57,7 +57,7 @@ function PartNav({ system, selected }: SystemViewProps & { selected: string | nu
         {Object.entries(system.parts).map(([part, { label }]) => (
           <li key={part} className="shrink-0 border-r border-line lg:grow lg:border-b">
             <Link
-              href={partPath(system, part)}
+              href={partPath(MOTORS[motorId], system, part)}
               scroll={false}
               aria-current={part === selected ? "page" : undefined}
               className={`flex min-h-12 items-center px-4 font-semibold whitespace-nowrap -outline-offset-3 ${

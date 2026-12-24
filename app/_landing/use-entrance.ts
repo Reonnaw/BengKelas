@@ -1,8 +1,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, useRef } from "react";
 import type { Group } from "three";
+import { WHEEL_RADIUS } from "@/components/models/motorcycle/shapes";
 import { DISC_BRAKE_PLACE } from "@/components/models/scooter/systems";
-import { WHEEL_RADIUS } from "@/components/models/scooter/bodywork";
 
 /** Motor mulai dari luar sisi kanan layar. */
 const DISTANCE = 44;

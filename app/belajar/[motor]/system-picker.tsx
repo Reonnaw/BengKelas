@@ -3,33 +3,35 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ScooterCanvas } from "@/components/models/canvases";
+import { MOTOR_CANVASES } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
-import { SYSTEMS, systemPath } from "@/lib/guide";
-import type { SystemId } from "@/lib/guide/types";
+import { MOTORS, systemPath } from "@/lib/guide";
+import type { MotorId, SystemId } from "@/lib/guide/types";
 
 /** Sistem yang disentuh di daftar menyala di motor, dan sebaliknya. */
-export function SystemPicker() {
+export function SystemPicker({ motorId }: { motorId: MotorId }) {
   const router = useRouter();
+  const motor = MOTORS[motorId];
+  const MotorCanvas = MOTOR_CANVASES[motorId];
   const [highlighted, setHighlighted] = useState<SystemId | null>(null);
 
   function openSystem(id: SystemId) {
-    const system = SYSTEMS.find((other) => other.id === id);
-    if (system) router.push(systemPath(system));
+    const system = motor.systems.find((other) => other.id === id);
+    if (system) router.push(systemPath(motor, system));
   }
 
   return (
     <>
       <div className="h-[44dvh] min-h-64 lg:sticky lg:top-0 lg:order-first lg:row-span-2 lg:h-[calc(100dvh-7rem)] lg:max-h-[52rem] lg:border-l lg:border-line">
         <ModelFrame>
-          <ScooterCanvas highlighted={highlighted} onHighlight={setHighlighted} onSelect={openSystem} />
+          <MotorCanvas highlighted={highlighted} onHighlight={setHighlighted} onSelect={openSystem} />
         </ModelFrame>
       </div>
       <ul className="mx-4 mb-10 border-t border-ink sm:mx-6 lg:mb-16">
-        {SYSTEMS.map((system) => (
+        {motor.systems.map((system) => (
           <li key={system.id} className="border-b border-line">
             <Link
-              href={systemPath(system)}
+              href={systemPath(motor, system)}
               className={`-mx-2 block px-2 py-4 -outline-offset-3 transition-colors ${
                 highlighted === system.id ? "bg-active" : ""
               }`}

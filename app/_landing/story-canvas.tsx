@@ -5,14 +5,14 @@ import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { type Group, Material, MathUtils, Mesh, type PerspectiveCamera, Vector3 } from "three";
 import { RestingTool } from "@/components/models/disc-brake/measuring-tool";
 import { DISC_BRAKE } from "@/components/models/disc-brake/model";
+import { SystemInMotor } from "@/components/models/motorcycle/system-in-motor";
 import { Scooter } from "@/components/models/scooter/scooter";
-import { DISC_BRAKE_PLACE, SystemInScooter } from "@/components/models/scooter/systems";
+import { DISC_BRAKE_PLACE, SCOOTER_SYSTEMS } from "@/components/models/scooter/systems";
 import { Assembly } from "@/components/viewer/assembly";
 import { useFittedView } from "@/components/viewer/camera-controls";
 import { PartLookContext } from "@/components/viewer/finish";
 import { type Model, placement } from "@/components/viewer/model";
 import { Stage } from "@/components/viewer/stage";
-import { SYSTEMS } from "@/lib/guide";
 import type { SystemId } from "@/lib/guide/types";
 import { type Scene, SCENES } from "./chapters";
 import { useEntrance } from "./use-entrance";
@@ -122,9 +122,11 @@ function Workshop({ scene, progressRef, onSolidChange }: WorkshopProps) {
 
 /** Rem cakramnya sudah ada di layar, jadi baru digambar lagi di sini saat harus menyala. */
 function SystemsInside({ active }: { active: SystemId | null }) {
-  return SYSTEMS.filter(({ id }) => id !== "DISC_BRAKE" || id === active).map(({ id }) => (
-    <SystemInScooter key={id} system={id} look={id === active ? "selected" : "normal"} />
-  ));
+  return Object.entries(SCOOTER_SYSTEMS)
+    .filter(([id]) => id !== "DISC_BRAKE" || id === active)
+    .map(([id, system]) => (
+      <SystemInMotor key={id} system={system} look={id === active ? "selected" : "normal"} />
+    ));
 }
 
 function approach(shown: number, target: number, delta: number) {

@@ -1,9 +1,10 @@
 import { use } from "react";
 import { CanvasTexture } from "three";
+import { WHEEL } from "@/components/models/motorcycle/shapes";
 import { PartLookContext, Solid } from "@/components/viewer/finish";
 import { LATHE_SIDE } from "@/components/viewer/geometry";
 import { LOGO_BOX, LOGO_NUT, LOGO_PLATE_SMALL } from "@/lib/logo";
-import { BODYWORK, CRANK_X, DRIVEN_X, REAR_AXLE_Y, REAR_WHEEL_SCALE, WHEEL, WHEELBASE } from "./bodywork";
+import { BODYWORK, CRANK_X, DRIVEN_X, REAR_AXLE_Y, REAR_WHEEL_SCALE, WHEELBASE } from "./bodywork";
 
 /** Logo dicetak di tutup CVT, seperti merek di motor sungguhan. */
 function createLogoTexture() {

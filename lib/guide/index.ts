@@ -3,30 +3,40 @@ import { CVT_GUIDE } from "./cvt.ts";
 import { DISC_BRAKE_GUIDE } from "./disc-brake.ts";
 import { DRUM_BRAKE_GUIDE } from "./drum-brake.ts";
 import { ENGINE_GUIDE } from "./engine.ts";
-import type { SystemGuide } from "./types.ts";
+import type { MotorGuide, MotorId, SystemGuide } from "./types.ts";
 
-export const SYSTEMS: readonly SystemGuide[] = [
-  DISC_BRAKE_GUIDE,
-  DRUM_BRAKE_GUIDE,
-  CVT_GUIDE,
-  ENGINE_GUIDE,
-];
+export const MOTORS: Record<MotorId, MotorGuide> = {
+  MATIC: {
+    id: "MATIC",
+    label: "Motor matic",
+    summary: "Tinggal buka gas. Kopling dan rasionya diatur CVT.",
+    systems: [DISC_BRAKE_GUIDE, DRUM_BRAKE_GUIDE, CVT_GUIDE, ENGINE_GUIDE],
+  },
+};
 
 /** Alamat halaman dibuat dari namanya: "Kampas luar" menjadi "kampas-luar". */
-function toSlug(label: string) {
+export function toSlug(label: string) {
   return label.toLowerCase().replaceAll(" ", "-");
 }
 
-export function systemPath(system: SystemGuide) {
-  return `/belajar/${toSlug(system.label)}`;
+export function motorPath(motor: MotorGuide) {
+  return `/belajar/${toSlug(motor.label)}`;
 }
 
-export function partPath(system: SystemGuide, part: string) {
-  return `${systemPath(system)}/${toSlug(system.parts[part].label)}`;
+export function systemPath(motor: MotorGuide, system: SystemGuide) {
+  return `${motorPath(motor)}/${toSlug(system.label)}`;
 }
 
-export function findSystem(slug: string) {
-  return SYSTEMS.find(({ label }) => toSlug(label) === slug) ?? null;
+export function partPath(motor: MotorGuide, system: SystemGuide, part: string) {
+  return `${systemPath(motor, system)}/${toSlug(system.parts[part].label)}`;
+}
+
+export function findMotor(slug: string) {
+  return Object.values(MOTORS).find(({ label }) => toSlug(label) === slug) ?? null;
+}
+
+export function findSystem(motor: MotorGuide, slug: string) {
+  return motor.systems.find(({ label }) => toSlug(label) === slug) ?? null;
 }
 
 export function findPart(system: SystemGuide, slug: string) {

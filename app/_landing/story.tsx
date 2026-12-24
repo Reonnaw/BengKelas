@@ -7,7 +7,7 @@ import { catchError } from "next/error";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { LoadingModel } from "@/components/viewer/loading-model";
 import { COMPONENT_LABELS } from "@/lib/brake";
-import { SYSTEMS, systemPath } from "@/lib/guide";
+import { MOTORS, systemPath } from "@/lib/guide";
 import type { SystemId } from "@/lib/guide/types";
 import motorImage from "@/public/motor-matic.webp";
 import { type Chapter, CHAPTERS, type Scene, SCENES } from "./chapters";
@@ -114,10 +114,10 @@ function ChapterText({ chapter, activeScene }: { chapter: Chapter; activeScene: 
 function SystemLinks({ active }: { active: SystemId | null }) {
   return (
     <ul className="mt-4 border-t border-ink">
-      {SYSTEMS.map((system) => (
+      {MOTORS.MATIC.systems.map((system) => (
         <li key={system.id} className="border-b border-line">
           <Link
-            href={systemPath(system)}
+            href={systemPath(MOTORS.MATIC, system)}
             className={`-mx-2 flex min-h-12 items-baseline justify-between gap-3 px-2 py-2 -outline-offset-3 transition-colors duration-300 hover:bg-white ${
               system.id === active ? "bg-active hover:bg-active" : ""
             }`}
