@@ -4,6 +4,7 @@ import { replaySteps, type StepRecord } from "./practice.ts";
 export type AnswerKey = {
   correctDiagnosis: Diagnosis;
   partsToReplace: Component[];
+  failedInspections: Component[];
   measurements: {
     component: Component;
     correctTool: Tool;
@@ -49,11 +50,15 @@ export function totalScore({ diagnosis, order, measurement, parts }: Score) {
   return diagnosis + order + measurement + parts;
 }
 
+/** Part yang terbukti rusak: ukurannya di bawah batas, atau hasil periksanya buruk. */
+export function findProof({ measurements, failedInspections }: AnswerKey) {
+  const worn = measurements.filter(({ actualMm, limitMm }) => actualMm < limitMm);
+  return [...worn.map(({ component }) => component), ...failedInspections];
+}
+
 function scoreDiagnosis(steps: readonly StepRecord[], key: AnswerKey) {
   const { diagnosis, evidence } = replaySteps(steps);
-  const proof = key.measurements
-    .filter(({ actualMm, limitMm }) => actualMm < limitMm)
-    .map(({ component }) => component);
+  const proof = findProof(key);
   const correctCount = evidence.filter((item) => proof.includes(item)).length;
   const wrongCount = evidence.length - correctCount;
   const earned = proof.length === 0 ? 0 : (EVIDENCE_POINTS * correctCount) / proof.length;

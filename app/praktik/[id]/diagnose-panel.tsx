@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Component, Diagnosis } from "@/generated/prisma/enums";
-import { COMPONENT_LABELS, formatMm } from "@/lib/brake";
-import { DIAGNOSIS_LABELS } from "@/lib/practice";
+import { COMPONENT_LABELS, describeInspection, formatMm } from "@/lib/brake";
+import { DIAGNOSIS_LABELS, type PracticeState } from "@/lib/practice";
 import { Choice, ChoiceGrid } from "./choice";
 import type { ServiceLimit } from "./measure-panel";
 import { PanelLayout, type PanelProps } from "./panel";
@@ -25,10 +25,11 @@ export function DiagnosePanel({ limits, state, feedback, isSaving, onSubmit }: D
     );
   }
 
-  if (state.readings.size === 0) {
+  const findings = listFindings(state, limits);
+  if (findings.length === 0) {
     return (
       <PanelLayout feedback={feedback} action={null}>
-        <p>Belum ada hasil ukur. Ukur komponen sebelum memilih kerusakan.</p>
+        <p>Belum ada temuan. Ukur atau periksa komponen dulu sebelum memilih kerusakan.</p>
       </PanelLayout>
     );
   }
@@ -68,32 +69,42 @@ export function DiagnosePanel({ limits, state, feedback, isSaving, onSubmit }: D
           </Choice>
         ))}
       </ChoiceGrid>
-      <ChoiceGrid legend="Hasil ukur mana yang membuktikannya?" isLegendVisible columns={1}>
-        {limits.map(({ component, limitMm }) => {
-          const reading = state.readings.get(component);
-          if (!reading) return null;
-          return (
-            <Choice
-              key={component}
-              type="checkbox"
-              name="evidence"
-              isChecked={evidence.includes(component)}
-              onChange={() => toggleEvidence(component)}
-            >
-              <span>
-                <span className="font-semibold">
-                  {COMPONENT_LABELS[component]}{" "}
-                  <span className="font-heading tabular-nums">
-                    {formatMm(reading.valueMm, reading.tool)}
-                  </span>
-                </span>
-                <span className="block">minimal {formatMm(limitMm, "VERNIER_CALIPER")}</span>
+      <ChoiceGrid legend="Temuan mana yang membuktikannya?" isLegendVisible columns={1}>
+        {findings.map(({ component, value, note }) => (
+          <Choice
+            key={component}
+            type="checkbox"
+            name="evidence"
+            isChecked={evidence.includes(component)}
+            onChange={() => toggleEvidence(component)}
+          >
+            <span>
+              <span className="font-semibold">
+                {COMPONENT_LABELS[component]}{" "}
+                {value && <span className="font-heading tabular-nums">{value}</span>}
               </span>
-            </Choice>
-          );
-        })}
+              <span className="block">{note}</span>
+            </span>
+          </Choice>
+        ))}
       </ChoiceGrid>
       <p className="mt-2 text-muted">Diagnosis tidak bisa diubah setelah dikirim.</p>
     </PanelLayout>
   );
+}
+
+/** Semua hasil ukur dan hasil periksa yang bisa dipilih sebagai bukti. */
+function listFindings({ readings, inspections }: PracticeState, limits: ServiceLimit[]) {
+  const measured = limits.flatMap(({ component, limitMm }) => {
+    const reading = readings.get(component);
+    if (!reading) return [];
+    const value = formatMm(reading.valueMm, reading.tool);
+    return [{ component, value, note: `minimal ${formatMm(limitMm, "VERNIER_CALIPER")}` }];
+  });
+  const inspected = [...inspections].map(([component, isFaulty]) => ({
+    component,
+    value: null,
+    note: describeInspection(component, isFaulty),
+  }));
+  return [...measured, ...inspected];
 }

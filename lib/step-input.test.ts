@@ -9,6 +9,13 @@ test("langkah yang benar diterima tanpa data tambahan dari browser", () => {
   });
 });
 
+test("hasil periksa dari browser dibuang, karena yang menentukan server", () => {
+  assert.deepEqual(parseStepInput({ type: "INSPECT", component: "PISTON", isFaulty: false }), {
+    type: "INSPECT",
+    component: "PISTON",
+  });
+});
+
 test("data yang tidak dikenal ditolak", () => {
   const unknownValues = [
     null,

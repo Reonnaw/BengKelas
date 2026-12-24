@@ -43,6 +43,7 @@ enum StepType {
   DIAGNOSE
   REPLACE
   FINISH
+  INSPECT
 }
 
 model User {
@@ -55,14 +56,16 @@ model User {
 }
 
 model Case {
-  id               String            @id @default(cuid())
-  slug             String            @unique
-  title            String
-  complaint        String
-  correctDiagnosis Diagnosis
-  partsToReplace   Component[]
-  measurements     CaseMeasurement[]
-  attempts         Attempt[]
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  title             String
+  complaint         String
+  correctDiagnosis  Diagnosis
+  partsToReplace    Component[]
+  /// Part yang rusaknya terlihat saat diperiksa dengan tangan, bukan dari ukurannya.
+  failedInspections Component[]       @default([])
+  measurements      CaseMeasurement[]
+  attempts          Attempt[]
 }
 
 model CaseMeasurement {
@@ -105,6 +108,8 @@ model Step {
   component Component?
   tool      Tool?
   valueMm   Float?
+  /// Hasil periksa dengan tangan. Kosong untuk jenis langkah lain.
+  isFaulty  Boolean?
   diagnosis Diagnosis?
   evidence  Component[]
   createdAt DateTime    @default(now())

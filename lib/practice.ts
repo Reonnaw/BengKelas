@@ -1,10 +1,12 @@
 import type { Component, Diagnosis, StepType, Tool } from "../generated/prisma/enums.ts";
 import {
   COMPONENT_LABELS,
+  describeInspection,
+  findCheckBlockers,
   findInstallBlockers,
-  findMeasureBlockers,
   findRemoveBlockers,
   formatMm,
+  INSPECTIONS,
 } from "./brake.ts";
 import { joinLabels } from "./labels.ts";
 
@@ -16,7 +18,7 @@ export const DIAGNOSIS_LABELS: Record<Diagnosis, string> = {
 };
 
 export type StepInput =
-  | { type: "REMOVE" | "INSTALL" | "REPLACE"; component: Component }
+  | { type: "REMOVE" | "INSTALL" | "REPLACE" | "INSPECT"; component: Component }
   | { type: "MEASURE"; component: Component; tool: Tool }
   | { type: "DIAGNOSE"; diagnosis: Diagnosis; evidence: Component[] }
   | { type: "FINISH" };
@@ -28,6 +30,7 @@ export type StepRecord = {
   component: Component | null;
   tool: Tool | null;
   valueMm: number | null;
+  isFaulty: boolean | null;
   diagnosis: Diagnosis | null;
   evidence: Component[];
 };
@@ -38,8 +41,10 @@ export type PracticeState = {
   removed: ReadonlySet<Component>;
   /** Hasil ukur terakhir tiap komponen. */
   readings: ReadonlyMap<Component, Reading>;
+  /** Hasil periksa dengan tangan. `true` berarti part itu rusak. */
+  inspections: ReadonlyMap<Component, boolean>;
   diagnosis: Diagnosis | null;
-  /** Komponen yang hasil ukurnya dipilih sebagai bukti diagnosis. */
+  /** Komponen yang temuannya dipilih sebagai bukti diagnosis. */
   evidence: readonly Component[];
   /** Komponen yang sudah diganti dengan part baru. */
   replaced: ReadonlySet<Component>;
@@ -49,12 +54,13 @@ export type PracticeState = {
 export function replaySteps(steps: readonly StepRecord[]): PracticeState {
   const removed = new Set<Component>();
   const readings = new Map<Component, Reading>();
+  const inspections = new Map<Component, boolean>();
   const replaced = new Set<Component>();
   let diagnosis: Diagnosis | null = null;
   let evidence: readonly Component[] = [];
 
   for (const step of steps) {
-    const { type, accepted, component, tool, valueMm } = step;
+    const { type, accepted, component, tool, valueMm, isFaulty } = step;
     if (!accepted) continue;
     if (type === "DIAGNOSE") ({ diagnosis, evidence } = step);
     if (type === "REMOVE" && component) removed.add(component);
@@ -63,8 +69,9 @@ export function replaySteps(steps: readonly StepRecord[]): PracticeState {
     if (type === "MEASURE" && component && tool && valueMm !== null) {
       readings.set(component, { tool, valueMm });
     }
+    if (type === "INSPECT" && component && isFaulty !== null) inspections.set(component, isFaulty);
   }
-  return { removed, readings, diagnosis, evidence, replaced };
+  return { removed, readings, inspections, diagnosis, evidence, replaced };
 }
 
 /**
@@ -87,7 +94,11 @@ export function judgeStep(state: PracticeState, step: StepInput): Verdict {
     case "REPLACE":
       return judgeReplace(state, step.component);
     case "MEASURE":
-      return judgeMeasure(state, step.component);
+      return judgeCheck(state, step.component);
+    case "INSPECT":
+      return INSPECTIONS[step.component]
+        ? judgeCheck(state, step.component)
+        : ignored(`${COMPONENT_LABELS[step.component]} tidak diperiksa dengan tangan.`);
     case "DIAGNOSE":
       return judgeDiagnose(state, step.evidence);
     case "FINISH":
@@ -127,21 +138,25 @@ function judgeReplace(
     : rejected(`Lepas ${listLabels([component])} dulu sebelum menggantinya.`);
 }
 
-function judgeMeasure({ removed, diagnosis }: PracticeState, component: Component): Verdict {
-  if (diagnosis) return ignored("Pengukuran ditutup setelah diagnosis dikirim.");
+function judgeCheck({ removed, diagnosis }: PracticeState, component: Component): Verdict {
+  if (diagnosis) return ignored("Pemeriksaan ditutup setelah diagnosis dikirim.");
 
-  const blockers = findMeasureBlockers(component, removed);
-  return blockers.length === 0
-    ? ACCEPTED
-    : rejected(`Lepas ${listLabels(blockers)} dulu sebelum mengukur.`);
+  const blockers = findCheckBlockers(component, removed);
+  return blockers.length === 0 ? ACCEPTED : rejected(`Lepas ${listLabels(blockers)} dulu.`);
 }
 
-function judgeDiagnose({ readings, diagnosis }: PracticeState, evidence: Component[]): Verdict {
+function judgeDiagnose(
+  { readings, inspections, diagnosis }: PracticeState,
+  evidence: Component[],
+): Verdict {
   if (diagnosis) return ignored("Diagnosis sudah dikirim dan tidak bisa diubah.");
-  if (readings.size === 0) return rejected("Ukur komponen dulu sebelum memilih kerusakan.");
+  if (readings.size + inspections.size === 0) {
+    return rejected("Ukur atau periksa komponen dulu sebelum memilih kerusakan.");
+  }
 
-  const hasValidEvidence = evidence.length > 0 && evidence.every((item) => readings.has(item));
-  return hasValidEvidence ? ACCEPTED : ignored("Pilih minimal satu hasil ukur sebagai bukti.");
+  const hasValidEvidence =
+    evidence.length > 0 && evidence.every((item) => readings.has(item) || inspections.has(item));
+  return hasValidEvidence ? ACCEPTED : ignored("Pilih minimal satu temuan sebagai bukti.");
 }
 
 function rejected(reason: string): Verdict {
@@ -156,7 +171,8 @@ export function listLabels(components: readonly Component[]) {
   return joinLabels(components.map((component) => COMPONENT_LABELS[component]));
 }
 
-export function describeStep({ type, component, tool, valueMm, diagnosis }: StepRecord): string {
+export function describeStep(step: StepRecord): string {
+  const { type, component, tool, valueMm, isFaulty, diagnosis } = step;
   const label = component ? COMPONENT_LABELS[component] : "";
   switch (type) {
     case "REMOVE":
@@ -169,6 +185,10 @@ export function describeStep({ type, component, tool, valueMm, diagnosis }: Step
       return tool && valueMm !== null
         ? `${label} diukur: ${formatMm(valueMm, tool)}.`
         : `${label} diukur.`;
+    case "INSPECT":
+      return component && isFaulty !== null
+        ? `${label} diperiksa: ${describeInspection(component, isFaulty)}.`
+        : `${label} diperiksa.`;
     case "DIAGNOSE":
       return `Diagnosis dikirim: ${diagnosis ? DIAGNOSIS_LABELS[diagnosis].toLowerCase() : "-"}.`;
     case "FINISH":
@@ -180,6 +200,7 @@ const STEP_VERBS: Record<StepType, string> = {
   REMOVE: "Lepas",
   INSTALL: "Pasang",
   MEASURE: "Ukur",
+  INSPECT: "Periksa",
   DIAGNOSE: "Kirim diagnosis",
   REPLACE: "Ganti",
   FINISH: "Selesai",

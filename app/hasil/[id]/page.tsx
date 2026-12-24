@@ -6,10 +6,11 @@ import { CheckIcon, CrossIcon } from "@/components/icons";
 import { Loading } from "@/components/loading";
 import { Page } from "@/components/page";
 import { SiteHeader } from "@/components/site-header";
+import type { Component } from "@/generated/prisma/enums";
 import { getFinishedAttempt, readScore } from "@/lib/attempts";
-import { COMPONENT_LABELS, formatMm, TOOLS } from "@/lib/brake";
+import { COMPONENT_LABELS, describeInspection, formatMm, TOOLS } from "@/lib/brake";
 import { describeTriedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
-import { MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
+import { findProof, MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
 import { requireStudent } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Hasil" };
@@ -33,8 +34,17 @@ async function ResultContent({ params }: Pick<PageProps<"/hasil/[id]">, "params"
 
   const score = readScore(attempt);
   const { correctDiagnosis, partsToReplace, measurements } = attempt.case;
-  const { diagnosis, evidence, readings, replaced } = replaySteps(attempt.steps);
+  const { diagnosis, evidence, readings, inspections, replaced } = replaySteps(attempt.steps);
   const rejectedSteps = attempt.steps.filter(({ accepted }) => !accepted);
+  const proof = findProof(attempt.case);
+  const missedProof = proof.filter((component) => !evidence.includes(component));
+
+  function describeEvidence(component: Component) {
+    const limit = measurements.find((measurement) => measurement.component === component)?.limitMm;
+    return limit === undefined
+      ? describeInspection(component, inspections.get(component) ?? false)
+      : `${proof.includes(component) ? "di bawah" : "masih di atas"} batas ${formatMm(limit, "VERNIER_CALIPER")}`;
+  }
 
   return (
     <Page title={attempt.case.title}>
@@ -58,14 +68,14 @@ async function ResultContent({ params }: Pick<PageProps<"/hasil/[id]">, "params"
             <Finding isCorrect={diagnosis === correctDiagnosis}>
               Kamu memilih {diagnosis ? DIAGNOSIS_LABELS[diagnosis].toLowerCase() : "tidak ada"}.
             </Finding>
-            {measurements
-              .filter(({ component }) => evidence.includes(component))
-              .map(({ component, actualMm, limitMm }) => (
-                <Finding key={component} isCorrect={actualMm < limitMm}>
-                  Bukti {listLabels([component])}: {actualMm < limitMm ? "di bawah" : "masih di atas"}{" "}
-                  batas {formatMm(limitMm, "VERNIER_CALIPER")}.
-                </Finding>
-              ))}
+            {evidence.map((component) => (
+              <Finding key={component} isCorrect={proof.includes(component)}>
+                Bukti {listLabels([component])}: {describeEvidence(component)}.
+              </Finding>
+            ))}
+            {missedProof.length > 0 && (
+              <Finding isCorrect={false}>Bukti yang terlewat: {listLabels(missedProof)}.</Finding>
+            )}
           </Section>
 
           <Section aspect="order" score={score}>

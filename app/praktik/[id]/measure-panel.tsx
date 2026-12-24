@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Component, Tool } from "@/generated/prisma/enums";
-import { COMPONENT_LABELS, formatMm, TOOLS } from "@/lib/brake";
+import { COMPONENT_LABELS, describeInspection, formatMm, INSPECTIONS, TOOLS } from "@/lib/brake";
 import { Choice, ChoiceGrid } from "./choice";
 import { PanelLayout, type PanelProps } from "./panel";
 
@@ -9,12 +9,20 @@ export type ServiceLimit = { component: Component; limitMm: number };
 type MeasurePanelProps = PanelProps & { limits: ServiceLimit[] };
 
 const TOOL_OPTIONS = Object.keys(TOOLS) as Tool[];
+const INSPECTED = Object.keys(INSPECTIONS) as Component[];
 
 export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSelect, onSubmit }: MeasurePanelProps) {
   const [tool, setTool] = useState<Tool>("VERNIER_CALIPER");
   const label = COMPONENT_LABELS[selected];
   const isClosed = state.diagnosis !== null;
-  const isMeasurable = limits.some(({ component }) => component === selected);
+  const isInspected = INSPECTED.includes(selected);
+  const isMeasured = limits.some(({ component }) => component === selected);
+
+  function buttonLabel() {
+    if (isClosed) return "Pemeriksaan sudah ditutup";
+    if (isInspected) return `Periksa ${label.toLowerCase()}`;
+    return isMeasured ? `Ukur ${label.toLowerCase()}` : `${label} tidak diukur di kasus ini`;
+  }
 
   return (
     <PanelLayout
@@ -23,14 +31,16 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
         <button
           type="button"
           className="btn btn-primary w-full"
-          disabled={!isMeasurable || isClosed || isSaving}
-          onClick={() => onSubmit({ type: "MEASURE", component: selected, tool })}
+          disabled={!(isMeasured || isInspected) || isClosed || isSaving}
+          onClick={() =>
+            onSubmit(
+              isInspected
+                ? { type: "INSPECT", component: selected }
+                : { type: "MEASURE", component: selected, tool },
+            )
+          }
         >
-          {isClosed
-            ? "Pengukuran sudah ditutup"
-            : isMeasurable
-              ? `Ukur ${label.toLowerCase()}`
-              : `${label} tidak diukur di kasus ini`}
+          {buttonLabel()}
         </button>
       }
     >
@@ -67,6 +77,27 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
           ))}
         </ChoiceGrid>
       </div>
+      <ChoiceGrid legend="Periksa dengan tangan" isLegendVisible columns={1}>
+        {INSPECTED.map((component) => {
+          const isFaulty = state.inspections.get(component);
+          return (
+            <Choice
+              key={component}
+              type="radio"
+              name="component"
+              isChecked={component === selected}
+              onChange={() => onSelect(component)}
+            >
+              <span>
+                <span className="block font-semibold">{COMPONENT_LABELS[component]}</span>
+                <span className={isFaulty === undefined && component !== selected ? "text-muted" : ""}>
+                  {isFaulty === undefined ? "belum diperiksa" : describeInspection(component, isFaulty)}
+                </span>
+              </span>
+            </Choice>
+          );
+        })}
+      </ChoiceGrid>
       <p className="mt-2 text-muted">Batas minimal BELUM DIVERIFIKASI ke buku servis.</p>
     </PanelLayout>
   );

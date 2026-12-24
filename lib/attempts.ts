@@ -18,8 +18,16 @@ const STEP_FIELDS = {
   component: true,
   tool: true,
   valueMm: true,
+  isFaulty: true,
   diagnosis: true,
   evidence: true,
+} as const;
+
+const ANSWER_KEY_FIELDS = {
+  correctDiagnosis: true,
+  partsToReplace: true,
+  failedInspections: true,
+  measurements: true,
 } as const;
 
 const SCORE_FIELDS = {
@@ -96,9 +104,7 @@ export function getFinishedAttempt(studentId: string, attemptId: string) {
     where: { id: attemptId, studentId, finishedAt: { not: null } },
     select: {
       ...SCORE_FIELDS,
-      case: {
-        select: { title: true, correctDiagnosis: true, partsToReplace: true, measurements: true },
-      },
+      case: { select: { title: true, ...ANSWER_KEY_FIELDS } },
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
   });
@@ -140,12 +146,22 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
       if (verdict.status === "accepted") valueMm = readWithTool(input.tool, measurement.actualMm);
     }
 
+    let isFaulty: boolean | null = null;
+    if (input.type === "INSPECT" && verdict.status === "accepted") {
+      const { failedInspections } = await tx.case.findUniqueOrThrow({
+        where: { id: attempt.caseId },
+        select: { failedInspections: true },
+      });
+      isFaulty = failedInspections.includes(input.component);
+    }
+
     const step = await tx.step.create({
       data: {
         attemptId,
         number: steps.length + 1,
         accepted: verdict.status === "accepted",
         valueMm,
+        isFaulty,
         ...input,
       },
       select: STEP_FIELDS,
@@ -166,7 +182,7 @@ async function saveScore(
 ) {
   const answerKey = await tx.case.findUniqueOrThrow({
     where: { id: caseId },
-    select: { correctDiagnosis: true, partsToReplace: true, measurements: true },
+    select: ANSWER_KEY_FIELDS,
   });
   const score = calculateScore(steps, answerKey);
   await tx.attempt.update({

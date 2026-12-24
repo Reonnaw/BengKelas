@@ -86,7 +86,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     title: "Diagnosis dengan bukti",
-    text: "Pilih kerusakannya, lalu tunjukkan hasil ukur yang membuktikannya. Tanpa bukti, diagnosis tidak bisa dikirim.",
+    text: "Pilih kerusakannya, lalu tunjukkan temuan yang membuktikannya. Tanpa bukti, diagnosis tidak bisa dikirim.",
     length: SHORT,
     scenes: [
       {

@@ -77,6 +77,7 @@ export const DISC_BRAKE_GUIDE: SystemGuide<Component> = {
       howItWorks:
         "Saat tuas ditekan, minyak rem mendorong piston keluar dari bodi kaliper. Saat tuas dilepas, piston mundur sedikit sehingga kampas tidak terus menempel.",
       checks: [
+        "Tekan piston setelah kampas dilepas. Piston yang sehat bergerak lancar.",
         "Karat atau goresan di dinding piston bisa merusak seal.",
         "Piston yang macet membuat rem menempel terus atau kurang pakem.",
       ],
@@ -87,7 +88,7 @@ export const DISC_BRAKE_GUIDE: SystemGuide<Component> = {
       howItWorks:
         "Seal ikut melentur saat piston maju. Waktu tuas dilepas, seal kembali ke bentuk semula dan menarik piston mundur. Ring di sebelahnya menahan debu.",
       checks: [
-        "Seal yang keras, retak, atau sobek harus diganti.",
+        "Tekan seal dengan jari. Seal yang keras, retak, atau sobek harus diganti.",
         "Rembesan minyak rem di sekitar piston adalah tanda seal bocor.",
       ],
     },

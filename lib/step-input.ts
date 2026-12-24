@@ -9,6 +9,7 @@ export function parseStepInput(value: unknown): StepInput | null {
     case "REMOVE":
     case "INSTALL":
     case "REPLACE":
+    case "INSPECT":
       return "component" in value && isOneOf(Component, value.component)
         ? { type: value.type, component: value.component }
         : null;

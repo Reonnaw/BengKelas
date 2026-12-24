@@ -8,7 +8,13 @@ const removeCaliper: StepInput[] = [
   { type: "REMOVE", component: "CALIPER_BODY" },
 ];
 
+const removePads: StepInput[] = [
+  { type: "REMOVE", component: "OUTER_PAD" },
+  { type: "REMOVE", component: "INNER_PAD" },
+];
+
 const measureDisc: StepInput = { type: "MEASURE", component: "DISC", tool: "MICROMETER" };
+const inspectPiston: StepInput = { type: "INSPECT", component: "PISTON" };
 
 /** Menjalankan langkah berurutan seperti di server, lalu mengembalikan catatannya. */
 function run(...inputs: StepInput[]) {
@@ -24,6 +30,7 @@ function run(...inputs: StepInput[]) {
       diagnosis: null,
       evidence: [],
       valueMm: input.type === "MEASURE" ? 0.7 : null,
+      isFaulty: input.type === "INSPECT" ? true : null,
       ...input,
     });
   }
@@ -69,6 +76,28 @@ test("cakram bisa diukur di tempat setelah kaliper lepas", () => {
   assert.equal(judgeStep(state, measureDisc).status, "accepted");
 });
 
+test("piston bisa diperiksa di tempat setelah kedua kampas lepas", () => {
+  const verdict = judgeStep(replaySteps(run(...removeCaliper)), inspectPiston);
+  assert.deepEqual(verdict, { status: "rejected", reason: "Lepas kampas luar dan kampas dalam dulu." });
+
+  const state = replaySteps(run(...removeCaliper, ...removePads, inspectPiston));
+  assert.equal(state.inspections.get("PISTON"), true);
+  assert.equal(state.readings.size, 0);
+});
+
+test("part yang diperiksa dengan ukuran tidak bisa diperiksa dengan tangan", () => {
+  const state = replaySteps(run(...removeCaliper));
+  assert.equal(judgeStep(state, { type: "INSPECT", component: "DISC" }).status, "ignored");
+});
+
+test("hasil periksa dengan tangan cukup untuk jadi bukti", () => {
+  const state = replaySteps(run(...removeCaliper, ...removePads, inspectPiston));
+  const diagnose = (evidence: StepRecord["evidence"]) =>
+    judgeStep(state, { type: "DIAGNOSE", diagnosis: "PISTON_STUCK", evidence }).status;
+  assert.equal(diagnose(["PISTON"]), "accepted");
+  assert.equal(diagnose(["PISTON", "PISTON_SEAL"]), "ignored");
+});
+
 test("diagnosis sebelum mengukur ditolak", () => {
   const verdict = judgeStep(replaySteps([]), {
     type: "DIAGNOSE",
@@ -78,7 +107,7 @@ test("diagnosis sebelum mengukur ditolak", () => {
   assert.equal(verdict.status, "rejected");
 });
 
-test("bukti harus berasal dari hasil ukur siswa", () => {
+test("bukti harus berasal dari temuan siswa", () => {
   const state = replaySteps(run(...removeCaliper, measureDisc));
   const diagnose = (evidence: StepRecord["evidence"]) =>
     judgeStep(state, { type: "DIAGNOSE", diagnosis: "DISC_WORN", evidence }).status;

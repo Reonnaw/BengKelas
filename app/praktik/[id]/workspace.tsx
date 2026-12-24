@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { DiscBrakeCanvas } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import type { Component } from "@/generated/prisma/enums";
-import { COMPONENTS } from "@/lib/brake";
+import { COMPONENTS, INSPECTIONS } from "@/lib/brake";
 import { describeStep, replaySteps, type StepInput, type StepRecord } from "@/lib/practice";
 import { submitStep } from "./actions";
 import { DiagnosePanel } from "./diagnose-panel";
@@ -58,8 +58,8 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
   function changePhase(next: Phase) {
     setPhase(next);
     setFeedback(null);
-    const isMeasurable = limits.some(({ component }) => component === selected);
-    if (next === "Ukur" && !isMeasurable && limits.length > 0) setSelected(limits[0].component);
+    const isChecked = selected in INSPECTIONS || limits.some(({ component }) => component === selected);
+    if (next === "Ukur" && !isChecked && limits.length > 0) setSelected(limits[0].component);
   }
 
   const panelProps = { state, selected, feedback, isSaving, onSelect: setSelected, onSubmit: submit };

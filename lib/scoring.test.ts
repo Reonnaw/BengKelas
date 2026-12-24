@@ -7,6 +7,7 @@ import { type AnswerKey, calculateScore, MAX_SCORE, totalScore } from "./scoring
 const wornPads: AnswerKey = {
   correctDiagnosis: "PADS_WORN",
   partsToReplace: ["INNER_PAD", "OUTER_PAD"],
+  failedInspections: [],
   measurements: [
     { component: "INNER_PAD", correctTool: "VERNIER_CALIPER", actualMm: 0.7, limitMm: 1, points: 5 },
     { component: "OUTER_PAD", correctTool: "VERNIER_CALIPER", actualMm: 0.8, limitMm: 1, points: 5 },
@@ -22,6 +23,7 @@ function step(type: StepType, fields: Partial<StepRecord> = {}): StepRecord {
     component: null,
     tool: null,
     valueMm: null,
+    isFaulty: null,
     diagnosis: null,
     evidence: [],
     ...fields,
@@ -60,6 +62,20 @@ test("diagnosis: penyebab dan bukti dinilai terpisah", () => {
   assert.equal(score("PADS_WORN", "DISC"), 24);
   assert.equal(score("DISC_WORN", "INNER_PAD", "OUTER_PAD"), 16);
   assert.equal(score("DISC_WORN", "DISC"), 0);
+});
+
+test("diagnosis: hasil periksa dengan tangan dihitung sebagai bukti", () => {
+  const stuckPiston: AnswerKey = {
+    ...wornPads,
+    correctDiagnosis: "PISTON_STUCK",
+    failedInspections: ["PISTON", "PISTON_SEAL"],
+    measurements: [{ component: "DISC", correctTool: "MICROMETER", actualMm: 3.42, limitMm: 3, points: 20 }],
+  };
+  const score = (...evidence: Component[]) =>
+    calculateScore([diagnose("PISTON_STUCK", ...evidence)], stuckPiston).diagnosis;
+  assert.equal(score("PISTON", "PISTON_SEAL"), MAX_SCORE.diagnosis);
+  assert.equal(score("PISTON"), 32);
+  assert.equal(score("DISC"), 24);
 });
 
 test("urutan: berkurang 5 tiap langkah ditolak dan tidak pernah negatif", () => {

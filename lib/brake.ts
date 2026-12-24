@@ -28,6 +28,24 @@ export function formatMm(valueMm: number, tool: Tool) {
   return `${text} mm`;
 }
 
+// BELUM DIVERIFIKASI: tanda rusaknya belum dicek ke buku servis.
+/** Part yang diperiksa dengan tangan, karena rusaknya tidak terlihat dari ukurannya. */
+export const INSPECTIONS: Partial<Record<Component, { good: string; faulty: string }>> = {
+  PISTON: {
+    good: "bergerak lancar waktu ditekan",
+    faulty: "tidak mau bergerak waktu ditekan",
+  },
+  PISTON_SEAL: {
+    good: "lentur, tidak ada rembesan minyak rem",
+    faulty: "mengeras, tidak ada rembesan minyak rem",
+  },
+};
+
+export function describeInspection(component: Component, isFaulty: boolean) {
+  const inspection = INSPECTIONS[component];
+  return inspection ? inspection[isFaulty ? "faulty" : "good"] : "";
+}
+
 // BELUM DIVERIFIKASI: urutan ini belum dicek ke buku servis.
 /** Komponen yang harus sudah dilepas sebelum komponen ini bisa dilepas. */
 const REMOVED_BEFORE: Record<Component, readonly Component[]> = {
@@ -52,8 +70,9 @@ export function findInstallBlockers(component: Component, removed: ReadonlySet<C
   );
 }
 
-/** Cakram bisa diukur di tempat setelah kaliper lepas. Komponen lain harus dilepas dulu. */
-export function findMeasureBlockers(component: Component, removed: ReadonlySet<Component>) {
+/** Kampas harus dilepas untuk diukur. Part lain bisa diperiksa di tempat begitu tidak terhalang. */
+export function findCheckBlockers(component: Component, removed: ReadonlySet<Component>) {
   if (removed.has(component)) return [];
-  return component === "DISC" ? findRemoveBlockers(component, removed) : [component];
+  const isPad = component === "INNER_PAD" || component === "OUTER_PAD";
+  return isPad ? [component] : findRemoveBlockers(component, removed);
 }
