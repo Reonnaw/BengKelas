@@ -46,7 +46,7 @@ Siswa Contoh dan pekerjaannya adalah data contoh, bukan hasil uji coba di sekola
 | Model 3D | three.js dan React Three Fiber |
 | Data | PostgreSQL dan Prisma 7 |
 | Login | Auth.js (`next-auth`) dengan kata sandi yang di-hash |
-| Hosting | Vercel untuk situs, Supabase untuk basis data |
+| Hosting | Vercel untuk situs, Supabase untuk basis data. Keduanya di Singapura, supaya langkah siswa cepat tersimpan |
 
 ## Menjalankan di komputer sendiri
 
