@@ -29,11 +29,14 @@ export function formatMm(valueMm: number, tool: Tool) {
 }
 
 // BELUM DIVERIFIKASI: tanda rusaknya belum dicek ke buku servis.
-/** Part yang diperiksa dengan tangan, karena rusaknya tidak terlihat dari ukurannya. */
+/**
+ * Part yang diperiksa dengan tangan, karena rusaknya tidak terlihat dari ukurannya.
+ * Kalimatnya harus benar juga untuk part yang sudah dilepas.
+ */
 export const INSPECTIONS: Partial<Record<Component, { good: string; faulty: string }>> = {
   PISTON: {
-    good: "bergerak lancar waktu ditekan",
-    faulty: "tidak mau bergerak waktu ditekan",
+    good: "tidak seret di lubangnya",
+    faulty: "seret di lubangnya",
   },
   PISTON_SEAL: {
     good: "lentur, tidak ada rembesan minyak rem",

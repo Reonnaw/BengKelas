@@ -62,24 +62,24 @@ async function saveCases() {
   }
 }
 
-/** Catatan langkah tidak bisa diubah, jadi pekerjaan contoh yang sudah ada dibiarkan. */
+/** Catatan langkah tidak bisa diubah, jadi siswa yang sudah punya pekerjaan di kasus itu dilewati. */
 async function saveExamples() {
   for (const serviceCase of CASES) {
     const { id: caseId } = await db.case.findUniqueOrThrow({ where: { slug: serviceCase.slug } });
     for (const [username, works] of Object.entries(EXAMPLES)) {
       const slips = works[serviceCase.slug];
-      const id = `contoh-${username}-${serviceCase.slug}`;
       const student = await db.user.findUnique({ where: { username } });
-      if (!slips || !student || (await db.attempt.findUnique({ where: { id } }))) continue;
+      if (!slips || !student) continue;
+      const owner = { studentId: student.id, caseId };
+      if (await db.attempt.findFirst({ where: owner })) continue;
 
       const steps = workOn(serviceCase, slips);
       const score = calculateScore(steps, serviceCase);
       const isFinished = steps.at(-1)?.type === "FINISH";
+      // Id-nya dibiarkan acak. Id tampil di alamat halaman, jadi nama kasus di dalamnya membocorkan jawaban.
       await db.attempt.create({
         data: {
-          id,
-          studentId: student.id,
-          caseId,
+          ...owner,
           steps: { createMany: { data: steps } },
           ...(isFinished && {
             finishedAt: new Date(),
