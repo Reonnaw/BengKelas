@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { DiscBrakeCanvas } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
-import type { Component } from "@/generated/prisma/enums";
+import type { Component, Motor } from "@/generated/prisma/enums";
 import { COMPONENTS, INSPECTIONS } from "@/lib/brake";
 import { describeStep, replaySteps, type StepInput, type StepRecord } from "@/lib/practice";
 import { submitStep } from "./actions";
@@ -18,11 +18,12 @@ import { ReplacePanel } from "./replace-panel";
 
 type WorkspaceProps = {
   attemptId: string;
+  motor: Motor;
   initialSteps: StepRecord[];
   limits: ServiceLimit[];
 };
 
-export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
+export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceProps) {
   const router = useRouter();
   const [steps, setSteps] = useState(initialSteps);
   const [selected, setSelected] = useState<Component>("PAD_PIN");
@@ -76,7 +77,7 @@ export function Workspace({ attemptId, initialSteps, limits }: WorkspaceProps) {
             onSelect={selectPart}
           />
         </ModelFrame>
-        <PartInfo component={selected} />
+        <PartInfo component={selected} motor={motor} />
       </div>
       <div className="flex h-[52%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
         <PhaseTabs active={phase} onChange={changePhase} />

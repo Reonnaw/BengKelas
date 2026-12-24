@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { MotorImage } from "@/components/motor-image";
 import { MOTORS, motorPath } from "@/lib/guide";
-import type { MotorGuide, MotorId } from "@/lib/guide/types";
-import koplingImage from "@/public/parkir-kopling.webp";
-import manualImage from "@/public/parkir-manual.webp";
-import maticImage from "@/public/parkir-matic.webp";
+import type { MotorGuide } from "@/lib/guide/types";
 
 export const metadata: Metadata = {
   title: "Belajar part motor",
   description: "Pilih motor matic, manual, atau kopling, lalu bongkar sistemnya satu per satu dalam 3D.",
-};
-
-const IMAGES: Record<MotorId, StaticImageData> = {
-  MATIC: maticImage,
-  MANUAL: manualImage,
-  KOPLING: koplingImage,
 };
 
 export default function ChooseMotorPage() {
@@ -40,12 +31,10 @@ export default function ChooseMotorPage() {
 function MotorChoice({ motor }: { motor: MotorGuide }) {
   return (
     <li className="group relative grid content-start sm:grid-cols-2 sm:gap-x-8 lg:row-span-4 lg:grid-cols-1 lg:grid-rows-subgrid">
-      <Image
-        src={IMAGES[motor.id]}
-        alt=""
+      <MotorImage
+        motorId={motor.id}
         sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 50vw, 100vw"
         className="w-full sm:row-span-3 sm:self-center lg:row-span-1"
-        priority
       />
       <h2 className="mt-3 text-2xl sm:mt-0 sm:self-end lg:mt-4 lg:text-3xl">
         <Link

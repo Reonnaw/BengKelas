@@ -13,6 +13,12 @@ enum Role {
   TEACHER
 }
 
+enum Motor {
+  MATIC
+  MANUAL
+  KOPLING
+}
+
 enum Component {
   DISC
   CALIPER_BODY
@@ -58,6 +64,7 @@ model User {
 model Case {
   id                String            @id @default(cuid())
   slug              String            @unique
+  motor             Motor             @default(MATIC)
   title             String
   complaint         String
   correctDiagnosis  Diagnosis

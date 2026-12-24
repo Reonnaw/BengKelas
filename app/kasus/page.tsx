@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
+import { MotorImage } from "@/components/motor-image";
 import { Page } from "@/components/page";
 import { SiteHeader } from "@/components/site-header";
 import { SubmitButton } from "@/components/submit-button";
@@ -11,7 +11,6 @@ import { MOTORS, systemPath } from "@/lib/guide";
 import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
 import { totalScore } from "@/lib/scoring";
 import { requireStudent } from "@/lib/session";
-import brakeImage from "@/public/rem-depan.webp";
 import { startCase } from "./actions";
 
 export const metadata: Metadata = { title: "Kasus" };
@@ -55,7 +54,7 @@ async function CasesContent() {
   );
 }
 
-function CaseRow({ serviceCase: { id, complaint, attempts } }: { serviceCase: Case }) {
+function CaseRow({ serviceCase: { id, motor, complaint, attempts } }: { serviceCase: Case }) {
   const lastAttempt = attempts.at(0);
   const isFinished = Boolean(lastAttempt?.finishedAt);
 
@@ -63,7 +62,9 @@ function CaseRow({ serviceCase: { id, complaint, attempts } }: { serviceCase: Ca
     <li className="grid gap-x-10 gap-y-4 border-b border-line py-6 sm:grid-cols-[1fr_14rem] sm:py-10">
       <div>
         <h2 className="max-w-xl text-2xl sm:text-3xl">{complaint}</h2>
-        <p className="mt-2 text-lg tabular-nums">{statusOf(lastAttempt)}</p>
+        <p className="mt-2 text-lg tabular-nums">
+          {MOTORS[motor].label}, {statusOf(lastAttempt)}
+        </p>
         <form action={startCase} className="mt-5 flex flex-wrap gap-2">
           <input type="hidden" name="caseId" value={id} />
           <SubmitButton label={actionOf(lastAttempt)} pendingLabel="Membuka..." />
@@ -74,13 +75,7 @@ function CaseRow({ serviceCase: { id, complaint, attempts } }: { serviceCase: Ca
           )}
         </form>
       </div>
-      <Image
-        src={brakeImage}
-        alt=""
-        sizes="14rem"
-        className="hidden w-full self-center sm:block"
-        priority
-      />
+      <MotorImage motorId={motor} sizes="14rem" className="hidden w-full self-center sm:block" />
     </li>
   );
 }
@@ -88,10 +83,10 @@ function CaseRow({ serviceCase: { id, complaint, attempts } }: { serviceCase: Ca
 type LastAttempt = Case["attempts"][number] | undefined;
 
 function statusOf(attempt: LastAttempt) {
-  if (!attempt) return "Belum dikerjakan";
+  if (!attempt) return "belum dikerjakan";
   return attempt.finishedAt
-    ? `Selesai, skor ${totalScore(readScore(attempt))} dari 100`
-    : "Sedang dikerjakan";
+    ? `selesai dengan skor ${totalScore(readScore(attempt))} dari 100`
+    : "sedang dikerjakan";
 }
 
 function actionOf(attempt: LastAttempt) {

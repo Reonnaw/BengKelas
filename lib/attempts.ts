@@ -53,7 +53,7 @@ export function getCasesWithAttempts(studentId: string) {
     orderBy: { title: "asc" },
     select: {
       id: true,
-      title: true,
+      motor: true,
       complaint: true,
       attempts: {
         where: { studentId },
@@ -87,7 +87,7 @@ export function getAttempt(studentId: string, attemptId: string) {
       finishedAt: true,
       case: {
         select: {
-          title: true,
+          motor: true,
           complaint: true,
           // Hanya batas servis. Ukuran sebenarnya dan alat yang benar tidak boleh sampai ke browser.
           measurements: { select: { component: true, limitMm: true } },

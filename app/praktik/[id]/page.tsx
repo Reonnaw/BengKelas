@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BackIcon } from "@/components/icons";
 import { Loading } from "@/components/loading";
 import { getAttempt } from "@/lib/attempts";
+import { MOTORS } from "@/lib/guide";
 import { requireStudent } from "@/lib/session";
 import { Workspace } from "./workspace";
 
@@ -37,11 +38,13 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
           <BackIcon />
         </Link>
         <h1 className="text-lg leading-tight">
-          <span className="text-muted">Keluhan:</span> {attempt.case.complaint}
+          <span className="text-muted">Keluhan {MOTORS[attempt.case.motor].label.toLowerCase()}:</span>{" "}
+          {attempt.case.complaint}
         </h1>
       </header>
       <Workspace
         attemptId={attempt.id}
+        motor={attempt.case.motor}
         initialSteps={attempt.steps}
         limits={attempt.case.measurements}
       />
