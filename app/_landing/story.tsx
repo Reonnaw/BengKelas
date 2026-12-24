@@ -6,6 +6,7 @@ import Link from "next/link";
 import { catchError } from "next/error";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { LoadingModel } from "@/components/viewer/loading-model";
+import { useViewMode } from "@/components/viewer/view-mode";
 import { COMPONENT_LABELS } from "@/lib/brake";
 import { MOTORS, systemPath } from "@/lib/guide";
 import type { SystemId } from "@/lib/guide/types";
@@ -17,7 +18,7 @@ const StoryCanvas = dynamic(() => import("./story-canvas"), {
   loading: LoadingModel,
 });
 
-const CanvasBoundary = catchError(function MotorImage() {
+function MotorPicture() {
   return (
     <Image
       src={motorImage}
@@ -27,7 +28,9 @@ const CanvasBoundary = catchError(function MotorImage() {
       className="ml-auto h-full w-full object-contain p-4 lg:w-3/5"
     />
   );
-});
+}
+
+const CanvasBoundary = catchError(MotorPicture);
 
 /** Adegan berganti saat garis awalnya melewati titik ini, dihitung dari atas layar. */
 const TRIGGER = 0.7;
@@ -40,6 +43,7 @@ type StoryProps = { title: string; children: ReactNode };
 export function Story({ title, children }: StoryProps) {
   const chaptersRef = useRef<HTMLDivElement>(null);
   const { scene, progressRef } = useStoryPosition(chaptersRef);
+  const mode = useViewMode();
 
   return (
     <div className="relative flex flex-col bg-panel lg:block">
@@ -49,7 +53,9 @@ export function Story({ title, children }: StoryProps) {
         className="pointer-events-none sticky top-0 z-10 h-[43dvh] bg-panel lg:h-dvh lg:bg-transparent"
       >
         <CanvasBoundary>
-          <StoryCanvas scene={scene} progressRef={progressRef} />
+          {mode === null && <LoadingModel />}
+          {mode === "2D" && <MotorPicture />}
+          {mode === "3D" && <StoryCanvas scene={scene} progressRef={progressRef} />}
         </CanvasBoundary>
       </div>
       {/* Di HP, gambarnya berada di antara judul dan teks pembuka. */}

@@ -1,7 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { catchError } from "next/error";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
@@ -11,12 +12,23 @@ import {
   ZoomOutIcon,
 } from "@/components/icons";
 import { CameraContext, type CameraHandle } from "./camera-context";
+import { LoadingModel, LoadingPicture } from "./loading-model";
+import type { PictureProps } from "./picture";
+import { changeViewMode, useViewMode } from "./view-mode";
 
-const ModelErrorBoundary = catchError(function ModelFallback() {
+const Picture = dynamic(() => import("./picture"), { loading: LoadingPicture });
+
+const ModelErrorBoundary = catchError(function ModelFallback({ picture }: { picture: PictureProps }) {
   return (
-    <p role="alert" className="flex h-full items-center p-4">
-      Model 3D tidak bisa ditampilkan di perangkat ini. Pakai daftar part dan tombol di bawah.
-    </p>
+    <>
+      <div className="relative min-h-0 flex-1 p-3">
+        <Picture {...picture} />
+      </div>
+      <div className="mx-4 mb-3">
+        <PictureLegend {...picture} />
+        <p role="alert">Model 3D tidak bisa ditampilkan di perangkat ini, jadi diganti gambar 2D.</p>
+      </div>
+    </>
   );
 });
 
@@ -31,31 +43,63 @@ const CAMERA_BUTTONS: { icon: ReactNode; label: string; move: (camera: CameraHan
   { icon: <ZoomOutIcon />, label: "Perkecil", move: (camera) => camera.zoom(1 / 0.85) },
 ];
 
-/** Bingkai kanvas 3D. Tombolnya membuat model bisa diputar tanpa menggeser layar. */
-export function ModelFrame({ children }: { children: ReactNode }) {
+type ModelFrameProps = {
+  /** Pengganti model 3D di perangkat yang lemah. */
+  picture: PictureProps;
+  children: ReactNode;
+};
+
+/** Bingkai model 3D atau gambar 2D-nya. Kode 3D tidak dimuat selama gambar 2D yang dipilih. */
+export function ModelFrame({ picture, children }: ModelFrameProps) {
   const cameraRef = useRef<CameraHandle>(null);
+  const mode = useViewMode();
+  const isPicture = mode === "2D";
 
   return (
-    <div className="flex h-full flex-col bg-panel">
-      <ModelErrorBoundary>
-        <div className="relative min-h-0 flex-1">
-          <CameraContext value={cameraRef}>{children}</CameraContext>
+    <div className="@container flex h-full flex-col bg-panel">
+      <ModelErrorBoundary picture={picture}>
+        <div className={`relative min-h-0 flex-1 ${isPicture ? "p-3" : ""}`}>
+          {mode === null && <LoadingModel />}
+          {isPicture && <Picture {...picture} />}
+          {mode === "3D" && <CameraContext value={cameraRef}>{children}</CameraContext>}
         </div>
-        <div role="group" aria-label="Sudut pandang" className="mx-4 mb-3 flex w-fit shrink-0 divide-x divide-line rounded-base border border-line bg-white">
-          {CAMERA_BUTTONS.map(({ icon, label, move }) => (
-            <button
-              key={label}
-              type="button"
-              aria-label={label}
-              title={label}
-              className="flex size-11 cursor-pointer items-center justify-center hover:bg-panel"
-              onClick={() => cameraRef.current && move(cameraRef.current)}
-            >
-              {icon}
-            </button>
-          ))}
+        <div className="mx-4 mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
+          {isPicture ? <PictureLegend {...picture} /> : <CameraButtons cameraRef={cameraRef} />}
+          <button
+            type="button"
+            aria-label={isPicture ? "Tampilkan model 3D" : "Tampilkan gambar 2D"}
+            className="ml-auto flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-base border border-line bg-white px-2.5 font-semibold hover:bg-panel"
+            onClick={() => changeViewMode(isPicture ? "3D" : "2D")}
+          >
+            <span className="hidden @md:inline">{isPicture ? "Model" : "Gambar"}</span>
+            {isPicture ? "3D" : "2D"}
+          </button>
         </div>
       </ModelErrorBoundary>
+    </div>
+  );
+}
+
+function PictureLegend({ removed }: PictureProps) {
+  return removed && removed.size > 0 && <p className="text-muted">Part yang pudar sudah dilepas.</p>;
+}
+
+/** Tombolnya membuat model bisa diputar tanpa menggeser layar. */
+function CameraButtons({ cameraRef }: { cameraRef: RefObject<CameraHandle | null> }) {
+  return (
+    <div role="group" aria-label="Sudut pandang" className="flex divide-x divide-line rounded-base border border-line bg-white">
+      {CAMERA_BUTTONS.map(({ icon, label, move }) => (
+        <button
+          key={label}
+          type="button"
+          aria-label={label}
+          title={label}
+          className="flex size-11 cursor-pointer items-center justify-center hover:bg-panel"
+          onClick={() => cameraRef.current && move(cameraRef.current)}
+        >
+          {icon}
+        </button>
+      ))}
     </div>
   );
 }

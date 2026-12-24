@@ -19,7 +19,7 @@ const onRearAxle = pose([SPROCKET_DISTANCE / 2, 0, 0]);
 /** Baris atas dimulai dari part di mesin, lalu part di roda belakang. Rantainya direbahkan di bawah. */
 export const CHAIN_DRIVE: Model<ChainDrivePart> = {
   whole: placement(1.18, [-0.25, 0.1, 0]),
-  apart: placement(1.12, [0, 0, 0]),
+  apart: placement(1.08, [-0.22, 0, 0]),
   pieces: [
     { id: "chain", part: "CHAIN", Shape: Chain, installed: pose([0, 0, 0]), removed: pose([-0.45, -1.22, 0], [-1, 0, 0]) },
     { id: "front-sprocket", part: "FRONT_SPROCKET", Shape: FrontSprocket, installed: onOutputShaft, removed: pose([-1.32, 0.75, 0], [0, TURN, 0]) },

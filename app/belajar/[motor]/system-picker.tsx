@@ -6,16 +6,16 @@ import { useState } from "react";
 import { MOTOR_CANVASES } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import { MOTORS, systemPath } from "@/lib/guide";
-import type { MotorId, SystemId } from "@/lib/guide/types";
+import type { MotorId } from "@/lib/guide/types";
 
 /** Sistem yang disentuh di daftar menyala di motor, dan sebaliknya. */
 export function SystemPicker({ motorId }: { motorId: MotorId }) {
   const router = useRouter();
   const motor = MOTORS[motorId];
   const MotorCanvas = MOTOR_CANVASES[motorId];
-  const [highlighted, setHighlighted] = useState<SystemId | null>(null);
+  const [highlighted, setHighlighted] = useState<string | null>(null);
 
-  function openSystem(id: SystemId) {
+  function openSystem(id: string) {
     const system = motor.systems.find((other) => other.id === id);
     if (system) router.push(systemPath(motor, system));
   }
@@ -23,7 +23,9 @@ export function SystemPicker({ motorId }: { motorId: MotorId }) {
   return (
     <>
       <div className="h-[44dvh] min-h-64 lg:sticky lg:top-0 lg:order-first lg:row-span-2 lg:h-[calc(100dvh-7rem)] lg:max-h-[52rem] lg:border-l lg:border-line">
-        <ModelFrame>
+        <ModelFrame
+          picture={{ of: motorId, selected: highlighted, onHover: setHighlighted, onSelect: openSystem }}
+        >
           <MotorCanvas highlighted={highlighted} onHighlight={setHighlighted} onSelect={openSystem} />
         </ModelFrame>
       </div>

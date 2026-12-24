@@ -15,7 +15,7 @@ const FACING = 0.85;
 const MAX_TAP_MOVEMENT = 6;
 
 export type SystemPickerProps = {
-  highlighted: SystemId | null;
+  highlighted: string | null;
   onHighlight: (system: SystemId | null) => void;
   onSelect: (system: SystemId) => void;
 };

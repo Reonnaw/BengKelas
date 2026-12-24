@@ -19,6 +19,7 @@ export function Replay({ steps }: { steps: StepRecord[] }) {
   const done = useMemo(() => steps.slice(0, current + 1), [steps, current]);
   const state = useMemo(() => replaySteps(done), [done]);
   const texts = useMemo(() => steps.map((_, i) => describeRecordedStep(steps, i)), [steps]);
+  const selected = steps[current].component;
 
   return (
     <section
@@ -27,9 +28,9 @@ export function Replay({ steps }: { steps: StepRecord[] }) {
     >
       <div className="top-0 z-10 flex min-h-0 flex-col border-b border-line bg-white md:border-r md:border-b-0 max-md:[@media(min-height:40rem)]:sticky">
         <div className="h-[36dvh] min-h-60 md:h-auto md:min-h-0 md:flex-1">
-          <ModelFrame>
+          <ModelFrame picture={{ of: "DISC_BRAKE", selected, removed: state.removed }}>
             <DiscBrakeCanvas
-              selected={steps[current].component}
+              selected={selected}
               removed={state.removed}
               replaced={state.replaced}
               measurement={findLatestMeasurement(done)}
