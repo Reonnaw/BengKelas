@@ -7,6 +7,7 @@ import {
   findRemoveBlockers,
   formatMm,
   INSPECTIONS,
+  TOOLS,
 } from "./brake.ts";
 import { joinLabels } from "./labels.ts";
 
@@ -72,6 +73,13 @@ export function replaySteps(steps: readonly StepRecord[]): PracticeState {
     if (type === "INSPECT" && component && isFaulty !== null) inspections.set(component, isFaulty);
   }
   return { removed, readings, inspections, diagnosis, evidence, replaced };
+}
+
+/** Alat ukur hanya terlihat di model jika mengukur adalah langkah terakhir. */
+export function findLatestMeasurement(steps: readonly StepRecord[]) {
+  const last = steps.at(-1);
+  if (last?.type !== "MEASURE" || !last.accepted || !last.component || !last.tool) return null;
+  return { component: last.component, tool: last.tool, stepNumber: last.number };
 }
 
 /**
@@ -172,7 +180,7 @@ export function listLabels(components: readonly Component[]) {
 }
 
 export function describeStep(step: StepRecord): string {
-  const { type, component, tool, valueMm, isFaulty, diagnosis } = step;
+  const { type, component, tool, valueMm, isFaulty, diagnosis, evidence } = step;
   const label = component ? COMPONENT_LABELS[component] : "";
   switch (type) {
     case "REMOVE":
@@ -183,14 +191,16 @@ export function describeStep(step: StepRecord): string {
       return `${label} diganti baru.`;
     case "MEASURE":
       return tool && valueMm !== null
-        ? `${label} diukur: ${formatMm(valueMm, tool)}.`
+        ? `${label} diukur dengan ${TOOLS[tool].label.toLowerCase()}: ${formatMm(valueMm, tool)}.`
         : `${label} diukur.`;
     case "INSPECT":
       return component && isFaulty !== null
         ? `${label} diperiksa: ${describeInspection(component, isFaulty)}.`
         : `${label} diperiksa.`;
     case "DIAGNOSE":
-      return `Diagnosis dikirim: ${diagnosis ? DIAGNOSIS_LABELS[diagnosis].toLowerCase() : "-"}.`;
+      return diagnosis
+        ? `Diagnosis dikirim: ${DIAGNOSIS_LABELS[diagnosis].toLowerCase()}, dengan bukti ${listLabels(evidence)}.`
+        : "Diagnosis dikirim.";
     case "FINISH":
       return "Kasus selesai.";
   }
@@ -209,4 +219,13 @@ const STEP_VERBS: Record<StepType, string> = {
 /** Untuk langkah yang ditolak: apa yang dicoba siswa, bukan apa yang terjadi. */
 export function describeTriedStep({ type, component }: StepRecord): string {
   return component ? `${STEP_VERBS[type]} ${listLabels([component])}` : STEP_VERBS[type];
+}
+
+/** Satu kalimat untuk satu langkah. Alasan penolakan tidak disimpan, jadi dihitung ulang dari langkah sebelumnya. */
+export function describeRecordedStep(steps: readonly StepRecord[], index: number): string {
+  const step = steps[index];
+  if (step.accepted) return describeStep(step);
+
+  const verdict = judgeStep(replaySteps(steps.slice(0, index)), step as StepInput);
+  return `${describeTriedStep(step)} ditolak. ${verdict.status === "rejected" ? verdict.reason : ""}`.trim();
 }

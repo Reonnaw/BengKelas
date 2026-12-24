@@ -9,7 +9,7 @@ import {
   type StepRecord,
   type Verdict,
 } from "@/lib/practice";
-import { calculateScore, type Score } from "@/lib/scoring";
+import { type AnswerKey, calculateScore, type Score } from "@/lib/scoring";
 
 export const STEP_FIELDS = {
   number: true,
@@ -38,6 +38,9 @@ export const SCORE_FIELDS = {
 } as const;
 
 type SavedScore = Record<keyof typeof SCORE_FIELDS, number | null>;
+
+/** Percobaan yang sudah selesai, beserta kunci jawabannya. */
+export type GradedAttempt = SavedScore & { case: AnswerKey; steps: StepRecord[] };
 
 export function readScore(attempt: SavedScore): Score {
   return {
@@ -108,6 +111,33 @@ export function getFinishedAttempt(studentId: string, attemptId: string) {
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
   });
+}
+
+/** Untuk guru: percobaan siswa mana pun, termasuk yang belum selesai. */
+export async function getAttemptForReview(attemptId: string) {
+  const attempt = await db.attempt.findUnique({
+    where: { id: attemptId },
+    select: {
+      id: true,
+      studentId: true,
+      caseId: true,
+      startedAt: true,
+      finishedAt: true,
+      ...SCORE_FIELDS,
+      student: { select: { name: true } },
+      case: { select: { title: true, motor: true, ...ANSWER_KEY_FIELDS } },
+      steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
+    },
+  });
+  if (!attempt) return null;
+
+  const { studentId, caseId } = attempt;
+  const allAttempts = await db.attempt.findMany({
+    where: { studentId, caseId },
+    orderBy: { startedAt: "asc" },
+    select: { id: true },
+  });
+  return { ...attempt, allAttempts };
 }
 
 /** `steps` selalu catatan terbaru dari server, supaya layar siswa tidak tertinggal. */

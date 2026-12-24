@@ -6,7 +6,13 @@ import { DiscBrakeCanvas } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import type { Component, Motor } from "@/generated/prisma/enums";
 import { COMPONENTS, INSPECTIONS } from "@/lib/brake";
-import { describeStep, replaySteps, type StepInput, type StepRecord } from "@/lib/practice";
+import {
+  describeStep,
+  findLatestMeasurement,
+  replaySteps,
+  type StepInput,
+  type StepRecord,
+} from "@/lib/practice";
 import { submitStep } from "./actions";
 import { DiagnosePanel } from "./diagnose-panel";
 import { MeasurePanel, type ServiceLimit } from "./measure-panel";
@@ -100,13 +106,6 @@ function PhasePanel({ phase, limits, ...props }: PanelProps & { phase: Phase; li
     case "Pasang":
       return <MovePanel direction="INSTALL" {...props} />;
   }
-}
-
-/** Alat ukur hanya terlihat jika mengukur adalah langkah terakhir. */
-function findLatestMeasurement(steps: StepRecord[]) {
-  const last = steps.at(-1);
-  if (last?.type !== "MEASURE" || !last.accepted || !last.component || !last.tool) return null;
-  return { component: last.component, tool: last.tool, stepNumber: last.number };
 }
 
 function toFeedback(result: Awaited<ReturnType<typeof submitStep>>): Feedback {

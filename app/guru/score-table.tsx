@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { getClassSummary } from "@/lib/class-summary";
 import { MOTORS } from "@/lib/guide";
 
@@ -47,20 +48,28 @@ export function ScoreTable({ students, cases, graded, unfinished }: ScoreTablePr
               <th scope="row" className="py-2.5 pr-3 text-left font-normal">
                 {student.name}
               </th>
-              {cases.map(({ id: caseId }) => {
+              {cases.map(({ id: caseId, title }) => {
                 const isThisCell = (attempt: { studentId: string; caseId: string }) =>
                   attempt.studentId === student.id && attempt.caseId === caseId;
                 const result = graded.find(isThisCell);
                 const ongoing = unfinished.find(isThisCell);
+                const attempt = result ?? ongoing;
+                if (!attempt) {
+                  return (
+                    <td key={caseId} className="pl-3 text-muted">
+                      belum
+                    </td>
+                  );
+                }
                 return (
-                  <td key={caseId} className="py-2.5 pl-3">
-                    {result ? (
-                      <Total value={result.total} />
-                    ) : (
-                      <span className="text-muted">
-                        {ongoing ? `langkah ${ongoing._count.steps}` : "belum"}
-                      </span>
-                    )}
+                  <td key={caseId} className="pl-3">
+                    <Link
+                      href={`/tinjau/${attempt.id}`}
+                      aria-label={`Tinjau ${student.name}, ${title}, ${result ? `skor ${result.total}` : `langkah ${ongoing?._count.steps}`}`}
+                      className="-mx-1.5 block px-1.5 py-2.5 hover:bg-panel"
+                    >
+                      {result ? <Total value={result.total} /> : `langkah ${ongoing?._count.steps}`}
+                    </Link>
                   </td>
                 );
               })}

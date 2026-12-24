@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
+import { useCurrentInView } from "@/components/use-current-in-view";
 import { findSystem, MOTORS, motorPath, systemPath } from "@/lib/guide";
 import type { MotorId } from "@/lib/guide/types";
-import { useCurrentInView } from "./use-current-in-view";
 
 /** Pindah antar sistem di motor yang sama tanpa kembali ke halaman motor. */
 export function SystemTabs({ motorId }: { motorId: MotorId }) {
@@ -15,7 +15,7 @@ export function SystemTabs({ motorId }: { motorId: MotorId }) {
   ];
   const system = findSystem(motor, useSelectedLayoutSegment() ?? "");
   const currentPath = system ? systemPath(motor, system) : motorPath(motor);
-  const listRef = useCurrentInView(currentPath);
+  const listRef = useCurrentInView<HTMLUListElement>(currentPath);
 
   return (
     <nav aria-label="Sistem motor" className="border-b border-line">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { judgeStep, replaySteps, type StepInput, type StepRecord } from "./practice.ts";
+import { describeRecordedStep, judgeStep, replaySteps, type StepInput, type StepRecord } from "./practice.ts";
 
 const removeCaliper: StepInput[] = [
   { type: "REMOVE", component: "PAD_PIN" },
@@ -46,6 +46,21 @@ test("langkah yang salah urutan ditolak dan tidak mengubah rem", () => {
 test("alasan penolakan menyebut komponen yang menahan", () => {
   const verdict = judgeStep(replaySteps([]), { type: "REMOVE", component: "PISTON" });
   assert.deepEqual(verdict, { status: "rejected", reason: "Lepas kampas luar dan kampas dalam dulu." });
+});
+
+test("catatan langkah menyebut alat, bukti, dan alasan ditolak", () => {
+  const steps = run(
+    { type: "REMOVE", component: "PISTON" },
+    ...removeCaliper,
+    measureDisc,
+    { type: "DIAGNOSE", diagnosis: "DISC_WORN", evidence: ["DISC"] },
+  );
+  const texts = steps.map((_, index) => describeRecordedStep(steps, index));
+  assert.equal(texts[0], "Lepas piston ditolak. Lepas kampas luar dan kampas dalam dulu.");
+  assert.deepEqual(texts.slice(-2), [
+    "Cakram diukur dengan mikrometer: 0,70 mm.",
+    "Diagnosis dikirim: cakram aus, dengan bukti cakram.",
+  ]);
 });
 
 test("ketukan ganda tidak dicatat", () => {

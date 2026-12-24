@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useMemo, useState } from "react";
 import { SYSTEM_CANVASES } from "@/components/models/canvases";
+import { useCurrentInView } from "@/components/use-current-in-view";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import { findPart, MOTORS, partPath } from "@/lib/guide";
 import type { MotorId, SystemGuide } from "@/lib/guide/types";
-import { useCurrentInView } from "../use-current-in-view";
 
 const NO_PARTS: ReadonlySet<string> = new Set();
 
@@ -46,7 +46,7 @@ export function SystemView({ motorId, system }: SystemViewProps) {
 }
 
 function PartNav({ motorId, system, selected }: SystemViewProps & { selected: string | null }) {
-  const listRef = useCurrentInView(selected);
+  const listRef = useCurrentInView<HTMLUListElement>(selected);
 
   return (
     <nav aria-label="Daftar part">

@@ -56,7 +56,7 @@ async function ClassContent() {
           </p>
         )}
       </Section>
-      <Section title="Skor siswa" note="Skor terakhir di tiap kasus, dari 0 sampai 100.">
+      <Section title="Skor siswa" note="Skor terakhir di tiap kasus. Tekan skornya untuk meninjau langkah siswa.">
         <ScoreTable students={students} cases={cases} graded={graded} unfinished={unfinished} />
       </Section>
     </Page>

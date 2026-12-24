@@ -1,5 +1,5 @@
+import Link from "next/link";
 import type { getClassSummary } from "@/lib/class-summary";
-import { joinLabels } from "@/lib/labels";
 import { SCORE_LABELS } from "@/lib/scoring";
 
 type ClassSummary = Awaited<ReturnType<typeof getClassSummary>>;
@@ -69,10 +69,14 @@ function MistakeRow({ mistake, students, isWorst = false }: MistakeRowProps) {
             const attempts = mistake.attempts.filter(({ studentId }) => studentId === id);
             return (
               attempts.length > 0 && (
-                <li key={id} className="py-1.5">
+                <li key={id} className="pt-2">
                   {name}
-                  <span className="block text-muted">
-                    {joinLabels(attempts.map(({ caseTitle }) => caseTitle))}
+                  <span className="flex flex-wrap gap-x-5">
+                    {attempts.map((attempt) => (
+                      <Link key={attempt.id} href={`/tinjau/${attempt.id}`} className="link inline-flex min-h-11 items-center">
+                        {attempt.caseTitle}
+                      </Link>
+                    ))}
                   </span>
                 </li>
               )
