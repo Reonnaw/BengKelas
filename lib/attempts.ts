@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
+import type { Motor } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import {
   judgeStep,
@@ -59,40 +60,53 @@ function summarize(attempt: SavedScore & { id: string; finishedAt: Date | null }
   return { id: attempt.id, total: attempt.finishedAt ? totalScore(readScore(attempt)) : null };
 }
 
-/** Semua percobaan siswa di satu kasus, dari yang pertama. Hanya yang terakhir yang bisa belum selesai. */
-async function getHistory(studentId: string, caseId: string) {
+/** Semua percobaan siswa di satu motor, dari yang pertama. */
+async function getHistory(studentId: string, motor: Motor) {
   const attempts = await db.attempt.findMany({
-    where: { studentId, caseId },
+    where: { studentId, case: { motor } },
     orderBy: { startedAt: "asc" },
     select: SUMMARY_FIELDS,
   });
   return attempts.map(summarize);
 }
 
+/** Satu kasus untuk tiap motor, beserta semua percobaan siswa di motor itu. */
 export async function getCasesWithHistory(studentId: string) {
-  const cases = await db.case.findMany({
-    orderBy: { title: "asc" },
-    select: {
-      id: true,
-      motor: true,
-      complaint: true,
-      attempts: { where: { studentId }, orderBy: { startedAt: "asc" }, select: SUMMARY_FIELDS },
-    },
-  });
-  return cases.map(({ attempts, ...serviceCase }) => ({ ...serviceCase, history: attempts.map(summarize) }));
+  const [cases, attempts] = await Promise.all([
+    db.case.findMany({
+      distinct: ["motor"],
+      orderBy: { motor: "asc" },
+      select: { motor: true, complaint: true },
+    }),
+    db.attempt.findMany({
+      where: { studentId },
+      orderBy: { startedAt: "asc" },
+      select: { case: { select: { motor: true } }, ...SUMMARY_FIELDS },
+    }),
+  ]);
+  return cases.map((serviceCase) => ({
+    ...serviceCase,
+    history: attempts.filter((attempt) => attempt.case.motor === serviceCase.motor).map(summarize),
+  }));
 }
 
-/** Melanjutkan percobaan yang belum selesai, atau membuat yang baru. */
-export function openAttempt(studentId: string, caseId: string) {
+/** Melanjutkan percobaan yang belum selesai, atau membuat yang baru. Kosong jika motornya tidak punya kasus. */
+export function openAttempt(studentId: string, motor: Motor) {
   return db.$transaction(async (tx) => {
     // Kunci baris siswa supaya dua ketukan cepat tidak membuat dua percobaan.
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${studentId} FOR UPDATE`;
 
     const unfinished = await tx.attempt.findFirst({
-      where: { studentId, caseId, finishedAt: null },
+      where: { studentId, finishedAt: null, case: { motor } },
       select: { id: true },
     });
-    return unfinished ?? tx.attempt.create({ data: { studentId, caseId }, select: { id: true } });
+    if (unfinished) return unfinished;
+
+    const serviceCase = await tx.case.findFirst({ where: { motor }, select: { id: true } });
+    return (
+      serviceCase &&
+      tx.attempt.create({ data: { studentId, caseId: serviceCase.id }, select: { id: true } })
+    );
   });
 }
 
@@ -120,15 +134,14 @@ export async function getFinishedAttempt(studentId: string, attemptId: string) {
   const attempt = await db.attempt.findFirst({
     where: { id: attemptId, studentId, finishedAt: { not: null } },
     select: {
-      caseId: true,
       ...SCORE_FIELDS,
-      case: { select: { title: true, ...ANSWER_KEY_FIELDS } },
+      case: { select: { title: true, motor: true, ...ANSWER_KEY_FIELDS } },
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
   });
   if (!attempt) return null;
 
-  const history = await getHistory(studentId, attempt.caseId);
+  const history = await getHistory(studentId, attempt.case.motor);
   return { ...attempt, history: history.filter(({ total }) => total !== null) };
 }
 
@@ -139,7 +152,6 @@ export async function getAttemptForReview(attemptId: string) {
     select: {
       id: true,
       studentId: true,
-      caseId: true,
       startedAt: true,
       finishedAt: true,
       ...SCORE_FIELDS,
@@ -148,7 +160,7 @@ export async function getAttemptForReview(attemptId: string) {
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
   });
-  return attempt && { ...attempt, history: await getHistory(attempt.studentId, attempt.caseId) };
+  return attempt && { ...attempt, history: await getHistory(attempt.studentId, attempt.case.motor) };
 }
 
 /** `steps` selalu catatan terbaru dari server, supaya layar siswa tidak tertinggal. */

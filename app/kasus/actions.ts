@@ -1,15 +1,16 @@
 "use server";
 
 import { notFound, redirect } from "next/navigation";
+import { Motor } from "@/generated/prisma/enums";
 import { openAttempt } from "@/lib/attempts";
-import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/session";
+import { isOneOf } from "@/lib/step-input";
 
 export async function startCase(form: FormData) {
   const student = await requireStudent();
-  const caseId = String(form.get("caseId") ?? "");
-  if (!(await db.case.findUnique({ where: { id: caseId }, select: { id: true } }))) notFound();
+  const motor = form.get("motor");
+  const attempt = isOneOf(Motor, motor) ? await openAttempt(student.id, motor) : null;
+  if (!attempt) notFound();
 
-  const attempt = await openAttempt(student.id, caseId);
   redirect(`/praktik/${attempt.id}`);
 }

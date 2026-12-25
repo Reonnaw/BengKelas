@@ -61,6 +61,7 @@ model User {
   attempts     Attempt[]
 }
 
+/// Satu motor boleh punya beberapa kasus. Keluhannya sama, penyebab dan ukurannya berbeda.
 model Case {
   id                String            @id @default(cuid())
   slug              String            @unique

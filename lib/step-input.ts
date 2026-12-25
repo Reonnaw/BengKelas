@@ -35,6 +35,6 @@ export function parseStepInput(value: unknown): StepInput | null {
   }
 }
 
-function isOneOf<T extends string>(options: Record<string, T>, value: unknown): value is T {
+export function isOneOf<T extends string>(options: Record<string, T>, value: unknown): value is T {
   return typeof value === "string" && Object.hasOwn(options, value);
 }

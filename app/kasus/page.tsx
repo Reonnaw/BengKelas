@@ -7,7 +7,7 @@ import { Page } from "@/components/page";
 import { ScoreHistory } from "@/components/score-history";
 import { SiteHeader } from "@/components/site-header";
 import { SubmitButton } from "@/components/submit-button";
-import { type AttemptSummary, getCasesWithHistory } from "@/lib/attempts";
+import { getCasesWithHistory } from "@/lib/attempts";
 import { MOTORS, systemPath } from "@/lib/guide";
 import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
 import { requireStudent } from "@/lib/session";
@@ -40,7 +40,7 @@ async function CasesContent() {
       ) : (
         <ul className="mt-6 border-t border-line">
           {cases.map((serviceCase) => (
-            <CaseRow key={serviceCase.id} serviceCase={serviceCase} />
+            <CaseRow key={serviceCase.motor} serviceCase={serviceCase} />
           ))}
         </ul>
       )}
@@ -54,21 +54,24 @@ async function CasesContent() {
   );
 }
 
-function CaseRow({ serviceCase: { id, motor, complaint, history } }: { serviceCase: Case }) {
-  const lastAttempt = history.at(-1);
+function CaseRow({ serviceCase: { motor, complaint, history } }: { serviceCase: Case }) {
   const finished = history.filter(({ total }) => total !== null);
   const lastFinished = finished.at(-1);
+  const isOngoing = finished.length < history.length;
 
   return (
     <li className="grid gap-x-10 gap-y-4 border-b border-line py-6 sm:grid-cols-[1fr_14rem] sm:py-10">
       <div>
         <h2 className="max-w-xl text-2xl sm:text-3xl">{complaint}</h2>
         <p className="mt-2 text-lg tabular-nums">
-          {MOTORS[motor].label}, {statusOf(lastAttempt, lastFinished)}
+          {MOTORS[motor].label}, {statusOf(isOngoing, lastFinished?.total)}
         </p>
         <form action={startCase} className="mt-5 flex flex-wrap gap-2">
-          <input type="hidden" name="caseId" value={id} />
-          <SubmitButton label={actionOf(lastAttempt)} pendingLabel="Membuka..." />
+          <input type="hidden" name="motor" value={motor} />
+          <SubmitButton
+            label={isOngoing ? "Lanjutkan" : lastFinished ? "Kerjakan lagi" : "Mulai kasus"}
+            pendingLabel="Membuka..."
+          />
           {lastFinished && (
             <Link href={`/hasil/${lastFinished.id}`} className="btn btn-secondary">
               Lihat hasil
@@ -82,15 +85,7 @@ function CaseRow({ serviceCase: { id, motor, complaint, history } }: { serviceCa
   );
 }
 
-function statusOf(lastAttempt?: AttemptSummary, lastFinished?: AttemptSummary) {
-  if (!lastAttempt) return "belum dikerjakan";
-  if (!lastFinished) return "sedang dikerjakan";
-  return lastAttempt === lastFinished
-    ? `selesai dengan skor ${lastFinished.total} dari 100`
-    : `sedang dikerjakan lagi, skor terakhir ${lastFinished.total} dari 100`;
-}
-
-function actionOf(lastAttempt?: AttemptSummary) {
-  if (!lastAttempt) return "Mulai kasus";
-  return lastAttempt.total === null ? "Lanjutkan" : "Kerjakan lagi";
+function statusOf(isOngoing: boolean, lastTotal: number | null = null) {
+  if (lastTotal === null) return isOngoing ? "sedang dikerjakan" : "belum dikerjakan";
+  return `${isOngoing ? "sedang dikerjakan lagi, skor terakhir" : "selesai dengan skor"} ${lastTotal} dari 100`;
 }
