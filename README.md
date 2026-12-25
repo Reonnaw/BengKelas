@@ -99,16 +99,16 @@ prisma/        skema, migrasi, kasus, dan data contoh
 - **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Hasil ukur dikirim setelah siswa mengukur, sedangkan jawaban kasus dikirim setelah kasusnya selesai.
 - **Keadaan rem dihitung dari catatan langkah.** Ruang praktik, penilaian, dan halaman tinjau memakai fungsi yang sama, `replaySteps`. Trigger di basis data menolak perubahan pada langkah yang sudah tercatat.
 - **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh. Tiap motor punya tiga kasus dengan keluhan yang sama dan penyebab berbeda. `lib/pick-case.ts` memilih salah satunya setiap kali siswa memulai.
+- **Percobaan login dibatasi.** Setelah 10 kali gagal dalam 10 menit, username itu ditolak dari alamat IP yang sama. Dari alamat lain, username itu tetap bisa masuk. Aturannya ada di `lib/login-limit.ts`.
 - **Model 3D disusun lewat kode.** Bentuknya ada di `components/models`, tanpa aset unduhan. Gambar 2D dirender dari model yang sama.
 
 ## Memperbarui situs
 
-Jalankan migrasi ke basis data situs sebelum menerbitkan kode baru, karena kode baru membaca kolom baru. Isi `DATABASE_URL` dengan alamat basis data situs, lalu:
+Isi `DATABASE_URL` dengan alamat basis data situs, lalu kerjakan berurutan:
 
-```bash
-pnpm exec prisma migrate deploy
-pnpm db:seed
-```
+1. `pnpm exec prisma migrate deploy`. Kode baru membaca tabel dan kolom baru. Kalau migrasinya belum jalan, tidak ada yang bisa login.
+2. Terbitkan kode barunya, lalu tunggu sampai tayang.
+3. `pnpm db:seed`. Kode lama belum mengenal kasus baru, jadi isinya menyusul setelah kode baru tayang.
 
 `pnpm db:seed` aman diulang. Kasus dan akun contoh diperbarui, sedangkan pekerjaan yang sudah tercatat dibiarkan. Akun juri hanya dibuat kalau `JUDGE_PASSWORD` diisi.
 

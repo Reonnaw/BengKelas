@@ -61,6 +61,16 @@ model User {
   attempts     Attempt[]
 }
 
+/// Percobaan login yang belum berhasil. Yang sudah lewat waktunya dihapus saat ada yang login lagi.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  username  String
+  ip        String
+  createdAt DateTime @default(now())
+
+  @@index([username, ip])
+}
+
 /// Satu motor boleh punya beberapa kasus. Keluhannya sama, penyebab dan ukurannya berbeda.
 model Case {
   id                String            @id @default(cuid())
