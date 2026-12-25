@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { MotorImage } from "@/components/motor-image";
 import { Page } from "@/components/page";
+import { ScoreHistory } from "@/components/score-history";
 import { SiteHeader } from "@/components/site-header";
 import { SubmitButton } from "@/components/submit-button";
-import { getCasesWithAttempts, readScore } from "@/lib/attempts";
+import { type AttemptSummary, getCasesWithHistory } from "@/lib/attempts";
 import { MOTORS, systemPath } from "@/lib/guide";
 import { DISC_BRAKE_GUIDE } from "@/lib/guide/disc-brake";
-import { totalScore } from "@/lib/scoring";
 import { requireStudent } from "@/lib/session";
 import { startCase } from "./actions";
 
@@ -26,11 +26,11 @@ export default function CasesPage() {
   );
 }
 
-type Case = Awaited<ReturnType<typeof getCasesWithAttempts>>[number];
+type Case = Awaited<ReturnType<typeof getCasesWithHistory>>[number];
 
 async function CasesContent() {
   const student = await requireStudent();
-  const cases = await getCasesWithAttempts(student.id);
+  const cases = await getCasesWithHistory(student.id);
 
   return (
     <Page title="Kasus servis">
@@ -54,42 +54,43 @@ async function CasesContent() {
   );
 }
 
-function CaseRow({ serviceCase: { id, motor, complaint, attempts } }: { serviceCase: Case }) {
-  const lastAttempt = attempts.at(0);
-  const isFinished = Boolean(lastAttempt?.finishedAt);
+function CaseRow({ serviceCase: { id, motor, complaint, history } }: { serviceCase: Case }) {
+  const lastAttempt = history.at(-1);
+  const finished = history.filter(({ total }) => total !== null);
+  const lastFinished = finished.at(-1);
 
   return (
     <li className="grid gap-x-10 gap-y-4 border-b border-line py-6 sm:grid-cols-[1fr_14rem] sm:py-10">
       <div>
         <h2 className="max-w-xl text-2xl sm:text-3xl">{complaint}</h2>
         <p className="mt-2 text-lg tabular-nums">
-          {MOTORS[motor].label}, {statusOf(lastAttempt)}
+          {MOTORS[motor].label}, {statusOf(lastAttempt, lastFinished)}
         </p>
         <form action={startCase} className="mt-5 flex flex-wrap gap-2">
           <input type="hidden" name="caseId" value={id} />
           <SubmitButton label={actionOf(lastAttempt)} pendingLabel="Membuka..." />
-          {lastAttempt && isFinished && (
-            <Link href={`/hasil/${lastAttempt.id}`} className="btn btn-secondary">
+          {lastFinished && (
+            <Link href={`/hasil/${lastFinished.id}`} className="btn btn-secondary">
               Lihat hasil
             </Link>
           )}
         </form>
+        <ScoreHistory attempts={finished} path="/hasil" />
       </div>
       <MotorImage motorId={motor} sizes="14rem" className="hidden w-full self-center sm:block" />
     </li>
   );
 }
 
-type LastAttempt = Case["attempts"][number] | undefined;
-
-function statusOf(attempt: LastAttempt) {
-  if (!attempt) return "belum dikerjakan";
-  return attempt.finishedAt
-    ? `selesai dengan skor ${totalScore(readScore(attempt))} dari 100`
-    : "sedang dikerjakan";
+function statusOf(lastAttempt?: AttemptSummary, lastFinished?: AttemptSummary) {
+  if (!lastAttempt) return "belum dikerjakan";
+  if (!lastFinished) return "sedang dikerjakan";
+  return lastAttempt === lastFinished
+    ? `selesai dengan skor ${lastFinished.total} dari 100`
+    : `sedang dikerjakan lagi, skor terakhir ${lastFinished.total} dari 100`;
 }
 
-function actionOf(attempt: LastAttempt) {
-  if (!attempt) return "Mulai kasus";
-  return attempt.finishedAt ? "Kerjakan lagi" : "Lanjutkan";
+function actionOf(lastAttempt?: AttemptSummary) {
+  if (!lastAttempt) return "Mulai kasus";
+  return lastAttempt.total === null ? "Lanjutkan" : "Kerjakan lagi";
 }

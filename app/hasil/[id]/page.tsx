@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { Page } from "@/components/page";
+import { ScoreHistory } from "@/components/score-history";
 import { ScoreReport } from "@/components/score-report";
 import { SiteHeader } from "@/components/site-header";
 import { getFinishedAttempt } from "@/lib/attempts";
@@ -34,6 +35,7 @@ async function ResultContent({ params }: Pick<PageProps<"/hasil/[id]">, "params"
 
   return (
     <Page title={attempt.case.title}>
+      <ScoreHistory attempts={attempt.history} path="/hasil" currentId={id} />
       <div className="mt-6 border-t border-line pt-6">
         <ScoreReport attempt={attempt}>
           <p className="mt-3">

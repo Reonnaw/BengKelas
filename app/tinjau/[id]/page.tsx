@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { Page } from "@/components/page";
+import { ScoreHistory } from "@/components/score-history";
 import { ScoreReport } from "@/components/score-report";
 import { SiteHeader } from "@/components/site-header";
 import { getAttemptForReview } from "@/lib/attempts";
@@ -37,7 +38,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
   const attempt = await getAttemptForReview(id);
   if (!attempt) notFound();
 
-  const { student, startedAt, finishedAt, steps, allAttempts } = attempt;
+  const { student, startedAt, finishedAt, steps, history } = attempt;
   const { title, motor, correctDiagnosis } = attempt.case;
   const backLink = (
     <Link href="/guru" className="btn btn-secondary mt-5 w-full sm:w-auto">
@@ -55,22 +56,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
           ? `Selesai ${timeFormat.format(finishedAt)} WIB`
           : `Dikerjakan sejak ${timeFormat.format(startedAt)} WIB, belum selesai`}
       </p>
-      {allAttempts.length > 1 && (
-        <nav aria-label="Percobaan siswa ini" className="mt-4 flex flex-wrap gap-x-6 border-b border-line">
-          {allAttempts.map((other, i) => (
-            <Link
-              key={other.id}
-              href={`/tinjau/${other.id}`}
-              aria-current={other.id === id ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center border-b-4 pt-1 font-semibold ${
-                other.id === id ? "border-active" : "border-transparent hover:border-line"
-              }`}
-            >
-              Percobaan {i + 1}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <ScoreHistory attempts={history} path="/tinjau" currentId={id} />
       {steps.length > 0 && <Replay key={id} steps={steps} />}
       <div className="mt-8">
         {finishedAt ? (

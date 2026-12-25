@@ -3,7 +3,7 @@ import { CheckIcon, CrossIcon } from "@/components/icons";
 import type { Component } from "@/generated/prisma/enums";
 import { type GradedAttempt, readScore } from "@/lib/attempts";
 import { COMPONENT_LABELS, describeInspection, formatMm, TOOLS } from "@/lib/brake";
-import { describeTriedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
+import { describeRecordedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
 import { findProof, MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
 
 /** Skor dan rinciannya, dibaca siswa dan guru. `children` ditulis di bawah angka skornya. */
@@ -52,7 +52,7 @@ export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; chi
           ) : (
             rejectedSteps.map((step) => (
               <Finding key={step.number} isCorrect={false}>
-                Langkah {step.number}: {describeTriedStep(step)}.
+                Langkah {step.number}: {describeRecordedStep(attempt.steps, attempt.steps.indexOf(step))}
               </Finding>
             ))
           )}

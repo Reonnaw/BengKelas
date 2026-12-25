@@ -13,7 +13,7 @@ Tanpa akun:
 Siswa:
 
 - Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa.
-- Melihat skor beserta alasan tiap nilainya.
+- Melihat skor tiap percobaan beserta alasan nilainya.
 
 Guru:
 

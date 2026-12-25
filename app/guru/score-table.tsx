@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScoreBar } from "@/components/score-bar";
 import type { getClassSummary } from "@/lib/class-summary";
 import { MOTORS } from "@/lib/guide";
 
@@ -38,7 +39,7 @@ export function ScoreTable({ students, cases, graded, unfinished }: ScoreTablePr
               const average = averageOf(id);
               return (
                 <td key={id} className="py-2.5 pl-3">
-                  {average === null ? <span className="text-muted">belum ada</span> : <Total value={average} />}
+                  {average === null ? <span className="text-muted">belum ada</span> : <ScoreBar value={average} />}
                 </td>
               );
             })}
@@ -68,7 +69,7 @@ export function ScoreTable({ students, cases, graded, unfinished }: ScoreTablePr
                       aria-label={`Tinjau ${student.name}, ${title}, ${result ? `skor ${result.total}` : `langkah ${ongoing?._count.steps}`}`}
                       className="-mx-1.5 block px-1.5 py-2.5 hover:bg-panel"
                     >
-                      {result ? <Total value={result.total} /> : `langkah ${ongoing?._count.steps}`}
+                      {result ? <ScoreBar value={result.total} /> : `langkah ${ongoing?._count.steps}`}
                     </Link>
                   </td>
                 );
@@ -78,16 +79,5 @@ export function ScoreTable({ students, cases, graded, unfinished }: ScoreTablePr
         </tbody>
       </table>
     </div>
-  );
-}
-
-function Total({ value }: { value: number }) {
-  return (
-    <>
-      <span className="font-semibold">{value}</span>
-      <span aria-hidden="true" className="mt-1 block h-1 bg-line">
-        <span className="block h-full bg-ink" style={{ width: `${value}%` }} />
-      </span>
-    </>
   );
 }
