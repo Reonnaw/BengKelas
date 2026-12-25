@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Motor } from "../generated/prisma/enums.ts";
 import { CASES } from "../prisma/cases.ts";
 import type { StepRecord } from "./practice.ts";
 import { calculateScore, findProof, MAX_SCORE } from "./scoring.ts";
@@ -29,6 +30,15 @@ for (const serviceCase of CASES) {
     assert.deepEqual(calculateScore(steps, serviceCase), MAX_SCORE);
   });
 }
+
+test("kasus di satu motor punya keluhan yang sama dan penyebab yang berbeda", () => {
+  for (const motor of Object.values(Motor)) {
+    const cases = CASES.filter((serviceCase) => serviceCase.motor === motor);
+    assert.equal(new Set(cases.map(({ complaint }) => complaint)).size, 1, motor);
+    assert.equal(new Set(cases.map(({ correctDiagnosis }) => correctDiagnosis)).size, 3, motor);
+    assert.equal(cases.length, 3, motor);
+  }
+});
 
 test("part yang harus diganti selalu yang terbukti rusak", () => {
   for (const serviceCase of CASES) {

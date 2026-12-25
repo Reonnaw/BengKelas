@@ -40,10 +40,13 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
 
   const { student, startedAt, finishedAt, steps, history } = attempt;
   const { title, motor, correctDiagnosis } = attempt.case;
-  const backLink = (
-    <Link href="/guru" className="btn btn-secondary mt-5 w-full sm:w-auto">
-      Kembali ke ringkasan kelas
-    </Link>
+  const answerAndBackLink = (
+    <>
+      <p className="mt-3">Kerusakan yang benar: {DIAGNOSIS_LABELS[correctDiagnosis].toLowerCase()}.</p>
+      <Link href="/guru" className="btn btn-secondary mt-5 w-full sm:w-auto">
+        Kembali ke ringkasan kelas
+      </Link>
+    </>
   );
 
   return (
@@ -60,12 +63,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
       {steps.length > 0 && <Replay key={id} steps={steps} />}
       <div className="mt-8">
         {finishedAt ? (
-          <ScoreReport attempt={attempt}>
-            <p className="mt-3">
-              Kerusakan yang benar: {DIAGNOSIS_LABELS[correctDiagnosis].toLowerCase()}.
-            </p>
-            {backLink}
-          </ScoreReport>
+          <ScoreReport attempt={attempt}>{answerAndBackLink}</ScoreReport>
         ) : (
           <>
             <p>
@@ -73,7 +71,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
                 ? "Skor dihitung setelah siswa menyelesaikan kasus ini."
                 : "Siswa sudah membuka kasus ini, tetapi belum mengerjakan satu langkah pun."}
             </p>
-            {backLink}
+            {answerAndBackLink}
           </>
         )}
       </div>

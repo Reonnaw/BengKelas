@@ -34,7 +34,9 @@ async function CasesContent() {
 
   return (
     <Page title="Kasus servis">
-      <p className="text-muted">Dikerjakan oleh {student.name}</p>
+      <p className="text-muted">
+        Dikerjakan oleh {student.name}. Kalau kasus dikerjakan lagi, penyebabnya berganti.
+      </p>
       {cases.length === 0 ? (
         <p className="mt-6 border-t border-line pt-6">Belum ada kasus. Minta guru membagikan kasus.</p>
       ) : (

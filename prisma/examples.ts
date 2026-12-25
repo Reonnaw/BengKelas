@@ -24,6 +24,7 @@ export const EXAMPLES: Record<string, Record<string, Slips>> = {
   },
   siswa4: {
     "kampas-habis": { tooEarly: ["CALIPER_BODY"], wrongTool: ["DISC"] },
+    "matic-piston-macet": {},
     "piston-macet": { diagnosis: "PADS_WORN", evidence: ["OUTER_PAD"], replaces: ["INNER_PAD", "OUTER_PAD"] },
   },
   siswa5: {
@@ -45,6 +46,7 @@ export const EXAMPLES: Record<string, Record<string, Slips>> = {
       judge,
       {
         "kampas-habis": { tooEarly: ["PISTON"], wrongTool: ["DISC"] },
+        "matic-piston-macet": { wrongTool: ["DISC"] },
         "piston-macet": { stopsBeforeDiagnosis: true },
       },
     ]),

@@ -12,7 +12,7 @@ Tanpa akun:
 
 Siswa:
 
-- Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa.
+- Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa. Kalau kasusnya diulang, penyebab dan ukurannya berganti.
 - Melihat skor tiap percobaan beserta alasan nilainya.
 
 Guru:
@@ -28,7 +28,7 @@ Kata sandinya ada di formulir pengumpulan karya.
 
 | Akun | Peran | Isi awal |
 | --- | --- | --- |
-| `juri1`, `juri2`, `juri3` | Siswa | Satu kasus selesai, satu setengah jalan, satu belum dibuka |
+| `juri1`, `juri2`, `juri3` | Siswa | Satu kasus selesai dua kali, satu setengah jalan, satu belum dibuka |
 | `juri-guru` | Guru | Kelas berisi pekerjaan siswa contoh |
 
 1. Masuk sebagai `juri1`, lalu kerjakan kasus motor kopling sampai skornya keluar.
@@ -98,7 +98,7 @@ prisma/        skema, migrasi, kasus, dan data contoh
 
 - **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Hasil ukur dikirim setelah siswa mengukur, sedangkan jawaban kasus dikirim setelah kasusnya selesai.
 - **Keadaan rem dihitung dari catatan langkah.** Ruang praktik, penilaian, dan halaman tinjau memakai fungsi yang sama, `replaySteps`. Trigger di basis data menolak perubahan pada langkah yang sudah tercatat.
-- **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh.
+- **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh. Tiap motor punya tiga kasus dengan keluhan yang sama dan penyebab berbeda. `lib/pick-case.ts` memilih salah satunya setiap kali siswa memulai.
 - **Model 3D disusun lewat kode.** Bentuknya ada di `components/models`, tanpa aset unduhan. Gambar 2D dirender dari model yang sama.
 
 ## Memperbarui situs

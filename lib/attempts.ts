@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Motor } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { pickCase } from "@/lib/pick-case";
 import {
   judgeStep,
   replaySteps,
@@ -90,6 +91,8 @@ export async function getCasesWithHistory(studentId: string) {
   }));
 }
 
+const CHOICE_FIELDS = { id: true, correctDiagnosis: true } as const;
+
 /** Melanjutkan percobaan yang belum selesai, atau membuat yang baru. Kosong jika motornya tidak punya kasus. */
 export function openAttempt(studentId: string, motor: Motor) {
   return db.$transaction(async (tx) => {
@@ -102,11 +105,16 @@ export function openAttempt(studentId: string, motor: Motor) {
     });
     if (unfinished) return unfinished;
 
-    const serviceCase = await tx.case.findFirst({ where: { motor }, select: { id: true } });
-    return (
-      serviceCase &&
-      tx.attempt.create({ data: { studentId, caseId: serviceCase.id }, select: { id: true } })
-    );
+    const choices = await tx.case.findMany({ where: { motor }, select: CHOICE_FIELDS });
+    const past = await tx.attempt.findMany({
+      where: { studentId },
+      orderBy: { startedAt: "desc" },
+      select: { case: { select: CHOICE_FIELDS } },
+    });
+    const picked = pickCase(choices, past.map((attempt) => attempt.case));
+    return picked
+      ? tx.attempt.create({ data: { studentId, caseId: picked.id }, select: { id: true } })
+      : null;
   });
 }
 
