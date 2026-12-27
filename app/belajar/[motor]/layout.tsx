@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { findMotor, MOTORS, toSlug } from "@/lib/guide";
 import { SystemTabs } from "./system-tabs";
 
@@ -14,6 +15,7 @@ export default function MotorLayout({ params, children }: LayoutProps<"/belajar/
         <MotorTabs params={params} />
       </Suspense>
       <main className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1fr_24rem]">{children}</main>
+      <SiteFooter />
     </>
   );
 }

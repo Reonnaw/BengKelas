@@ -41,6 +41,10 @@
     @apply text-pretty;
   }
 
+  ::placeholder {
+    @apply text-muted;
+  }
+
   ::selection {
     @apply bg-active text-ink;
   }
@@ -62,6 +66,23 @@
 
   .btn-secondary {
     @apply bg-white text-ink enabled:hover:bg-panel [a&]:hover:bg-panel;
+  }
+
+  /* Garis ukur, lebih panjang di setiap garis kelima dan kesepuluh. */
+  .scale-edge,
+  .score-edge {
+    --step: 8px;
+    background:
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 0 calc(var(--step) * 10)) bottom / 100% 100%,
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 0 calc(var(--step) * 5)) bottom / 100% 70%,
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 0 var(--step)) bottom / 100% 40%;
+    background-repeat: no-repeat;
+  }
+
+  /* Skala 0 sampai 100 di bawah batang skor. Satu garis bernilai 2 poin. */
+  .score-edge {
+    --step: 2%;
+    scale: 1 -1;
   }
 
   .link {
