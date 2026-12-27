@@ -33,9 +33,9 @@ export default function ReviewPage({ params }: PageProps<"/tinjau/[id]">) {
 }
 
 async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params">) {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const { id } = await params;
-  const attempt = await getAttemptForReview(id);
+  const attempt = await getAttemptForReview(teacher.id, id);
   if (!attempt) notFound();
 
   const { student, startedAt, finishedAt, steps, history } = attempt;
@@ -43,7 +43,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
   const answerAndBackLink = (
     <>
       <p className="mt-3">Kerusakan yang benar: {DIAGNOSIS_LABELS[correctDiagnosis].toLowerCase()}.</p>
-      <Link href="/guru" className="btn btn-secondary mt-5 w-full sm:w-auto">
+      <Link href={`/guru?kelas=${student.classroomId}`} className="btn btn-secondary mt-5 w-full sm:w-auto">
         Kembali ke ringkasan kelas
       </Link>
     </>

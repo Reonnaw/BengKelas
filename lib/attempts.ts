@@ -154,17 +154,17 @@ export async function getFinishedAttempt(studentId: string, attemptId: string) {
   return { ...attempt, history: history.filter(({ total }) => total !== null) };
 }
 
-/** Untuk guru: percobaan siswa mana pun, termasuk yang belum selesai. */
-export async function getAttemptForReview(attemptId: string) {
-  const attempt = await db.attempt.findUnique({
-    where: { id: attemptId },
+/** Untuk guru: percobaan siswa di kelas yang diajarnya, termasuk yang belum selesai. */
+export async function getAttemptForReview(teacherId: string, attemptId: string) {
+  const attempt = await db.attempt.findFirst({
+    where: { id: attemptId, student: { classroom: { teachers: { some: { id: teacherId } } } } },
     select: {
       id: true,
       studentId: true,
       startedAt: true,
       finishedAt: true,
       ...SCORE_FIELDS,
-      student: { select: { name: true } },
+      student: { select: { name: true, classroomId: true } },
       case: { select: { title: true, motor: true, ...ANSWER_KEY_FIELDS } },
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },

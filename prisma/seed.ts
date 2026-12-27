@@ -32,15 +32,24 @@ const JUDGES = [
 ];
 
 async function seed() {
-  await saveAccounts(CLASS, SEED_PASSWORD!);
-  if (JUDGE_PASSWORD) await saveAccounts(JUDGES, JUDGE_PASSWORD);
+  await saveClassroom({ id: "kelas-contoh", name: "Kelas contoh" }, CLASS, SEED_PASSWORD!);
+  if (JUDGE_PASSWORD) {
+    await saveClassroom({ id: "kelas-juri", name: "Kelas juri" }, JUDGES, JUDGE_PASSWORD);
+    // Guru juri juga melihat pekerjaan siswa contoh, supaya ringkasan kelasnya tidak kosong.
+    await db.user.update({
+      where: { username: "juri-guru" },
+      data: { teaches: { connect: { id: "kelas-contoh" } } },
+    });
+  }
   await saveCases();
   await saveExamples();
 }
 
-async function saveAccounts(accounts: readonly Account[], password: string) {
+async function saveClassroom({ id, name }: { id: string; name: string }, accounts: readonly Account[], password: string) {
+  await db.classroom.upsert({ where: { id }, create: { id, name }, update: { name } });
   for (const account of accounts) {
-    const data = { ...account, passwordHash: hashPassword(password) };
+    const place = account.role === "STUDENT" ? { classroomId: id } : { teaches: { connect: { id } } };
+    const data = { ...account, ...place, passwordHash: hashPassword(password) };
     await db.user.upsert({ where: { username: account.username }, create: data, update: data });
   }
 }

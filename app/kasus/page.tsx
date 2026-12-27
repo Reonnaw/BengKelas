@@ -38,7 +38,7 @@ async function CasesContent() {
         Dikerjakan oleh {student.name}. Kalau kasus dikerjakan lagi, penyebabnya berganti.
       </p>
       {cases.length === 0 ? (
-        <p className="mt-6 border-t border-line pt-6">Belum ada kasus. Minta guru membagikan kasus.</p>
+        <p className="mt-6 border-t border-line pt-6">Belum ada kasus. Minta pengelola BengKelas menambahkannya.</p>
       ) : (
         <ul className="mt-6 border-t border-line">
           {cases.map((serviceCase) => (

@@ -1,48 +1,76 @@
 import type { Metadata } from "next";
-import { type ReactNode, Suspense } from "react";
+import Link from "next/link";
+import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { Page } from "@/components/page";
 import { SiteHeader } from "@/components/site-header";
 import { getClassSummary } from "@/lib/class-summary";
+import { chooseClassroom, getClassrooms } from "@/lib/classrooms";
 import { requireTeacher } from "@/lib/session";
+import { ClassTabs } from "./class-tabs";
 import { MistakeRanking } from "./mistake-ranking";
 import { ScoreTable } from "./score-table";
+import { ClassSection } from "./section";
 
 export const metadata: Metadata = { title: "Kelas" };
 
-export default function ClassPage() {
+type ClassPageProps = PageProps<"/guru">;
+
+export default function ClassPage({ searchParams }: ClassPageProps) {
   return (
     <>
       <SiteHeader current="home" />
       <Suspense fallback={<Loading what="ringkasan kelas" />}>
-        <ClassContent />
+        <ClassContent searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function ClassContent() {
-  await requireTeacher();
-  const { students, cases, graded, unfinished, mistakes } = await getClassSummary();
-
-  if (students.length === 0 || cases.length === 0) {
+async function ClassContent({ searchParams }: Pick<ClassPageProps, "searchParams">) {
+  const teacher = await requireTeacher();
+  const classrooms = await getClassrooms(teacher.id);
+  const classroom = chooseClassroom(classrooms, (await searchParams).kelas);
+  if (!classroom) {
     return (
       <Page title="Ringkasan kelas">
-        <p className="mt-6 border-t border-line pt-6">
-          Belum ada {students.length === 0 ? "akun siswa" : "kasus"}. Minta pengelola BengKelas
-          menambahkannya.
+        <p>Kamu belum punya kelas. Buat kelasnya, lalu tambahkan siswa.</p>
+        <Link href="/guru/siswa" className="btn btn-primary mt-5">
+          Buat kelas
+        </Link>
+      </Page>
+    );
+  }
+
+  const { students, cases, graded, unfinished, mistakes } = await getClassSummary(classroom.id);
+  const manageLink = (
+    <Link href={`/guru/siswa?kelas=${classroom.id}`} className="btn btn-secondary mt-4">
+      Kelola siswa
+    </Link>
+  );
+  if (students.length === 0 || cases.length === 0) {
+    return (
+      <Page title={classroom.name}>
+        <ClassTabs classrooms={classrooms} currentId={classroom.id} path="/guru" />
+        <p>
+          {students.length === 0
+            ? "Belum ada siswa di kelas ini."
+            : "Belum ada kasus. Minta pengelola BengKelas menambahkannya."}
         </p>
+        {manageLink}
       </Page>
     );
   }
 
   return (
-    <Page title="Ringkasan kelas">
+    <Page title={classroom.name}>
+      <ClassTabs classrooms={classrooms} currentId={classroom.id} path="/guru" />
       <p className="text-lg">
         {students.length} siswa, masing-masing {cases.length} kasus. Yang sudah selesai{" "}
         {graded.length} dari {students.length * cases.length}.
       </p>
-      <Section
+      {manageLink}
+      <ClassSection
         title="Kesalahan tersering"
         note="Dihitung dari pengerjaan terakhir tiap siswa. Satu kotak mewakili satu siswa."
       >
@@ -55,22 +83,10 @@ async function ClassContent() {
               : "Belum ada kasus yang selesai. Kesalahan muncul di sini setelah siswa menyelesaikan kasus pertamanya."}
           </p>
         )}
-      </Section>
-      <Section title="Skor siswa" note="Skor terakhir di tiap kasus. Tekan skornya untuk meninjau langkah siswa.">
+      </ClassSection>
+      <ClassSection title="Skor siswa" note="Skor terakhir di tiap kasus. Tekan skornya untuk meninjau langkah siswa.">
         <ScoreTable students={students} cases={cases} graded={graded} unfinished={unfinished} />
-      </Section>
+      </ClassSection>
     </Page>
-  );
-}
-
-function Section({ title, note, children }: { title: string; note: string; children: ReactNode }) {
-  return (
-    <section className="mt-6 grid gap-x-16 gap-y-4 border-t border-line pt-6 not-last:pb-8 lg:grid-cols-[16rem_1fr]">
-      <div className="lg:sticky lg:top-6 lg:self-start">
-        <h2 className="text-2xl sm:text-3xl">{title}</h2>
-        <p className="mt-2 text-muted">{note}</p>
-      </div>
-      <div className="min-w-0">{children}</div>
-    </section>
   );
 }

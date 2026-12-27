@@ -5,14 +5,11 @@ import { db } from "@/lib/db";
 import { findMistakes, rankMistakes } from "@/lib/mistakes";
 import { totalScore } from "@/lib/scoring";
 
-/**
- * Yang dihitung hanya percobaan terakhir yang selesai, untuk tiap siswa di tiap motor.
- * shortcut: semua siswa dianggap satu kelas, tambah tabel kelas kalau dipakai lebih dari satu kelas.
- */
-export async function getClassSummary() {
+/** Yang dihitung hanya percobaan terakhir yang selesai, untuk tiap siswa di tiap motor. */
+export async function getClassSummary(classroomId: string) {
   const [students, cases, finished, started] = await Promise.all([
     db.user.findMany({
-      where: { role: "STUDENT" },
+      where: { role: "STUDENT", classroomId },
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
@@ -22,7 +19,7 @@ export async function getClassSummary() {
       select: { motor: true, title: true },
     }),
     db.attempt.findMany({
-      where: { finishedAt: { not: null } },
+      where: { finishedAt: { not: null }, student: { classroomId } },
       orderBy: { finishedAt: "desc" },
       distinct: ["studentId", "caseId"],
       select: {
@@ -34,7 +31,7 @@ export async function getClassSummary() {
       },
     }),
     db.attempt.findMany({
-      where: { finishedAt: null },
+      where: { finishedAt: null, student: { classroomId } },
       select: {
         id: true,
         studentId: true,

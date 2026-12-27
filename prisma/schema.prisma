@@ -59,6 +59,21 @@ model User {
   passwordHash String
   role         Role
   attempts     Attempt[]
+  /// Kelas tempat siswa belajar. Kosong untuk guru.
+  classroomId  String?
+  classroom    Classroom?  @relation("Students", fields: [classroomId], references: [id])
+  /// Kelas yang diajar guru.
+  teaches      Classroom[] @relation("Teachers")
+
+  @@index([classroomId])
+}
+
+/// Satu kelas bisa diajar beberapa guru. Guru lain tidak bisa melihatnya.
+model Classroom {
+  id       String @id @default(cuid())
+  name     String
+  students User[] @relation("Students")
+  teachers User[] @relation("Teachers")
 }
 
 /// Percobaan login yang belum berhasil. Yang sudah lewat waktunya dihapus saat ada yang login lagi.
