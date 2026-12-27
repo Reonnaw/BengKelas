@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Fact } from "@/components/fact";
 import { Loading } from "@/components/loading";
 import { MotorImage } from "@/components/motor-image";
 import { Page } from "@/components/page";
@@ -33,20 +34,24 @@ async function CasesContent() {
   const cases = await getCasesWithHistory(student.id);
 
   return (
-    <Page title="Kasus servis">
-      <p className="text-muted">
-        Dikerjakan oleh {student.name}. Kalau kasus dikerjakan lagi, penyebabnya berganti.
-      </p>
+    <Page
+      title="Kasus servis"
+      intro={
+        <p className="max-w-prose text-lg">
+          Dikerjakan oleh {student.name}. Kalau kasusnya dikerjakan lagi, penyebabnya berganti.
+        </p>
+      }
+    >
       {cases.length === 0 ? (
-        <p className="mt-6 border-t border-line pt-6">Belum ada kasus. Minta pengelola BengKelas menambahkannya.</p>
+        <p>Belum ada kasus. Minta pengelola BengKelas menambahkannya.</p>
       ) : (
-        <ul className="mt-6 border-t border-line">
+        <ul className="space-y-10 lg:space-y-14">
           {cases.map((serviceCase) => (
             <CaseRow key={serviceCase.motor} serviceCase={serviceCase} />
           ))}
         </ul>
       )}
-      <p className="mt-6">
+      <p className="mt-10 border-t border-line pt-6">
         Belum hafal nama komponennya?{" "}
         <Link href={systemPath(MOTORS.MATIC, DISC_BRAKE_GUIDE)} className="link">
           Pelajari part rem dulu
@@ -62,12 +67,17 @@ function CaseRow({ serviceCase: { motor, complaint, history } }: { serviceCase: 
   const isOngoing = finished.length < history.length;
 
   return (
-    <li className="grid gap-x-10 gap-y-4 border-b border-line py-6 sm:grid-cols-[1fr_14rem] sm:py-10">
+    <li className="grid gap-x-10 gap-y-5 md:grid-cols-[1fr_1fr] md:items-center lg:gap-x-14">
+      <div className="bg-panel px-6 py-4">
+        <MotorImage motorId={motor} sizes="(min-width: 48rem) 28rem, 100vw" className="mx-auto w-full max-w-md" />
+      </div>
       <div>
-        <h2 className="max-w-xl text-2xl sm:text-3xl">{complaint}</h2>
-        <p className="mt-2 text-lg tabular-nums">
-          {MOTORS[motor].label}, {statusOf(isOngoing, lastFinished?.total)}
-        </p>
+        <h2 className="text-3xl lg:text-4xl">{complaint}</h2>
+        <dl className="mt-4 border-t border-ink">
+          <Fact label="Motor">{MOTORS[motor].label}</Fact>
+          <Fact label="Status">{isOngoing ? "Sedang dikerjakan" : lastFinished ? "Selesai" : "Belum dikerjakan"}</Fact>
+          {lastFinished && <Fact label="Skor terakhir">{lastFinished.total} dari 100</Fact>}
+        </dl>
         <form action={startCase} className="mt-5 flex flex-wrap gap-2">
           <input type="hidden" name="motor" value={motor} />
           <SubmitButton
@@ -82,12 +92,6 @@ function CaseRow({ serviceCase: { motor, complaint, history } }: { serviceCase: 
         </form>
         <ScoreHistory attempts={finished} path="/hasil" />
       </div>
-      <MotorImage motorId={motor} sizes="14rem" className="hidden w-full self-center sm:block" />
     </li>
   );
-}
-
-function statusOf(isOngoing: boolean, lastTotal: number | null = null) {
-  if (lastTotal === null) return isOngoing ? "sedang dikerjakan" : "belum dikerjakan";
-  return `${isOngoing ? "sedang dikerjakan lagi, skor terakhir" : "selesai dengan skor"} ${lastTotal} dari 100`;
 }
