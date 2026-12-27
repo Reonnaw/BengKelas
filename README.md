@@ -1,8 +1,24 @@
-# BengKelas
+<p align="center">
+  <img src="app/icon.svg" width="112" alt="Logo BengKelas: huruf B dari pelat baja dengan garis ukur dan mur kuning">
+</p>
+
+<h1 align="center">BengKelas</h1>
+
+<p align="center">Bongkar motor tanpa antre alat praktik.</p>
+
+<p align="center">
+  <a href="https://bengkelas.naithef.my.id"><strong>Buka situsnya</strong></a> ·
+  <a href="#tampilan">Tampilan</a> ·
+  <a href="#mencoba-dengan-akun-juri">Akun juri</a> ·
+  <a href="#menjalankan-di-komputer-sendiri">Cara menjalankan</a> ·
+  <a href="#cara-kerjanya">Cara kerjanya</a>
+</p>
+
+![Beranda BengKelas dengan motor matic 3D dan tombol untuk mulai kasus](docs/beranda.webp)
 
 BengKelas adalah aplikasi web untuk latihan servis sepeda motor. Siswa SMK membongkar rem cakram dalam 3D, membaca sendiri skala alat ukurnya, membuktikan diagnosis, mengganti part yang rusak, lalu memasangnya lagi. Server mencatat dan menilai setiap langkah, jadi guru tahu di langkah mana tiap siswa salah.
 
-Situs: <https://bengkelas.naithef.my.id>
+Dibuat oleh Tim Puding Ngawi Barat, Universitas Negeri Surabaya, untuk lomba Web Development ITC 9.0.
 
 ## Yang bisa dilakukan
 
@@ -23,6 +39,45 @@ Guru:
 - Memutar ulang langkah seorang siswa satu per satu, termasuk langkah yang ditolak.
 
 Di HP yang tidak kuat memuat 3D, tombol 2D di bawah model menggantinya dengan gambar. Semua kasus tetap bisa dikerjakan sampai selesai.
+
+## Tampilan
+
+Nama siswa dan skor di gambar berikut adalah data contoh.
+
+| Bongkar | Ukur |
+| --- | --- |
+| ![Ruang praktik saat bodi kaliper dilepas terlalu awal](docs/bongkar.webp) | ![Jangka sorong menempel di kampas luar dan skalanya tampil di panel](docs/ukur.webp) |
+| Langkah yang salah urutan ditolak, dan alasannya langsung muncul. | Siswa membaca sendiri skala alat ukurnya, lalu menulis hasilnya. |
+
+| Belajar part | Tinjau langkah siswa |
+| --- | --- |
+| ![Motor kopling tembus pandang dengan sistem yang bisa dipilih](docs/sistem-motor.webp) | ![Daftar langkah siswa di samping model rem](docs/tinjau.webp) |
+| Bodi motor dibuat tembus pandang, jadi letak tiap sistem terlihat. | Guru memutar ulang langkah siswa, termasuk yang ditolak. |
+
+Ringkasan kelas untuk guru:
+
+![Halaman kelas dengan rata-rata skor untuk tiap motor](docs/kelas.webp)
+
+Di HP:
+
+| Daftar kasus | Praktik 3D | Praktik 2D |
+| --- | --- | --- |
+| <img src="docs/hp-kasus.webp" width="240" alt="Daftar kasus di HP"> | <img src="docs/hp-praktik-3d.webp" width="240" alt="Ruang praktik dengan model 3D di HP"> | <img src="docs/hp-praktik-2d.webp" width="240" alt="Ruang praktik dengan gambar 2D di HP"> |
+
+## Alur satu kasus
+
+1. **Bongkar.** Siswa melepas part sesuai urutan.
+2. **Ukur.** Siswa memilih alat, membaca skalanya, dan memeriksa part lain dengan tangan.
+3. **Diagnosis.** Siswa memilih kerusakan dan menunjuk temuan yang membuktikannya. Tanpa temuan, diagnosis tidak bisa dikirim.
+4. **Ganti.** Siswa mengganti part yang rusak saja.
+5. **Pasang.** Siswa memasang semuanya lagi dengan urutan terbalik, lalu skornya keluar.
+
+| Bagian skor | Maksimal | Cara menghitung |
+| --- | --- | --- |
+| Diagnosis | 40 | Penyebab benar 24, bukti benar 16. Tiap bukti yang salah mengurangi 8 dari nilai bukti |
+| Urutan kerja | 25 | Tiap langkah yang ditolak mengurangi 5 |
+| Pengukuran | 20 | Alatnya harus tepat dan skalanya terbaca benar |
+| Ketepatan part | 15 | Tiap part yang terlewat atau tidak perlu diganti mengurangi 5 |
 
 ## Mencoba dengan akun juri
 
@@ -94,6 +149,8 @@ components/
   viewer/      kanvas 3D, kamera, dan gambar 2D
 lib/           aturan servis, penilaian, materi, akses data, dan tesnya
 prisma/        skema, migrasi, kasus, dan data contoh
+public/        gambar motor dan gambar 2D tiap sistem
+docs/          tangkapan layar untuk README ini
 ```
 
 ## Cara kerjanya
