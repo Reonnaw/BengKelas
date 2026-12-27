@@ -9,6 +9,7 @@ import { chooseClassroom, getClassrooms } from "@/lib/classrooms";
 import { requireTeacher } from "@/lib/session";
 import { ClassTabs } from "./class-tabs";
 import { MistakeRanking } from "./mistake-ranking";
+import { MotorProgress } from "./motor-progress";
 import { ScoreTable } from "./score-table";
 import { ClassSection } from "./section";
 
@@ -33,9 +34,8 @@ async function ClassContent({ searchParams }: Pick<ClassPageProps, "searchParams
   const classroom = chooseClassroom(classrooms, (await searchParams).kelas);
   if (!classroom) {
     return (
-      <Page title="Ringkasan kelas">
-        <p>Kamu belum punya kelas. Buat kelasnya, lalu tambahkan siswa.</p>
-        <Link href="/guru/siswa" className="btn btn-primary mt-5">
+      <Page title="Ringkasan kelas" intro={<p>Kamu belum punya kelas. Buat kelasnya, lalu tambahkan siswa.</p>}>
+        <Link href="/guru/siswa" className="btn btn-primary">
           Buat kelas
         </Link>
       </Page>
@@ -43,6 +43,7 @@ async function ClassContent({ searchParams }: Pick<ClassPageProps, "searchParams
   }
 
   const { students, cases, graded, unfinished, mistakes } = await getClassSummary(classroom.id);
+  const tabs = <ClassTabs classrooms={classrooms} currentId={classroom.id} path="/guru" />;
   const manageLink = (
     <Link href={`/guru/siswa?kelas=${classroom.id}`} className="btn btn-secondary mt-4">
       Kelola siswa
@@ -50,8 +51,7 @@ async function ClassContent({ searchParams }: Pick<ClassPageProps, "searchParams
   );
   if (students.length === 0 || cases.length === 0) {
     return (
-      <Page title={classroom.name}>
-        <ClassTabs classrooms={classrooms} currentId={classroom.id} path="/guru" />
+      <Page title={classroom.name} intro={tabs}>
         <p>
           {students.length === 0
             ? "Belum ada siswa di kelas ini."
@@ -63,13 +63,20 @@ async function ClassContent({ searchParams }: Pick<ClassPageProps, "searchParams
   }
 
   return (
-    <Page title={classroom.name}>
-      <ClassTabs classrooms={classrooms} currentId={classroom.id} path="/guru" />
-      <p className="text-lg">
-        {students.length} siswa, masing-masing {cases.length} kasus. Yang sudah selesai{" "}
-        {graded.length} dari {students.length * cases.length}.
-      </p>
-      {manageLink}
+    <Page
+      title={classroom.name}
+      intro={
+        <>
+          {tabs}
+          <p className="text-lg">
+            {students.length} siswa, masing-masing {cases.length} kasus. Yang sudah selesai{" "}
+            {graded.length} dari {students.length * cases.length}.
+          </p>
+          {manageLink}
+          <MotorProgress students={students} cases={cases} graded={graded} />
+        </>
+      }
+    >
       <ClassSection
         title="Kesalahan tersering"
         note="Dihitung dari pengerjaan terakhir tiap siswa. Satu kotak mewakili satu siswa."

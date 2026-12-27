@@ -43,7 +43,7 @@ export function StudentsForm({ classroomId }: { classroomId: string }) {
         <input type="hidden" name="classroomId" value={classroomId} />
         <label className="block font-semibold">
           Nama siswa, satu nama per baris
-          <textarea name="names" required rows={5} defaultValue={state.text} className={`${FIELD} py-2`} />
+          <textarea name="names" required rows={5} placeholder={"Budi Santoso\nSiti Aminah"} defaultValue={state.text} className={`${FIELD} py-2`} />
         </label>
         <ErrorText>{state.error}</ErrorText>
         <div className="mt-3">
@@ -52,7 +52,7 @@ export function StudentsForm({ classroomId }: { classroomId: string }) {
       </form>
       <div role="status">
         {state.accounts.length > 0 && (
-          <div className="mt-6 border border-ink p-4">
+          <div className="mt-6 border border-ink bg-white p-4">
             <h3 className="text-xl">{state.accounts.length} akun baru</h3>
             <p className="mt-1">
               Salin sekarang, lalu bagikan ke siswanya. Setelah halaman ini ditutup, kata sandinya tidak bisa dilihat lagi.

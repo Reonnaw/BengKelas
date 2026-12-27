@@ -12,7 +12,7 @@ export function MistakeRanking({ mistakes, students }: Pick<ClassSummary, "mista
 
   return (
     <>
-      <ul className="lg:-mt-4">
+      <ul>
         <MistakeRow mistake={worst} students={students} isWorst />
         {others.map((mistake) => (
           <MistakeRow key={mistake.label} mistake={mistake} students={students} />
@@ -44,7 +44,7 @@ function MistakeRow({ mistake, students, isWorst = false }: MistakeRowProps) {
   return (
     <li className="border-b border-line">
       <details className="group">
-        <summary className="-mx-3 block cursor-pointer list-none px-3 py-4 hover:bg-panel [&::-webkit-details-marker]:hidden">
+        <summary className={`block cursor-pointer list-none hover:bg-panel [&::-webkit-details-marker]:hidden ${isWorst ? "bg-panel p-4 sm:p-6" : "-mx-3 px-3 py-4"}`}>
           <span
             className={`block font-heading font-semibold text-balance ${isWorst ? "text-3xl sm:text-4xl" : "text-xl"}`}
           >
@@ -64,7 +64,7 @@ function MistakeRow({ mistake, students, isWorst = false }: MistakeRowProps) {
             </span>
           </span>
         </summary>
-        <ul className="grid gap-x-8 pb-5 sm:grid-cols-2">
+        <ul className={`grid gap-x-8 pb-5 sm:grid-cols-2 ${isWorst ? "bg-panel px-4 sm:px-6" : ""}`}>
           {students.map(({ id, name }) => {
             const attempts = mistake.attempts.filter(({ studentId }) => studentId === id);
             return (
@@ -98,7 +98,7 @@ function StudentBoxes({ count, total, isTall }: { count: number; total: number; 
       className={`my-2 block bg-line ${isTall ? "h-8" : "h-3"}`}
       style={{ maskImage: `repeating-linear-gradient(to right, #000 0 ${filled}, transparent 0 ${box})` }}
     >
-      <span className="block h-full bg-ink" style={{ width: `${(count / total) * 100}%` }} />
+      <span className={`block h-full ${isTall ? "bg-active" : "bg-ink"}`} style={{ width: `${(count / total) * 100}%` }} />
     </span>
   );
 }

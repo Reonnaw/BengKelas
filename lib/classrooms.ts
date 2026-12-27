@@ -28,7 +28,12 @@ export function getStudents(classroomId: string) {
   return db.user.findMany({
     where: { role: "STUDENT", classroomId },
     orderBy: { name: "asc" },
-    select: { id: true, name: true, username: true },
+    select: {
+      id: true,
+      name: true,
+      username: true,
+      _count: { select: { attempts: { where: { finishedAt: { not: null } } } } },
+    },
   });
 }
 

@@ -10,11 +10,6 @@ type ScoreTableProps = Pick<
 >;
 
 export function ScoreTable({ students, cases, graded, unfinished }: ScoreTableProps) {
-  function averageOf(motor: Motor) {
-    const totals = graded.filter((attempt) => attempt.motor === motor).map(({ total }) => total);
-    return totals.length > 0 ? Math.round(totals.reduce((sum, total) => sum + total) / totals.length) : null;
-  }
-
   return (
     <div className="overflow-x-auto">
       <table className="w-full tabular-nums">
@@ -32,19 +27,6 @@ export function ScoreTable({ students, cases, graded, unfinished }: ScoreTablePr
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-ink">
-            <th scope="row" className="py-2.5 pr-3 text-left font-semibold">
-              Rata-rata kelas
-            </th>
-            {cases.map(({ motor }) => {
-              const average = averageOf(motor);
-              return (
-                <td key={motor} className="py-2.5 pl-3">
-                  {average === null ? <span className="text-muted">belum ada</span> : <ScoreBar value={average} />}
-                </td>
-              );
-            })}
-          </tr>
           {students.map((student) => (
             <tr key={student.id} className="border-b border-line">
               <th scope="row" className="py-2.5 pr-3 text-left font-normal">
