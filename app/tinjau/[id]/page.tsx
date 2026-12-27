@@ -8,6 +8,7 @@ import { ScoreHistory } from "@/components/score-history";
 import { ScoreReport } from "@/components/score-report";
 import { SiteHeader } from "@/components/site-header";
 import { getAttemptForReview } from "@/lib/attempts";
+import { findVisiblePads } from "@/lib/brake";
 import { MOTORS } from "@/lib/guide";
 import { DIAGNOSIS_LABELS } from "@/lib/practice";
 import { requireTeacher } from "@/lib/session";
@@ -60,7 +61,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
           : `Dikerjakan sejak ${timeFormat.format(startedAt)} WIB, belum selesai`}
       </p>
       <ScoreHistory attempts={history} path="/tinjau" currentId={id} />
-      {steps.length > 0 && <Replay key={id} steps={steps} motor={motor} />}
+      {steps.length > 0 && <Replay key={id} steps={steps} motor={motor} pads={findVisiblePads(attempt.case.measurements)} />}
       <div className="mt-8">
         {finishedAt ? (
           <ScoreReport attempt={attempt}>{answerAndBackLink}</ScoreReport>

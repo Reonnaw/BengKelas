@@ -61,9 +61,10 @@ export function SystemView({ motorId, system }: SystemViewProps) {
           }
         >
           {drill ? (
-            <SystemCanvas removed={drill.removed} selected={drill.touched} onSelect={tryRemove} />
+            <SystemCanvas motor={motorId} removed={drill.removed} selected={drill.touched} onSelect={tryRemove} />
           ) : (
             <SystemCanvas
+              motor={motorId}
               removed={isApart ? allParts : NO_PARTS}
               selected={selected}
               isolateSelected={!isApart}

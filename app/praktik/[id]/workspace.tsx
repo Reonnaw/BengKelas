@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { DiscBrakeCanvas } from "@/components/models/canvases";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import type { Component, Motor } from "@/generated/prisma/enums";
-import { COMPONENTS, INSPECTIONS } from "@/lib/brake";
+import { COMPONENTS, INSPECTIONS, type VisiblePads } from "@/lib/brake";
 import {
   describeStep,
   findLatestMeasurement,
@@ -28,9 +28,10 @@ type WorkspaceProps = {
   motor: Motor;
   initialSteps: StepRecord[];
   limits: ServiceLimit[];
+  pads: VisiblePads;
 };
 
-export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceProps) {
+export function Workspace({ attemptId, motor, initialSteps, limits, pads }: WorkspaceProps) {
   const router = useRouter();
   const [steps, setSteps] = useState(initialSteps);
   const [selected, setSelected] = useState<Component | null>(null);
@@ -90,6 +91,7 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
         <ModelFrame picture={{ of: "DISC_BRAKE", selected, removed: state.removed, onSelect: selectPart }}>
           <DiscBrakeCanvas
             motor={motor}
+            pads={pads}
             selected={selected}
             removed={state.removed}
             replaced={state.replaced}

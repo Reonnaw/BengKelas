@@ -6,6 +6,8 @@ import { type Group, MathUtils, Shape } from "three";
 import type { Component, Tool } from "@/generated/prisma/enums";
 import { Solid } from "@/components/viewer/finish";
 import { LATHE_SIDE, plate, roundedShape, turned } from "@/components/viewer/geometry";
+import type { VisiblePads } from "@/lib/brake";
+import { PAD_BACK, padSurface, USED_PAD_MM } from "./shapes";
 
 type Triple = [x: number, y: number, z: number];
 type Target = { position: Triple; rotation: Triple; halfThickness: number };
@@ -13,11 +15,19 @@ type Target = { position: Triple; rotation: Triple; halfThickness: number };
 const QUARTER_TURN = Math.PI / 2;
 
 /** Titik ukur di tiap komponen. Komponen lain memang tidak diukur. */
-const TARGETS: Partial<Record<Component, Target>> = {
-  INNER_PAD: { position: [0.14, 0.3, -0.158], rotation: [0, 0, -QUARTER_TURN], halfThickness: 0.053 },
-  OUTER_PAD: { position: [0.14, 0.3, 0.158], rotation: [0, Math.PI, QUARTER_TURN], halfThickness: 0.053 },
-  DISC: { position: [-1.03, 1.03, 0], rotation: [0, 0, QUARTER_TURN / 2], halfThickness: 0.05 },
-};
+function findTarget(component: Component, pads: VisiblePads): Target | null {
+  if (component === "DISC") {
+    return { position: [-1.03, 1.03, 0], rotation: [0, 0, QUARTER_TURN / 2], halfThickness: 0.05 };
+  }
+  if (component !== "INNER_PAD" && component !== "OUTER_PAD") return null;
+
+  const surface = padSurface(pads[component] ?? USED_PAD_MM);
+  const middle = (PAD_BACK + surface) / 2;
+  const halfThickness = (PAD_BACK - surface) / 2;
+  return component === "INNER_PAD"
+    ? { position: [0.14, 0.3, -middle], rotation: [0, 0, -QUARTER_TURN], halfThickness }
+    : { position: [0.14, 0.3, middle], rotation: [0, Math.PI, QUARTER_TURN], halfThickness };
+}
 
 const OPEN_GAP = 0.4;
 const CLOSING_SPEED = 5;
@@ -121,11 +131,13 @@ export function RestingTool({ tool }: { tool: Tool }) {
   );
 }
 
+type MeasuringToolProps = { component: Component; tool: Tool; pads?: VisiblePads };
+
 /** Alat ukur yang menjepit komponen. Beri `key` baru untuk memutar ulang gerakannya. */
-export function MeasuringTool({ component, tool }: { component: Component; tool: Tool }) {
+export function MeasuringTool({ component, tool, pads = {} }: MeasuringToolProps) {
   const movingRef = useRef<Group>(null);
   const invalidate = useThree((three) => three.invalidate);
-  const target = TARGETS[component];
+  const target = findTarget(component, pads);
   const closed = target?.halfThickness ?? 0;
 
   useLayoutEffect(() => {

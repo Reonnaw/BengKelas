@@ -20,7 +20,7 @@ const ScooterCanvas = dynamic(() => import("./scooter/canvas"), { ssr: false, lo
 const UnderboneCanvas = dynamic(() => import("./underbone/canvas"), { ssr: false, loading: LoadingModel });
 const SportCanvas = dynamic(() => import("./sport/canvas"), { ssr: false, loading: LoadingModel });
 
-export const SYSTEM_CANVASES: Record<SystemId, ComponentType<AssemblyProps>> = {
+export const SYSTEM_CANVASES: Record<SystemId, ComponentType<AssemblyProps & { motor?: MotorId }>> = {
   DISC_BRAKE: DiscBrakeCanvas,
   DRUM_BRAKE: DrumBrakeCanvas,
   CVT: CvtCanvas,

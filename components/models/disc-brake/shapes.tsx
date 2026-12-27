@@ -229,33 +229,54 @@ function createPadPlate() {
   return plate(shape, 0.15, 0.21, 0.008);
 }
 
-/** Celah di tengah kampas adalah alur batas aus. */
-function createLining(surface: number) {
+/** Tebal bahan gesek di model untuk tiap milimeter aslinya. */
+const LINING_PER_MM = 0.023;
+/** Letak pelat tempat bahan geseknya menempel. */
+const LINING_BASE = 0.152;
+export const PAD_BACK = 0.21;
+/** Alur batas aus tidak sampai ke pelat, jadi hilang saat kampas tinggal setipis ini. */
+const WEAR_LIMIT_MM = 1;
+const NEW_PAD_MM = 4;
+export const USED_PAD_MM = 2;
+
+export const padSurface = (thicknessMm: number) => LINING_BASE - thicknessMm * LINING_PER_MM;
+
+function createLining(thicknessMm: number) {
   const halves = [1, -1].map((side) =>
     roundedShape(
       [[-0.27, 0.03 * side], [0.26, 0.03 * side], [0.26, 0.43 * side], [-0.1, 0.45 * side], [-0.27, 0.38 * side]],
       0.03,
     ),
   );
-  return plate(halves, surface, 0.152, 0.01);
+  const worn = roundedShape([[-0.27, -0.38], [-0.1, -0.45], [0.26, -0.43], [0.26, 0.43], [-0.1, 0.45], [-0.27, 0.38]], 0.03);
+  const grooveDepth = Math.min(thicknessMm, WEAR_LIMIT_MM);
+  return {
+    base: plate(worn, padSurface(grooveDepth), LINING_BASE, 0.004),
+    halves: thicknessMm > WEAR_LIMIT_MM ? plate(halves, padSurface(thicknessMm), LINING_BASE, 0.006) : null,
+  };
 }
 
 const padPlate = createPadPlate();
-const usedLining = createLining(0.105);
-const newLining = createLining(0.06);
+const newLining = createLining(NEW_PAD_MM);
 
 /** `side` 1 untuk kampas luar (sisi piston), -1 untuk kampas dalam (sisi roda). */
-function Pad({ side, isNew }: { side: 1 | -1; isNew: boolean }) {
-  return (
-    <group scale={[1, 1, side]}>
-      <Solid geometry={padPlate} finish="steel" />
-      <Solid geometry={isNew ? newLining : usedLining} finish="friction" />
-    </group>
-  );
+export function createPad(side: 1 | -1, thicknessMm = USED_PAD_MM) {
+  const usedLining = createLining(thicknessMm);
+
+  return function Pad({ isNew }: { isNew: boolean }) {
+    const { base, halves } = isNew ? newLining : usedLining;
+    return (
+      <group scale={[1, 1, side]}>
+        <Solid geometry={padPlate} finish="steel" />
+        <Solid geometry={base} finish="friction" />
+        {halves && <Solid geometry={halves} finish="friction" />}
+      </group>
+    );
+  };
 }
 
-export const OuterPad = ({ isNew }: { isNew: boolean }) => <Pad side={1} isNew={isNew} />;
-export const InnerPad = ({ isNew }: { isNew: boolean }) => <Pad side={-1} isNew={isNew} />;
+export const OuterPad = createPad(1);
+export const InnerPad = createPad(-1);
 
 const padPin = turned(
   [

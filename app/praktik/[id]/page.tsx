@@ -38,15 +38,16 @@ async function PracticeContent({ params }: Pick<PageProps<"/praktik/[id]">, "par
           <BackIcon />
         </Link>
         <h1 className="text-lg leading-tight">
-          <span className="text-muted">Keluhan {MOTORS[attempt.case.motor].label.toLowerCase()}:</span>{" "}
-          {attempt.case.complaint}
+          <span className="text-muted">Keluhan {MOTORS[attempt.motor].label.toLowerCase()}:</span>{" "}
+          {attempt.complaint}
         </h1>
       </header>
       <Workspace
         attemptId={attempt.id}
-        motor={attempt.case.motor}
+        motor={attempt.motor}
         initialSteps={attempt.steps}
-        limits={attempt.case.measurements}
+        limits={attempt.limits}
+        pads={attempt.pads}
       />
     </main>
   );

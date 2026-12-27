@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Motor } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { findVisiblePads } from "@/lib/brake";
 import { pickCase } from "@/lib/pick-case";
 import {
   judgeStep,
@@ -119,8 +120,9 @@ export function openAttempt(studentId: string, motor: Motor) {
   });
 }
 
-export function getAttempt(studentId: string, attemptId: string) {
-  return db.attempt.findFirst({
+/** Yang dikirim ke browser hanya batas servis dan tebal kampas yang terlihat, bukan ukuran sebenarnya. */
+export async function getAttempt(studentId: string, attemptId: string) {
+  const attempt = await db.attempt.findFirst({
     where: { id: attemptId, studentId },
     select: {
       id: true,
@@ -129,13 +131,22 @@ export function getAttempt(studentId: string, attemptId: string) {
         select: {
           motor: true,
           complaint: true,
-          // Hanya batas servis. Ukuran sebenarnya dan alat yang benar tidak boleh sampai ke browser.
-          measurements: { select: { component: true, limitMm: true } },
+          measurements: { select: { component: true, limitMm: true, actualMm: true } },
         },
       },
       steps: { orderBy: { number: "asc" }, select: STEP_FIELDS },
     },
   });
+  if (!attempt) return null;
+
+  const { case: serviceCase, ...rest } = attempt;
+  const { measurements, ...complaint } = serviceCase;
+  return {
+    ...rest,
+    ...complaint,
+    limits: measurements.map(({ component, limitMm }) => ({ component, limitMm })),
+    pads: findVisiblePads(measurements),
+  };
 }
 
 /** Memuat kunci jawaban, jadi hanya mengembalikan percobaan yang sudah selesai. */

@@ -6,6 +6,7 @@ import { DiscBrakeCanvas } from "@/components/models/canvases";
 import { useCurrentInView } from "@/components/use-current-in-view";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import type { Motor } from "@/generated/prisma/enums";
+import type { VisiblePads } from "@/lib/brake";
 import {
   describeRecordedStep,
   findLatestMeasurement,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/practice";
 
 /** Memutar ulang pekerjaan siswa. Modelnya menunjukkan rem tepat setelah langkah yang dipilih. */
-export function Replay({ steps, motor }: { steps: StepRecord[]; motor: Motor }) {
+export function Replay({ steps, motor, pads }: { steps: StepRecord[]; motor: Motor; pads: VisiblePads }) {
   const [current, setCurrent] = useState(0);
   const listRef = useCurrentInView<HTMLOListElement>(current);
   const done = useMemo(() => steps.slice(0, current + 1), [steps, current]);
@@ -32,6 +33,7 @@ export function Replay({ steps, motor }: { steps: StepRecord[]; motor: Motor }) 
           <ModelFrame picture={{ of: "DISC_BRAKE", selected, removed: state.removed }}>
             <DiscBrakeCanvas
               motor={motor}
+              pads={pads}
               selected={selected}
               removed={state.removed}
               replaced={state.replaced}

@@ -33,6 +33,21 @@ export function formatMm(valueMm: number, tool: Tool) {
   return `${text} mm`;
 }
 
+/** Tebal kampas yang digambar di model 3D. Komponen lain digambar sama di semua kasus. */
+export type VisiblePads = { INNER_PAD?: number; OUTER_PAD?: number };
+
+/**
+ * Dibulatkan ke atas per 0,5 mm. Kampas yang aus jadi terlihat aus, tetapi angka persisnya
+ * tidak ikut terkirim ke browser dan tetap harus diukur.
+ */
+export function findVisiblePads(measurements: readonly { component: Component; actualMm: number }[]): VisiblePads {
+  const thicknessOf = (pad: Component) => {
+    const actualMm = measurements.find(({ component }) => component === pad)?.actualMm;
+    return actualMm && Math.ceil(actualMm * 2) / 2;
+  };
+  return { INNER_PAD: thicknessOf("INNER_PAD"), OUTER_PAD: thicknessOf("OUTER_PAD") };
+}
+
 // BELUM DIVERIFIKASI: tanda rusaknya belum dicek ke buku servis.
 /**
  * Part yang diperiksa dengan tangan, karena rusaknya tidak terlihat dari ukurannya.

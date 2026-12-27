@@ -1,15 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Component } from "../generated/prisma/enums.ts";
+import { CASES } from "../prisma/cases.ts";
 import {
   COMPONENTS,
   findInstallBlockers,
   findRemoveBlockers,
+  findVisiblePads,
   formatMm,
   readWithTool,
 } from "./brake.ts";
 
 const removed = (...components: Component[]) => new Set(components);
+
+test("kampas di model terlihat aus hanya kalau ukurannya di bawah batas", () => {
+  for (const { slug, measurements } of CASES) {
+    const visible = findVisiblePads(measurements);
+    for (const { component, actualMm, limitMm } of measurements) {
+      if (component !== "INNER_PAD" && component !== "OUTER_PAD") continue;
+      assert.equal((visible[component] ?? 0) <= limitMm, actualMm < limitMm, `${slug}: ${component}`);
+      assert.ok(Number.isInteger((visible[component] ?? 0) * 2), `${slug}: angkanya tidak dibulatkan`);
+    }
+  }
+});
 
 test("pin kampas bisa dilepas pertama", () => {
   assert.deepEqual(findRemoveBlockers("PAD_PIN", removed()), []);
