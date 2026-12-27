@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { MotorImage } from "@/components/motor-image";
 import { SiteHeader } from "@/components/site-header";
+import { MOTORS, motorPath } from "@/lib/guide";
 import { MAX_SCORE, type Score, SCORE_LABELS } from "@/lib/scoring";
 import { LogoMeaning } from "./_landing/logo-meaning";
 import { ScoreRuler } from "./_landing/score-ruler";
@@ -15,18 +17,34 @@ export default function LandingPage() {
             Latihan servis rem cakram dan belajar part motor matic, manual, dan kopling dalam 3D,
             langsung di HP. Untuk siswa SMK jurusan sepeda motor.
           </p>
-          <div className="mt-4 flex flex-col items-start gap-1">
-            <Link href="/masuk" className="btn btn-primary">
-              Masuk dan mulai kasus
-            </Link>
-            <Link href="/belajar" className="link inline-flex min-h-11 items-center">
-              Pelajari part dulu
-            </Link>
-          </div>
+          <Link href="/masuk" className="btn btn-primary mt-4">
+            Masuk dan mulai kasus
+          </Link>
+          <MotorLinks />
         </Story>
         <ScoreRules />
         <Closing />
       </main>
+    </>
+  );
+}
+
+function MotorLinks() {
+  return (
+    <>
+      <p className="mt-5">Belum punya akun? Pelajari part-nya dulu.</p>
+      <ul className="mt-1 grid grid-cols-3 gap-3">
+        {Object.values(MOTORS).map((motor) => (
+          <li key={motor.id}>
+            <Link href={motorPath(motor)} className="group block">
+              <MotorImage motorId={motor.id} sizes="8rem" className="h-auto w-full" />
+              <span className="font-semibold underline decoration-1 underline-offset-4 group-hover:decoration-active group-hover:decoration-4">
+                {motor.label}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
