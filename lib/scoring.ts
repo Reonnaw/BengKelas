@@ -59,7 +59,7 @@ export function findResult(input: StepInput, { measurements, failedInspections }
   return measurement ? { valueMm: readWithTool(input.tool, measurement.actualMm) } : null;
 }
 
-/** Part yang terbukti rusak: ukurannya di bawah batas, atau hasil periksanya buruk. */
+/** Temuan yang membuktikan kerusakan: ukurannya di bawah batas, atau hasil periksanya buruk. */
 export function findProof({ measurements, failedInspections }: AnswerKey) {
   const worn = measurements.filter(({ actualMm, limitMm }) => actualMm < limitMm);
   return [...worn.map(({ component }) => component), ...failedInspections];

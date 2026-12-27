@@ -37,8 +37,8 @@ test("kasus di satu motor punya keluhan yang sama dan penyebab yang berbeda", ()
   for (const motor of Object.values(Motor)) {
     const cases = CASES.filter((serviceCase) => serviceCase.motor === motor);
     assert.equal(new Set(cases.map(({ complaint }) => complaint)).size, 1, motor);
-    assert.equal(new Set(cases.map(({ correctDiagnosis }) => correctDiagnosis)).size, 3, motor);
-    assert.equal(cases.length, 3, motor);
+    assert.equal(new Set(cases.map(({ correctDiagnosis }) => correctDiagnosis)).size, 4, motor);
+    assert.equal(cases.length, 4, motor);
   }
 });
 
@@ -53,6 +53,14 @@ test("cakram aus hanya ketahuan dengan mikrometer", () => {
 
 test("part yang harus diganti selalu yang terbukti rusak", () => {
   for (const serviceCase of CASES) {
-    assert.deepEqual(serviceCase.partsToReplace, findProof(serviceCase));
+    const proof = findProof(serviceCase);
+    assert.ok(serviceCase.partsToReplace.every((part) => proof.includes(part)), serviceCase.slug);
+  }
+});
+
+test("setiap penyebab meninggalkan temuan yang berbeda", () => {
+  for (const motor of Object.values(Motor)) {
+    const proofs = CASES.filter((serviceCase) => serviceCase.motor === motor).map((item) => findProof(item).join());
+    assert.equal(new Set(proofs).size, proofs.length, motor);
   }
 });

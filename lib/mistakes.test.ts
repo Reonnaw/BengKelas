@@ -66,7 +66,7 @@ test("urutan, alat, bukti, dan part yang salah dicatat masing-masing", () => {
     "Kampas luar tidak diukur",
     "Cakram diukur dengan jangka sorong, bukan mikrometer",
     "Kampas dalam dijadikan bukti, padahal masih bagus",
-    "Seal piston rusak, tetapi tidak dijadikan bukti",
+    "Temuan di seal piston tidak dijadikan bukti",
     "Kampas dalam diganti, padahal masih bagus",
     "Seal piston rusak, tetapi tidak diganti",
   ]);

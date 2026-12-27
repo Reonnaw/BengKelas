@@ -37,15 +37,20 @@ export function formatMm(valueMm: number, tool: Tool) {
 /**
  * Part yang diperiksa dengan tangan, karena rusaknya tidak terlihat dari ukurannya.
  * Kalimatnya harus benar juga untuk part yang sudah dilepas.
+ * Seal mengeras saat piston macet maupun saat bocor, jadi penyebabnya baru jelas dari temuan lainnya.
  */
 export const INSPECTIONS: Partial<Record<Component, { good: string; faulty: string }>> = {
+  CALIPER_BODY: {
+    good: "kering, tidak ada minyak rem di sekitar piston",
+    faulty: "basah oleh minyak rem di sekitar piston",
+  },
   PISTON: {
     good: "tidak seret di lubangnya",
     faulty: "seret di lubangnya",
   },
   PISTON_SEAL: {
-    good: "lentur, tidak ada rembesan minyak rem",
-    faulty: "mengeras, tidak ada rembesan minyak rem",
+    good: "masih lentur",
+    faulty: "mengeras, tidak lentur lagi",
   },
 };
 

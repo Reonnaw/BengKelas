@@ -1,5 +1,5 @@
 import { COMPONENT_LABELS, isReadCorrectly, TOOLS } from "./brake.ts";
-import { describeTriedStep, DIAGNOSIS_LABELS, replaySteps, type StepRecord } from "./practice.ts";
+import { describeTriedStep, DIAGNOSIS_LABELS, listLabels, replaySteps, type StepRecord } from "./practice.ts";
 import { type AnswerKey, findProof, type Score } from "./scoring.ts";
 
 export type Mistake = { aspect: keyof Score; label: string };
@@ -37,7 +37,7 @@ export function findMistakes(steps: readonly StepRecord[], key: AnswerKey): Mist
     add("diagnosis", `${COMPONENT_LABELS[component]} dijadikan bukti, padahal masih bagus`);
   }
   for (const component of proof.filter((item) => !evidence.includes(item))) {
-    add("diagnosis", `${COMPONENT_LABELS[component]} rusak, tetapi tidak dijadikan bukti`);
+    add("diagnosis", `Temuan di ${listLabels([component])} tidak dijadikan bukti`);
   }
   for (const component of [...replaced].filter((item) => !key.partsToReplace.includes(item))) {
     add("parts", `${COMPONENT_LABELS[component]} diganti, padahal masih bagus`);

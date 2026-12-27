@@ -87,6 +87,7 @@ export function workOn(key: AnswerKey, slips: Slips): StepRecord[] {
     const tool = wrongTool.includes(component) ? otherTool : correctTool;
     take({ type: "MEASURE", component, tool, readMm: readWithTool(tool, actualMm) });
   }
+  if (evidence.includes("CALIPER_BODY")) take({ type: "INSPECT", component: "CALIPER_BODY" });
   take({ type: "INSPECT", component: "PISTON" });
   if (stopsBeforeDiagnosis) return steps;
 

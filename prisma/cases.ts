@@ -17,7 +17,8 @@ const CAUSES = {
   PADS_WORN: { partsToReplace: ["INNER_PAD", "OUTER_PAD"], failedInspections: [] },
   PISTON_STUCK: { partsToReplace: ["PISTON", "PISTON_SEAL"], failedInspections: ["PISTON", "PISTON_SEAL"] },
   DISC_WORN: { partsToReplace: ["DISC"], failedInspections: [] },
-} satisfies Partial<Record<Diagnosis, Pick<AnswerKey, "partsToReplace" | "failedInspections">>>;
+  PISTON_SEAL_LEAK: { partsToReplace: ["PISTON_SEAL"], failedInspections: ["CALIPER_BODY", "PISTON_SEAL"] },
+} satisfies Record<Diagnosis, Pick<AnswerKey, "partsToReplace" | "failedInspections">>;
 
 /** Alat, batas, dan nilai tiap ukuran sama di semua kasus. Yang berbeda hanya ukuran sebenarnya. */
 function measure(innerPadMm: number, outerPadMm: number, discMm: number): AnswerKey["measurements"] {
@@ -31,7 +32,7 @@ function measure(innerPadMm: number, outerPadMm: number, discMm: number): Answer
 function defineCase(
   slug: string,
   motor: Motor,
-  correctDiagnosis: keyof typeof CAUSES,
+  correctDiagnosis: Diagnosis,
   measurements: AnswerKey["measurements"],
 ): ServiceCase {
   return { slug, motor, ...COMPLAINTS[motor], correctDiagnosis, ...CAUSES[correctDiagnosis], measurements };
@@ -46,12 +47,15 @@ export const CASES: readonly ServiceCase[] = [
   defineCase("kampas-habis", "MATIC", "PADS_WORN", measure(0.7, 0.8, 3.42)),
   defineCase("matic-piston-macet", "MATIC", "PISTON_STUCK", measure(2.4, 1.7, 3.51)),
   defineCase("matic-cakram-aus", "MATIC", "DISC_WORN", measure(2.3, 2.2, 2.97)),
+  defineCase("matic-seal-bocor", "MATIC", "PISTON_SEAL_LEAK", measure(2.5, 2.4, 3.45)),
 
   defineCase("piston-macet", "MANUAL", "PISTON_STUCK", measure(2.2, 1.6, 3.38)),
   defineCase("manual-kampas-habis", "MANUAL", "PADS_WORN", measure(0.9, 0.6, 3.36)),
   defineCase("manual-cakram-aus", "MANUAL", "DISC_WORN", measure(2.1, 2.3, 2.96)),
+  defineCase("manual-seal-bocor", "MANUAL", "PISTON_SEAL_LEAK", measure(2.3, 2.1, 3.41)),
 
   defineCase("cakram-aus", "KOPLING", "DISC_WORN", measure(2.6, 2.5, 2.98)),
   defineCase("kopling-kampas-habis", "KOPLING", "PADS_WORN", measure(0.6, 0.9, 3.47)),
   defineCase("kopling-piston-macet", "KOPLING", "PISTON_STUCK", measure(2.5, 1.8, 3.44)),
+  defineCase("kopling-seal-bocor", "KOPLING", "PISTON_SEAL_LEAK", measure(2.7, 2.6, 3.52)),
 ];
