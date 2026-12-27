@@ -55,10 +55,14 @@ export async function addStudents(teacherId: string, classroomId: string, names:
   return accounts;
 }
 
+const isTaughtBy = (teacherId: string, studentId: string) => {
+  return { id: studentId, role: "STUDENT" as const, classroom: taughtBy(teacherId) };
+};
+
 /** Kosong jika siswanya tidak ada di kelas guru ini. */
 export async function resetPassword(teacherId: string, studentId: string): Promise<NewAccount | null> {
   const student = await db.user.findFirst({
-    where: { id: studentId, role: "STUDENT", classroom: taughtBy(teacherId) },
+    where: isTaughtBy(teacherId, studentId),
     select: { name: true, username: true },
   });
   if (!student) return null;
@@ -66,4 +70,33 @@ export async function resetPassword(teacherId: string, studentId: string): Promi
   const password = createPassword();
   await db.user.update({ where: { id: studentId }, data: { passwordHash: hashPassword(password) } });
   return { ...student, password };
+}
+
+/** Kosong jika siswa atau kelas tujuannya bukan milik guru ini. */
+export async function moveStudent(teacherId: string, studentId: string, classroomId: string): Promise<Classroom | null> {
+  const classroom = await db.classroom.findFirst({
+    where: { id: classroomId, ...taughtBy(teacherId) },
+    select: { id: true, name: true },
+  });
+  if (!classroom) return null;
+
+  const { count } = await db.user.updateMany({ where: isTaughtBy(teacherId, studentId), data: { classroomId } });
+  return count > 0 ? classroom : null;
+}
+
+/**
+ * Catatan langkah tidak bisa dihapus dari basis data. Jadi yang dihapus adalah nama, username, dan kata sandinya,
+ * dan siswa tanpa kelas tidak bisa masuk lagi.
+ */
+export async function removeStudent(teacherId: string, studentId: string): Promise<boolean> {
+  const { count } = await db.user.updateMany({
+    where: isTaughtBy(teacherId, studentId),
+    data: {
+      name: "Siswa dihapus",
+      username: `dihapus-${studentId}`,
+      passwordHash: hashPassword(createPassword()),
+      classroomId: null,
+    },
+  });
+  return count > 0;
 }

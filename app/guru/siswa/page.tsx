@@ -8,7 +8,7 @@ import { chooseClassroom, getClassrooms, getStudents } from "@/lib/classrooms";
 import { requireTeacher } from "@/lib/session";
 import { ClassTabs } from "../class-tabs";
 import { ClassSection } from "../section";
-import { ClassroomForm, PasswordForm, StudentsForm } from "./forms";
+import { ClassroomForm, StudentActions, StudentsForm } from "./forms";
 
 export const metadata: Metadata = { title: "Kelola siswa" };
 
@@ -39,17 +39,28 @@ async function StudentsContent({ searchParams }: Pick<StudentsPageProps, "search
           <Link href={`/guru?kelas=${classroom.id}`} className="link inline-flex min-h-11 items-center">
             Kembali ke ringkasan kelas
           </Link>
-          <ClassSection title={classroom.name} note={`${students.length} siswa. Kalau ada yang lupa kata sandi, ganti di sini.`}>
+          <ClassSection title={classroom.name} note={`${students.length} siswa. Buka namanya untuk mengganti kata sandi, memindah kelas, atau menghapus.`}>
             {students.length === 0 ? (
               <p>Belum ada siswa di kelas ini. Tulis namanya di bawah.</p>
             ) : (
               <ul className="border-t border-line">
                 {students.map(({ id, name, username }) => (
-                  <li key={id} className="flex flex-wrap items-center justify-between gap-x-6 border-b border-line py-1">
-                    <span>
-                      {name} <span className="text-muted">{username}</span>
-                    </span>
-                    <PasswordForm studentId={id} name={name} />
+                  <li key={id} className="border-b border-line">
+                    <details className="group">
+                      <summary className="-mx-3 flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-x-6 px-3 hover:bg-panel [&::-webkit-details-marker]:hidden">
+                        <span>
+                          {name} <span className="text-muted">{username}</span>
+                        </span>
+                        <span className="link">
+                          <span className="group-open:hidden">Kelola</span>
+                          <span className="hidden group-open:inline">Tutup</span>
+                        </span>
+                      </summary>
+                      <StudentActions
+                        student={{ id, name }}
+                        otherClassrooms={classrooms.filter((other) => other.id !== classroom.id)}
+                      />
+                    </details>
                   </li>
                 ))}
               </ul>

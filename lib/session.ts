@@ -13,7 +13,8 @@ export const getCurrentUser = cache(async () => {
   if (!session?.user?.id) return null;
 
   return db.user.findUnique({
-    where: { id: session.user.id },
+    // Siswa tanpa kelas sudah dihapus gurunya, jadi sesinya tidak berlaku lagi.
+    where: { id: session.user.id, OR: [{ role: "TEACHER" }, { classroomId: { not: null } }] },
     select: { id: true, name: true, role: true },
   });
 });
