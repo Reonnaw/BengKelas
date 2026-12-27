@@ -76,6 +76,11 @@ export function findPart(system: SystemGuide, slug: string) {
   return Object.keys(system.parts).find((part) => toSlug(system.parts[part].label) === slug) ?? null;
 }
 
+/** Part yang masih menghalangi. Kosong berarti part ini bisa dilepas sekarang. */
+export function findBlockingParts(system: SystemGuide, part: string, removed: ReadonlySet<string>) {
+  return system.removedAfter[part].filter((other) => !removed.has(other));
+}
+
 export function describeRemoval(system: SystemGuide, part: string) {
   const blockers = system.removedAfter[part].map((blocker) => system.parts[blocker].label);
   return blockers.length === 0

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { describeRemoval, findMotor, findPart, findSystem, MOTORS, motorPath, partPath, systemPath } from "./index.ts";
+import { describeRemoval, findBlockingParts, findMotor, findPart, findSystem, MOTORS, motorPath, partPath, systemPath } from "./index.ts";
 
 const motors = Object.values(MOTORS);
 const systems = [...new Set(motors.flatMap((motor) => motor.systems))];
@@ -31,6 +31,16 @@ test("part ditulis sesuai urutan bongkar", () => {
       for (const blocker of system.removedAfter[part]) {
         assert.ok(order.indexOf(blocker) < order.indexOf(part), `${blocker} sebelum ${part}`);
       }
+    }
+  }
+});
+
+test("latihan bongkar bisa diselesaikan sesuai urutan part", () => {
+  for (const system of systems) {
+    const removed = new Set<string>();
+    for (const part of Object.keys(system.parts)) {
+      assert.deepEqual(findBlockingParts(system, part, removed), [], `${system.id}: ${part}`);
+      removed.add(part);
     }
   }
 });
