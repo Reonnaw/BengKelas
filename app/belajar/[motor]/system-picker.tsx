@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MOTOR_CANVASES } from "@/components/models/canvases";
+import { SystemImage } from "@/components/system-image";
 import { ModelFrame } from "@/components/viewer/model-frame";
 import { MOTORS, systemPath } from "@/lib/guide";
 import type { MotorId } from "@/lib/guide/types";
@@ -42,7 +43,7 @@ export function SystemPicker({ motorId }: { motorId: MotorId }) {
           <li key={system.id} className="border-b border-line">
             <Link
               href={systemPath(motor, system)}
-              className={`-mx-2 block px-2 py-4 -outline-offset-3 transition-colors ${
+              className={`-mx-2 grid grid-cols-[5.5rem_1fr] items-center gap-4 px-2 py-3 -outline-offset-3 transition-colors ${
                 highlighted === system.id ? "bg-active" : ""
               }`}
               onPointerEnter={() => setHighlighted(system.id)}
@@ -50,11 +51,14 @@ export function SystemPicker({ motorId }: { motorId: MotorId }) {
               onFocus={() => setHighlighted(system.id)}
               onBlur={() => setHighlighted(null)}
             >
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="font-heading text-2xl font-semibold">{system.label}</span>
-                <span>{Object.keys(system.parts).length} part</span>
+              <SystemImage systemId={system.id} motorId={motorId} sizes="5.5rem" className="h-20 w-full object-contain" />
+              <span>
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="font-heading text-2xl font-semibold">{system.label}</span>
+                  <span className="shrink-0">{Object.keys(system.parts).length} part</span>
+                </span>
+                <span className="mt-1 block leading-snug">{system.summary}</span>
               </span>
-              <span className="mt-1 block">{system.summary}</span>
             </Link>
           </li>
         ))}
