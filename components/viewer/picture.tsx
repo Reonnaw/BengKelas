@@ -8,7 +8,7 @@ export type PictureProps = {
   of: SystemId | MotorId;
   /** Motor tempat sistemnya terpasang. Dipakai kalau bentuk part-nya berbeda di tiap motor. */
   motor?: MotorId;
-  selected?: string | null;
+  selected?: string | readonly string[] | null;
   removed?: ReadonlySet<string>;
   onSelect?: (part: string) => void;
   onHover?: (part: string | null) => void;
@@ -32,6 +32,7 @@ const GRAY_TO_YELLOW = `
 export default function Picture({ of, motor, selected, removed = NO_PARTS, onSelect, onHover }: PictureProps) {
   const id = useId();
   const { image, width, height, parts } = VARIANTS[`${of}_${motor}`] ?? drawings[of];
+  const selectedParts: readonly string[] = typeof selected === "string" ? [selected] : (selected ?? []);
   const outlines = Object.entries<string>(parts);
   const clip = (isShown: (part: string) => boolean) =>
     outlines
@@ -41,7 +42,7 @@ export default function Picture({ of, motor, selected, removed = NO_PARTS, onSel
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="size-full" aria-hidden="true">
       <clipPath id={`${id}-installed`}>{clip((part) => !removed.has(part))}</clipPath>
-      <clipPath id={`${id}-selected`}>{clip((part) => part === selected)}</clipPath>
+      <clipPath id={`${id}-selected`}>{clip((part) => selectedParts.includes(part))}</clipPath>
       <filter id={`${id}-yellow`} colorInterpolationFilters="sRGB">
         <feColorMatrix values={GRAY_TO_YELLOW} />
       </filter>
@@ -53,7 +54,7 @@ export default function Picture({ of, motor, selected, removed = NO_PARTS, onSel
         height={height}
         clipPath={`url(#${id}-selected)`}
         filter={`url(#${id}-yellow)`}
-        opacity={selected && removed.has(selected) ? 0.5 : 1}
+        opacity={selectedParts.some((part) => removed.has(part)) ? 0.5 : 1}
       />
       {outlines.map(([part, outline]) => (
         <path
@@ -61,7 +62,7 @@ export default function Picture({ of, motor, selected, removed = NO_PARTS, onSel
           d={outline}
           fillRule="evenodd"
           vectorEffect="non-scaling-stroke"
-          className={`fill-transparent ${part === selected ? "stroke-ink stroke-2" : "stroke-transparent stroke-10"} ${
+          className={`fill-transparent ${selectedParts.includes(part) ? "stroke-ink stroke-2" : "stroke-transparent stroke-10"} ${
             onSelect ? "cursor-pointer hover:fill-active/25" : ""
           }`}
           onClick={() => onSelect?.(part)}

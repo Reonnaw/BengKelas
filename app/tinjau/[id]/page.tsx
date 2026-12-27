@@ -43,24 +43,30 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
   const { title, motor, correctDiagnosis } = attempt.case;
   const answerAndBackLink = (
     <>
-      <p className="mt-3">Kerusakan yang benar: {DIAGNOSIS_LABELS[correctDiagnosis].toLowerCase()}.</p>
-      <Link href={`/guru?kelas=${student.classroomId}`} className="btn btn-secondary mt-5 w-full sm:w-auto">
+      <p className="text-lg">Kerusakan yang benar: {DIAGNOSIS_LABELS[correctDiagnosis].toLowerCase()}.</p>
+      <Link href={`/guru?kelas=${student.classroomId}`} className="btn btn-secondary mt-4 w-full focus-visible:outline-white sm:w-auto">
         Kembali ke ringkasan kelas
       </Link>
     </>
   );
 
   return (
-    <Page title={student.name}>
-      <p className="text-lg">
-        {title}, {MOTORS[motor].label.toLowerCase()}
-      </p>
-      <p className="mt-1 text-muted">
-        {finishedAt
-          ? `Selesai ${timeFormat.format(finishedAt)} WIB`
-          : `Dikerjakan sejak ${timeFormat.format(startedAt)} WIB, belum selesai`}
-      </p>
-      <ScoreHistory attempts={history} path="/tinjau" currentId={id} />
+    <Page
+      title={student.name}
+      intro={
+        <>
+          <p className="text-lg">
+            {title}, {MOTORS[motor].label.toLowerCase()}
+          </p>
+          <p className="mt-1 text-muted">
+            {finishedAt
+              ? `Selesai ${timeFormat.format(finishedAt)} WIB`
+              : `Dikerjakan sejak ${timeFormat.format(startedAt)} WIB, belum selesai`}
+          </p>
+          <ScoreHistory attempts={history} path="/tinjau" currentId={id} />
+        </>
+      }
+    >
       {steps.length > 0 && <Replay key={id} steps={steps} motor={motor} pads={findVisiblePads(attempt.case.measurements)} />}
       <div className="mt-8">
         {finishedAt ? (

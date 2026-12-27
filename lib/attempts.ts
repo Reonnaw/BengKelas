@@ -43,7 +43,7 @@ export const SCORE_FIELDS = {
 type SavedScore = Record<keyof typeof SCORE_FIELDS, number | null>;
 
 /** Percobaan yang sudah selesai, beserta kunci jawabannya. */
-export type GradedAttempt = SavedScore & { case: AnswerKey; steps: StepRecord[] };
+export type GradedAttempt = SavedScore & { case: AnswerKey & { motor: Motor }; steps: StepRecord[] };
 
 export function readScore(attempt: SavedScore): Score {
   return {

@@ -26,7 +26,7 @@ export function Replay({ steps, motor, pads }: { steps: StepRecord[]; motor: Mot
   return (
     <section
       aria-label="Langkah siswa"
-      className="-mx-4 mt-6 border-y border-line sm:-mx-6 md:mx-0 md:grid md:h-[40rem] md:max-h-[calc(100dvh-1.5rem)] md:grid-cols-[1fr_20rem] md:border-x lg:grid-cols-[1fr_24rem]"
+      className="-mx-4 border-y border-line sm:-mx-6 md:mx-0 md:grid md:h-[40rem] md:max-h-[calc(100dvh-1.5rem)] md:grid-cols-[1fr_20rem] md:border-x lg:grid-cols-[1fr_24rem]"
     >
       <div className="top-0 z-10 flex min-h-0 flex-col border-b border-line bg-white md:border-r md:border-b-0 max-md:[@media(min-height:40rem)]:sticky">
         <div className="h-[36dvh] min-h-60 md:h-auto md:min-h-0 md:flex-1">

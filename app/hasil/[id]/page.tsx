@@ -8,6 +8,7 @@ import { ScoreHistory } from "@/components/score-history";
 import { ScoreReport } from "@/components/score-report";
 import { SiteHeader } from "@/components/site-header";
 import { getFinishedAttempt } from "@/lib/attempts";
+import { MOTORS } from "@/lib/guide";
 import { DIAGNOSIS_LABELS, replaySteps } from "@/lib/practice";
 import { requireStudent } from "@/lib/session";
 
@@ -34,20 +35,25 @@ async function ResultContent({ params }: Pick<PageProps<"/hasil/[id]">, "params"
   const cause = DIAGNOSIS_LABELS[correctDiagnosis].toLowerCase();
 
   return (
-    <Page title={attempt.case.title}>
-      <ScoreHistory attempts={attempt.history} path="/hasil" currentId={id} />
-      <div className="mt-6 border-t border-line pt-6">
-        <ScoreReport attempt={attempt}>
-          <p className="mt-3">
-            {replaySteps(attempt.steps).diagnosis === correctDiagnosis
-              ? `Diagnosismu tepat: ${cause}.`
-              : `Diagnosismu belum tepat. Penyebabnya ${cause}.`}
-          </p>
-          <Link href="/kasus" className="btn btn-primary mt-5 w-full sm:w-auto">
-            Kembali ke daftar kasus
-          </Link>
-        </ScoreReport>
-      </div>
+    <Page
+      title={attempt.case.title}
+      intro={
+        <>
+          <p className="text-lg">{MOTORS[attempt.case.motor].label}</p>
+          <ScoreHistory attempts={attempt.history} path="/hasil" currentId={id} />
+        </>
+      }
+    >
+      <ScoreReport attempt={attempt}>
+        <p className="text-lg">
+          {replaySteps(attempt.steps).diagnosis === correctDiagnosis
+            ? `Diagnosismu tepat: ${cause}.`
+            : `Diagnosismu belum tepat. Penyebabnya ${cause}.`}
+        </p>
+        <Link href="/kasus" className="btn btn-secondary mt-4 w-full focus-visible:outline-white sm:w-auto">
+          Kembali ke daftar kasus
+        </Link>
+      </ScoreReport>
     </Page>
   );
 }

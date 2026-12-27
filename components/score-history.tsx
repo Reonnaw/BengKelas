@@ -22,7 +22,7 @@ export function ScoreHistory({ attempts, path, currentId }: ScoreHistoryProps) {
               href={`${path}/${id}`}
               aria-current={id === currentId ? "page" : undefined}
               className={`block h-full min-w-28 px-2.5 pt-1.5 pb-3 whitespace-nowrap tabular-nums -outline-offset-3 ${
-                id === currentId ? "bg-active" : "hover:bg-panel"
+                id === currentId ? "bg-active" : "bg-white hover:bg-panel"
               }`}
             >
               <span className="block">Percobaan {i + 1}</span>

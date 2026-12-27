@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import { CheckIcon, CrossIcon } from "@/components/icons";
+import { ScoreScale } from "@/components/score-scale";
+import Picture from "@/components/viewer/picture";
 import type { Component } from "@/generated/prisma/enums";
 import { type GradedAttempt, readScore } from "@/lib/attempts";
 import { COMPONENT_LABELS, describeInspection, formatMm, TOOLS } from "@/lib/brake";
 import { describeMisreading, describeRecordedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
 import { findProof, MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
 
-/** Skor dan rinciannya, dibaca siswa dan guru. `children` ditulis di bawah angka skornya. */
+/** Skor dan rinciannya, dibaca siswa dan guru. `children` ditulis di samping angka skornya, di atas warna gelap. */
 export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; children: ReactNode }) {
   const score = readScore(attempt);
-  const { correctDiagnosis, partsToReplace, measurements } = attempt.case;
+  const { correctDiagnosis, partsToReplace, measurements, motor } = attempt.case;
   const { diagnosis, evidence, readings, inspections, replaced } = replaySteps(attempt.steps);
   const rejectedSteps = attempt.steps.filter(({ accepted }) => !accepted);
   const proof = findProof(attempt.case);
@@ -23,15 +25,28 @@ export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; chi
   }
 
   return (
-    <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[18rem_1fr]">
-      <div className="lg:sticky lg:top-6 lg:self-start">
-        <p className="font-heading text-xl font-semibold tabular-nums">
-          <span className="text-7xl leading-none">{totalScore(score)}</span> dari 100
-        </p>
-        {children}
+    <>
+      <div className="grid bg-ink text-white lg:grid-cols-[1fr_24rem]">
+        <div className="flex flex-col justify-between gap-8 p-5 sm:p-8">
+          <div className="grid gap-x-10 gap-y-4 sm:grid-cols-[auto_1fr] sm:items-center">
+            <p className="font-heading text-xl font-semibold tabular-nums">
+              <span className="text-8xl leading-none sm:text-9xl">{totalScore(score)}</span> dari 100
+            </p>
+            <div>{children}</div>
+          </div>
+          <ScoreScale score={score} />
+        </div>
+        <figure className="flex flex-col bg-panel p-4 text-ink">
+          <div className="mx-auto h-64 w-full lg:h-auto lg:min-h-72 lg:flex-1">
+            <Picture of="DISC_BRAKE" motor={motor} selected={partsToReplace} />
+          </div>
+          <figcaption className="mt-2">
+            Yang kuning harus diganti: <strong>{listLabels(partsToReplace)}</strong>.
+          </figcaption>
+        </figure>
       </div>
 
-      <div>
+      <div className="mt-8 gap-x-14 lg:columns-2">
         <Section aspect="diagnosis" score={score}>
           <Finding isCorrect={diagnosis === correctDiagnosis}>
             Kerusakan yang dipilih: {diagnosis ? DIAGNOSIS_LABELS[diagnosis].toLowerCase() : "tidak ada"}.
@@ -83,11 +98,9 @@ export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; chi
           </Finding>
         </Section>
 
-        <p className="mt-4 text-muted">
-          Ukuran dan urutan servis di kasus ini BELUM DIVERIFIKASI ke buku servis.
-        </p>
       </div>
-    </div>
+      <p className="mt-2 text-muted">Ukuran dan urutan servis di kasus ini BELUM DIVERIFIKASI ke buku servis.</p>
+    </>
   );
 }
 
@@ -95,8 +108,8 @@ type SectionProps = { aspect: keyof Score; score: Score; children: ReactNode };
 
 function Section({ aspect, score, children }: SectionProps) {
   return (
-    <section className="border-b border-line pb-5 not-first:pt-5">
-      <h2 className="flex items-baseline justify-between gap-4 text-xl">
+    <section className="mb-7 break-inside-avoid border-t border-ink pt-3">
+      <h2 className="flex items-baseline justify-between gap-4 text-2xl">
         {SCORE_LABELS[aspect]}
         <span className="text-2xl tabular-nums">
           {score[aspect]} <span className="text-base text-muted">/ {MAX_SCORE[aspect]}</span>
