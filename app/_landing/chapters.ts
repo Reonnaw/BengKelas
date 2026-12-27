@@ -6,7 +6,7 @@ type Point = [x: number, y: number, z: number];
 /** Satu keadaan di layar. Satuan jaraknya mengikuti model rem, dan titik nolnya di tengah cakram. */
 export type Scene = {
   removed: readonly Component[];
-  /** Part rem yang sedang dilepas atau dipasang. */
+  /** Part rem yang sedang dilepas, diperiksa, atau dipasang. */
   selected: Component | null;
   /** Sistem yang menyala di motor tembus pandang. */
   system: SystemId | null;
@@ -21,8 +21,8 @@ export type Chapter = {
   /** Panjang guliran bab ini, ditulis sebagai kelas Tailwind. */
   length: string;
   scenes: readonly Scene[];
-  /** Ditulis di atas nama part yang sedang bergerak. */
-  action?: string;
+  /** Isi di bawah teksnya. */
+  detail: "complaints" | "steps" | "scale" | "findings" | "systems";
 };
 
 const REMOVAL_ORDER: readonly Component[] = [
@@ -31,6 +31,15 @@ const REMOVAL_ORDER: readonly Component[] = [
   "CALIPER_BODY",
   "OUTER_PAD",
   "INNER_PAD",
+];
+
+const CHECK_ORDER: readonly Component[] = [
+  "INNER_PAD",
+  "OUTER_PAD",
+  "DISC",
+  "CALIPER_BODY",
+  "PISTON",
+  "PISTON_SEAL",
 ];
 
 const BRAKE: Scene = {
@@ -51,14 +60,15 @@ export const OPENING: Pick<Chapter, "scenes"> = {
   ],
 };
 
-const SHORT = "min-h-[62dvh] lg:min-h-[95dvh]";
+const SHORT = "min-h-[80dvh] lg:min-h-[95dvh]";
 
 export const CHAPTERS: readonly Chapter[] = [
   {
     title: "Terima keluhan",
-    text: "Pelanggan bilang, “Rem depan bunyi dan kurang pakem.” Penyebabnya harus kamu cari sendiri.",
+    text: "Tiap motor datang dengan keluhan pemiliknya. Penyebabnya harus kamu cari sendiri.",
     length: SHORT,
     scenes: [{ ...XRAY, camera: { position: [-3.5, 1.5, 9], target: [0.4, 0, 0] } }],
+    detail: "complaints",
   },
   {
     title: "Bongkar sesuai urutan",
@@ -69,7 +79,7 @@ export const CHAPTERS: readonly Chapter[] = [
       removed: REMOVAL_ORDER.slice(0, i + 1),
       selected,
     })),
-    action: "Dilepas",
+    detail: "steps",
   },
   {
     title: "Ukur",
@@ -83,18 +93,19 @@ export const CHAPTERS: readonly Chapter[] = [
         showsTools: true,
       },
     ],
+    detail: "scale",
   },
   {
     title: "Diagnosis dengan bukti",
     text: "Pilih kerusakannya, lalu tunjukkan temuan yang membuktikannya. Tanpa bukti, diagnosis tidak bisa dikirim.",
-    length: SHORT,
-    scenes: [
-      {
-        ...BRAKE,
-        removed: REMOVAL_ORDER,
-        camera: { position: [8.2, 1.3, 7], target: [0.4, -0.3, 0] },
-      },
-    ],
+    length: "min-h-[140dvh] lg:min-h-[180dvh]",
+    scenes: CHECK_ORDER.map((selected) => ({
+      ...BRAKE,
+      removed: [...REMOVAL_ORDER, "PISTON", "PISTON_SEAL"],
+      selected,
+      camera: { position: [8.2, 1.3, 7], target: [0.4, -0.3, 0] },
+    })),
+    detail: "findings",
   },
   {
     title: "Ganti, lalu pasang lagi",
@@ -108,7 +119,7 @@ export const CHAPTERS: readonly Chapter[] = [
       })).reverse(),
       BRAKE,
     ],
-    action: "Dipasang",
+    detail: "steps",
   },
   {
     title: "Lihat isi motornya",
@@ -120,6 +131,7 @@ export const CHAPTERS: readonly Chapter[] = [
       { ...XRAY, system: "CVT", camera: { position: [17, 4, 47], target: [11.5, 3.6, -1] } },
       { ...XRAY, system: "ENGINE", camera: { position: [-4, 3, 45], target: [11.5, 3.6, -1] } },
     ],
+    detail: "systems",
   },
 ];
 

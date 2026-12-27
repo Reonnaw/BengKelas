@@ -2,16 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { catchError } from "next/error";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { LoadingModel } from "@/components/viewer/loading-model";
 import { useViewMode } from "@/components/viewer/view-mode";
-import { COMPONENT_LABELS } from "@/lib/brake";
-import { MOTORS, systemPath } from "@/lib/guide";
-import type { SystemId } from "@/lib/guide/types";
 import motorImage from "@/public/motor-matic.webp";
-import { type Chapter, CHAPTERS, type Scene, SCENES } from "./chapters";
+import { DETAILS } from "./chapter-details";
+import { type Chapter, CHAPTERS, SCENES } from "./chapters";
 
 const StoryCanvas = dynamic(() => import("./story-canvas"), {
   ssr: false,
@@ -42,7 +39,7 @@ type StoryProps = { title: string; children: ReactNode };
 /** Menggulir halaman berarti menyelam ke rem motor, membongkarnya, lalu keluar lagi. */
 export function Story({ title, children }: StoryProps) {
   const chaptersRef = useRef<HTMLDivElement>(null);
-  const { scene, progressRef } = useStoryPosition(chaptersRef);
+  const { sceneIndex, progressRef } = useStoryPosition(chaptersRef);
   const mode = useViewMode();
 
   return (
@@ -55,7 +52,7 @@ export function Story({ title, children }: StoryProps) {
         <CanvasBoundary>
           {mode === null && <LoadingModel />}
           {mode === "2D" && <MotorPicture />}
-          {mode === "3D" && <StoryCanvas scene={scene} progressRef={progressRef} />}
+          {mode === "3D" && <StoryCanvas scene={SCENES[sceneIndex]} progressRef={progressRef} />}
         </CanvasBoundary>
       </div>
       {/* Di HP, gambarnya berada di antara judul dan teks pembuka. */}
@@ -74,7 +71,7 @@ export function Story({ title, children }: StoryProps) {
           <ChapterText
             key={chapter.title}
             chapter={chapter}
-            activeScene={chapter.scenes.includes(scene) ? scene : null}
+            step={sceneIndex - SCENES.indexOf(chapter.scenes[0])}
           />
         ))}
       </div>
@@ -82,63 +79,28 @@ export function Story({ title, children }: StoryProps) {
   );
 }
 
-function ChapterText({ chapter, activeScene }: { chapter: Chapter; activeScene: Scene | null }) {
-  const { title, text, length, scenes, action } = chapter;
-  const listsSystems = scenes.some(({ system }) => system);
+/** `step` adalah urutan adegan di bab ini. Negatif berarti babnya belum mulai. */
+function ChapterText({ chapter, step }: { chapter: Chapter; step: number }) {
+  const { title, text, length, scenes, detail } = chapter;
+  const isActive = step >= 0 && step < scenes.length;
+  const Detail = DETAILS[detail];
 
   return (
     <section className={`${length} lg:w-96`}>
-      <div className="sticky top-[47dvh] pb-10 lg:top-[30dvh]">
+      <div className="sticky top-[46dvh] pb-10 lg:top-[max(1.5rem,24dvh)]">
         <h2 className="text-3xl leading-snug sm:text-4xl">
           <span
             className={`-ml-2 box-decoration-clone px-2 py-0.5 transition-colors duration-300 ${
-              activeScene ? "bg-active" : ""
+              isActive ? "bg-active" : ""
             }`}
           >
             {title}
           </span>
         </h2>
         <p className="mt-3 max-w-prose text-lg leading-snug">{text}</p>
-        {action && (
-          <p className="mt-4 min-h-18 border-t border-line pt-2">
-            {activeScene?.selected && (
-              <>
-                <span className="block text-muted">{action}</span>
-                <span className="font-heading text-4xl font-semibold">
-                  {COMPONENT_LABELS[activeScene.selected]}
-                </span>
-              </>
-            )}
-          </p>
-        )}
-        {listsSystems && <SystemLinks active={activeScene?.system ?? null} />}
+        <Detail scenes={scenes} step={step} />
       </div>
     </section>
-  );
-}
-
-function SystemLinks({ active }: { active: SystemId | null }) {
-  return (
-    <>
-      <ul className="mt-4 border-t border-ink">
-        {MOTORS.MATIC.systems.map((system) => (
-          <li key={system.id} className="border-b border-line">
-            <Link
-              href={systemPath(MOTORS.MATIC, system)}
-              className={`-mx-2 flex min-h-12 items-baseline justify-between gap-3 px-2 py-2 -outline-offset-3 transition-colors duration-300 hover:bg-white ${
-                system.id === active ? "bg-active hover:bg-active" : ""
-              }`}
-            >
-              <span className="font-heading text-2xl font-semibold">{system.label}</span>
-              <span>{Object.keys(system.parts).length} part</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link href="/belajar" className="link mt-2 inline-flex min-h-11 items-center">
-        Lihat motor manual dan motor kopling
-      </Link>
-    </>
   );
 }
 
@@ -173,5 +135,5 @@ function useStoryPosition(chaptersRef: RefObject<HTMLElement | null>) {
     };
   }, [chaptersRef]);
 
-  return { scene: SCENES[sceneIndex], progressRef };
+  return { sceneIndex, progressRef };
 }
