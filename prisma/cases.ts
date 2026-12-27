@@ -1,17 +1,10 @@
 import type { Diagnosis, Motor } from "../generated/prisma/enums.ts";
+import { type Complaint, COMPLAINTS } from "../lib/complaints.ts";
 import type { AnswerKey } from "../lib/scoring.ts";
 
-type Complaint = { title: string; complaint: string };
 type ServiceCase = AnswerKey & Complaint & { slug: string; motor: Motor };
 
-// BELUM DIVERIFIKASI: keluhan, part yang diganti, dan ukuran di bawah belum dicek ke buku servis.
-
-/** Keluhan satu motor harus cocok untuk semua penyebabnya. Kalau tidak, jawabannya tertebak tanpa mengukur. */
-const COMPLAINTS: Record<Motor, Complaint> = {
-  MATIC: { title: "Rem depan bunyi", complaint: "Rem depan bunyi dan kurang pakem." },
-  MANUAL: { title: "Rem kurang pakem", complaint: "Rem depan kurang pakem walau tuasnya ditekan kuat." },
-  KOPLING: { title: "Tuas rem bergetar", complaint: "Rem depan kurang pakem dan tuasnya bergetar." },
-};
+// BELUM DIVERIFIKASI: part yang diganti dan ukuran di bawah belum dicek ke buku servis.
 
 const CAUSES = {
   PADS_WORN: { partsToReplace: ["INNER_PAD", "OUTER_PAD"], failedInspections: [] },
