@@ -6,11 +6,17 @@ import type { MotorId, SystemId } from "@/lib/guide/types";
 
 export type PictureProps = {
   of: SystemId | MotorId;
+  /** Motor tempat sistemnya terpasang. Dipakai kalau bentuk part-nya berbeda di tiap motor. */
+  motor?: MotorId;
   selected?: string | null;
   removed?: ReadonlySet<string>;
   onSelect?: (part: string) => void;
   onHover?: (part: string | null) => void;
 };
+
+type Drawing = (typeof drawings)[SystemId | MotorId];
+
+const VARIANTS: Partial<Record<string, Drawing>> = drawings;
 
 const NO_PARTS: ReadonlySet<string> = new Set();
 
@@ -23,9 +29,9 @@ const GRAY_TO_YELLOW = `
 
 // shortcut: gambar dan garis part dirender dari model 3D di luar repo, render ulang kalau bentuk part berubah.
 /** Semua part terurai dalam satu gambar. Garis tepi tiap part dipakai untuk mewarnai dan memilihnya. */
-export default function Picture({ of, selected, removed = NO_PARTS, onSelect, onHover }: PictureProps) {
+export default function Picture({ of, motor, selected, removed = NO_PARTS, onSelect, onHover }: PictureProps) {
   const id = useId();
-  const { image, width, height, parts } = drawings[of];
+  const { image, width, height, parts } = VARIANTS[`${of}_${motor}`] ?? drawings[of];
   const outlines = Object.entries<string>(parts);
   const clip = (isShown: (part: string) => boolean) =>
     outlines

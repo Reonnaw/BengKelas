@@ -56,8 +56,8 @@ export function SystemView({ motorId, system }: SystemViewProps) {
         <ModelFrame
           picture={
             drill
-              ? { of: system.id, selected: drill.touched, removed: drill.removed, onSelect: tryRemove }
-              : { of: system.id, selected, onSelect: openPart }
+              ? { of: system.id, motor: motorId, selected: drill.touched, removed: drill.removed, onSelect: tryRemove }
+              : { of: system.id, motor: motorId, selected, onSelect: openPart }
           }
         >
           {drill ? (

@@ -30,7 +30,7 @@ export function Replay({ steps, motor, pads }: { steps: StepRecord[]; motor: Mot
     >
       <div className="top-0 z-10 flex min-h-0 flex-col border-b border-line bg-white md:border-r md:border-b-0 max-md:[@media(min-height:40rem)]:sticky">
         <div className="h-[36dvh] min-h-60 md:h-auto md:min-h-0 md:flex-1">
-          <ModelFrame picture={{ of: "DISC_BRAKE", selected, removed: state.removed }}>
+          <ModelFrame picture={{ of: "DISC_BRAKE", motor, selected, removed: state.removed }}>
             <DiscBrakeCanvas
               motor={motor}
               pads={pads}
