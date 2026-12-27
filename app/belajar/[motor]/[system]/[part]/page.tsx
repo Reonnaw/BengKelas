@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { describeRemoval, findMotorSystem, findPart, partPath, toSlug } from "@/lib/guide";
+import { describeRemoval, findMotorSystem, findPart, partPath, systemPath, toSlug } from "@/lib/guide";
 import type { MotorGuide, SystemGuide } from "@/lib/guide/types";
 
 type PartPageProps = PageProps<"/belajar/[motor]/[system]/[part]">;
@@ -62,6 +62,9 @@ async function PartArticle({ params }: Pick<PartPageProps, "params">) {
         Penjelasan umum. Isi dan urutannya BELUM DIVERIFIKASI ke buku servis.
       </p>
       <Neighbours motor={motor} system={system} part={part} />
+      <Link href={`${systemPath(motor, system)}#kuis`} className="link mt-3 inline-flex min-h-11 items-center">
+        Uji ingatanmu tentang {system.label.toLowerCase()}
+      </Link>
     </article>
   );
 }

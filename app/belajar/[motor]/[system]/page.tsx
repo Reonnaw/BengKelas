@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { findMotorSystem, partPath } from "@/lib/guide";
+import { Quiz } from "./quiz";
 
 type SystemPageProps = PageProps<"/belajar/[motor]/[system]">;
 
@@ -27,6 +28,12 @@ async function SystemArticle({ params }: Pick<SystemPageProps, "params">) {
 
   const { motor, system } = found;
   const [firstPart] = Object.keys(system.parts);
+  const quizParts = Object.fromEntries(
+    Object.entries(system.parts).map(([part, { label, role }]) => [
+      part,
+      { label, role, path: partPath(motor, system, part) },
+    ]),
+  );
   return (
     <article>
       <h1 className="text-3xl">{system.label}</h1>
@@ -42,6 +49,11 @@ async function SystemArticle({ params }: Pick<SystemPageProps, "params">) {
       <Link href={partPath(motor, system, firstPart)} scroll={false} className="btn btn-primary mt-8">
         Mulai dari {system.parts[firstPart].label.toLowerCase()}
       </Link>
+
+      <section id="kuis" className="mt-8 border-t border-line pt-5">
+        <h2 className="text-xl">Uji ingatanmu</h2>
+        <Quiz parts={quizParts} />
+      </section>
       <p className="mt-6 text-muted">Penjelasan umum. BELUM DIVERIFIKASI ke buku servis.</p>
     </article>
   );
