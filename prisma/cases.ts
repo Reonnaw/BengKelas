@@ -37,17 +37,21 @@ function defineCase(
   return { slug, motor, ...COMPLAINTS[motor], correctDiagnosis, ...CAUSES[correctDiagnosis], measurements };
 }
 
-/** Slug yang sudah dipakai jangan diganti, karena pekerjaan siswa di basis data menunjuk ke kasusnya. */
+/**
+ * Slug yang sudah dipakai jangan diganti, karena pekerjaan siswa di basis data menunjuk ke kasusnya.
+ * Cakram yang aus dibuat tipis di bawah batas 3 mm, supaya jangka sorong membacanya 3,0 dan ausnya
+ * hanya terlihat dengan mikrometer.
+ */
 export const CASES: readonly ServiceCase[] = [
   defineCase("kampas-habis", "MATIC", "PADS_WORN", measure(0.7, 0.8, 3.42)),
   defineCase("matic-piston-macet", "MATIC", "PISTON_STUCK", measure(2.4, 1.7, 3.51)),
-  defineCase("matic-cakram-aus", "MATIC", "DISC_WORN", measure(2.3, 2.2, 2.91)),
+  defineCase("matic-cakram-aus", "MATIC", "DISC_WORN", measure(2.3, 2.2, 2.97)),
 
   defineCase("piston-macet", "MANUAL", "PISTON_STUCK", measure(2.2, 1.6, 3.38)),
   defineCase("manual-kampas-habis", "MANUAL", "PADS_WORN", measure(0.9, 0.6, 3.36)),
-  defineCase("manual-cakram-aus", "MANUAL", "DISC_WORN", measure(2.1, 2.3, 2.83)),
+  defineCase("manual-cakram-aus", "MANUAL", "DISC_WORN", measure(2.1, 2.3, 2.96)),
 
-  defineCase("cakram-aus", "KOPLING", "DISC_WORN", measure(2.6, 2.5, 2.86)),
+  defineCase("cakram-aus", "KOPLING", "DISC_WORN", measure(2.6, 2.5, 2.98)),
   defineCase("kopling-kampas-habis", "KOPLING", "PADS_WORN", measure(0.6, 0.9, 3.47)),
   defineCase("kopling-piston-macet", "KOPLING", "PISTON_STUCK", measure(2.5, 1.8, 3.44)),
 ];

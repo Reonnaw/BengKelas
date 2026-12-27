@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Motor } from "../generated/prisma/enums.ts";
 import { CASES } from "../prisma/cases.ts";
+import { readWithTool } from "./brake.ts";
 import type { StepRecord } from "./practice.ts";
 import { calculateScore, findProof, MAX_SCORE } from "./scoring.ts";
 
@@ -37,6 +38,15 @@ test("kasus di satu motor punya keluhan yang sama dan penyebab yang berbeda", ()
     assert.equal(new Set(cases.map(({ complaint }) => complaint)).size, 1, motor);
     assert.equal(new Set(cases.map(({ correctDiagnosis }) => correctDiagnosis)).size, 3, motor);
     assert.equal(cases.length, 3, motor);
+  }
+});
+
+test("cakram aus hanya ketahuan dengan mikrometer", () => {
+  for (const { slug, measurements } of CASES.filter(({ correctDiagnosis }) => correctDiagnosis === "DISC_WORN")) {
+    const disc = measurements.find(({ component }) => component === "DISC");
+    assert.ok(disc, slug);
+    assert.ok(readWithTool("VERNIER_CALIPER", disc.actualMm) >= disc.limitMm, slug);
+    assert.ok(readWithTool("MICROMETER", disc.actualMm) < disc.limitMm, slug);
   }
 });
 
