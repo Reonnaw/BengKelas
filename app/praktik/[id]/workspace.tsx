@@ -32,7 +32,7 @@ type WorkspaceProps = {
 export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceProps) {
   const router = useRouter();
   const [steps, setSteps] = useState(initialSteps);
-  const [selected, setSelected] = useState<Component>("PAD_PIN");
+  const [selected, setSelected] = useState<Component | null>(null);
   const [phase, setPhase] = useState<Phase>("Bongkar");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [isSaving, startSaving] = useTransition();
@@ -65,8 +65,8 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
   function changePhase(next: Phase) {
     setPhase(next);
     setFeedback(null);
-    const isChecked = selected in INSPECTIONS || limits.some(({ component }) => component === selected);
-    if (next === "Ukur" && !isChecked && limits.length > 0) setSelected(limits[0].component);
+    const isChecked = selected && (selected in INSPECTIONS || limits.some(({ component }) => component === selected));
+    if (next === "Ukur" && !isChecked) setSelected(null);
   }
 
   const panelProps = { state, selected, feedback, isSaving, onSelect: setSelected, onSubmit: submit };
@@ -83,7 +83,7 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
             onSelect={selectPart}
           />
         </ModelFrame>
-        <PartInfo component={selected} motor={motor} />
+        {selected && <PartInfo component={selected} motor={motor} />}
       </div>
       <div className="flex h-[52%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
         <PhaseTabs active={phase} onChange={changePhase} />

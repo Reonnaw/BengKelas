@@ -12,16 +12,24 @@ const TOOL_OPTIONS = Object.keys(TOOLS) as Tool[];
 const INSPECTED = Object.keys(INSPECTIONS) as Component[];
 
 export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSelect, onSubmit }: MeasurePanelProps) {
-  const [tool, setTool] = useState<Tool>("VERNIER_CALIPER");
-  const label = COMPONENT_LABELS[selected];
+  const [tool, setTool] = useState<Tool | null>(null);
   const isClosed = state.diagnosis !== null;
-  const isInspected = INSPECTED.includes(selected);
+  const isInspected = selected !== null && INSPECTED.includes(selected);
   const isMeasured = limits.some(({ component }) => component === selected);
 
   function buttonLabel() {
     if (isClosed) return "Pemeriksaan sudah ditutup";
+    if (!selected) return "Pilih komponen dulu";
+    const label = COMPONENT_LABELS[selected];
     if (isInspected) return `Periksa ${label.toLowerCase()}`;
-    return isMeasured ? `Ukur ${label.toLowerCase()}` : `${label} tidak diukur di kasus ini`;
+    if (!isMeasured) return `${label} tidak diukur di kasus ini`;
+    return tool ? `Ukur ${label.toLowerCase()}` : "Pilih alat ukur dulu";
+  }
+
+  function submit() {
+    if (!selected) return;
+    if (isInspected) onSubmit({ type: "INSPECT", component: selected });
+    else if (tool) onSubmit({ type: "MEASURE", component: selected, tool });
   }
 
   return (
@@ -31,14 +39,8 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
         <button
           type="button"
           className="btn btn-primary w-full"
-          disabled={!(isMeasured || isInspected) || isClosed || isSaving}
-          onClick={() =>
-            onSubmit(
-              isInspected
-                ? { type: "INSPECT", component: selected }
-                : { type: "MEASURE", component: selected, tool },
-            )
-          }
+          disabled={!(isInspected || (isMeasured && tool)) || isClosed || isSaving}
+          onClick={submit}
         >
           {buttonLabel()}
         </button>

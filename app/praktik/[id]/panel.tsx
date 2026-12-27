@@ -8,7 +8,7 @@ export type Feedback = { kind: "correct" | "wrong" | "info"; text: string };
 /** Data yang dibutuhkan setiap panel langkah servis. */
 export type PanelProps = {
   state: PracticeState;
-  selected: Component;
+  selected: Component | null;
   feedback: Feedback | null;
   isSaving: boolean;
   onSelect: (component: Component) => void;

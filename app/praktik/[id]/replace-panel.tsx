@@ -3,8 +3,13 @@ import { ComponentList } from "./component-list";
 import { PanelLayout, type PanelProps } from "./panel";
 
 export function ReplacePanel({ state, selected, feedback, isSaving, onSelect, onSubmit }: PanelProps) {
-  const label = COMPONENT_LABELS[selected];
-  const isReplaced = state.replaced.has(selected);
+  const isReplaced = selected !== null && state.replaced.has(selected);
+
+  function buttonLabel() {
+    if (!selected) return "Pilih komponen dulu";
+    const label = COMPONENT_LABELS[selected];
+    return isReplaced ? `${label} sudah diganti` : `Ganti ${label.toLowerCase()}`;
+  }
 
   return (
     <PanelLayout
@@ -13,10 +18,10 @@ export function ReplacePanel({ state, selected, feedback, isSaving, onSelect, on
         <button
           type="button"
           className="btn btn-primary w-full"
-          disabled={isReplaced || isSaving}
-          onClick={() => onSubmit({ type: "REPLACE", component: selected })}
+          disabled={!selected || isReplaced || isSaving}
+          onClick={() => selected && onSubmit({ type: "REPLACE", component: selected })}
         >
-          {isReplaced ? `${label} sudah diganti` : `Ganti ${label.toLowerCase()}`}
+          {buttonLabel()}
         </button>
       }
     >

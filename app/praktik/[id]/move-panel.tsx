@@ -7,11 +7,18 @@ import { PanelLayout, type PanelProps } from "./panel";
 type MovePanelProps = PanelProps & { direction: "REMOVE" | "INSTALL" };
 
 export function MovePanel({ direction, state, selected, feedback, isSaving, onSelect, onSubmit }: MovePanelProps) {
-  const label = COMPONENT_LABELS[selected];
   const isRemoving = direction === "REMOVE";
   const statusOf = (component: Component) =>
     `${state.removed.has(component) ? "dilepas" : "terpasang"}${state.replaced.has(component) ? ", baru" : ""}`;
-  const isDone = state.removed.has(selected) === isRemoving;
+  const isDone = selected !== null && state.removed.has(selected) === isRemoving;
+
+  function buttonLabel() {
+    if (!selected) return "Pilih komponen dulu";
+    const label = COMPONENT_LABELS[selected];
+    return isDone
+      ? `${label} sudah ${isRemoving ? "dilepas" : "terpasang"}`
+      : `${isRemoving ? "Lepas" : "Pasang"} ${label.toLowerCase()}`;
+  }
 
   if (!isRemoving && canFinish(state)) {
     return (
@@ -43,12 +50,10 @@ export function MovePanel({ direction, state, selected, feedback, isSaving, onSe
         <button
           type="button"
           className="btn btn-primary w-full"
-          disabled={isDone || isSaving}
-          onClick={() => onSubmit({ type: direction, component: selected })}
+          disabled={!selected || isDone || isSaving}
+          onClick={() => selected && onSubmit({ type: direction, component: selected })}
         >
-          {isDone
-            ? `${label} sudah ${isRemoving ? "dilepas" : "terpasang"}`
-            : `${isRemoving ? "Lepas" : "Pasang"} ${label.toLowerCase()}`}
+          {buttonLabel()}
         </button>
       }
     >
