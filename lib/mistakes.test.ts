@@ -14,6 +14,7 @@ function step(type: StepRecord["type"], fields: Partial<StepRecord>): StepRecord
     component: null,
     tool: null,
     valueMm: null,
+    readMm: null,
     isFaulty: null,
     diagnosis: null,
     evidence: [],
@@ -69,6 +70,12 @@ test("urutan, alat, bukti, dan part yang salah dicatat masing-masing", () => {
     "Kampas dalam diganti, padahal masih bagus",
     "Seal piston rusak, tetapi tidak diganti",
   ]);
+});
+
+test("skala yang salah dibaca dicatat sebagai kesalahan mengukur", () => {
+  const misread = { ...measureDisc, readMm: 3.88 };
+  const labels = labelsOf([...measurePads, misread]);
+  assert.ok(labels.includes("Cakram salah dibaca di mikrometer"));
 });
 
 test("peringkat menghitung siswa, bukan banyaknya percobaan", () => {

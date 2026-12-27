@@ -1,5 +1,5 @@
 import type { Component, Diagnosis } from "../generated/prisma/enums.ts";
-import { COMPONENTS } from "../lib/brake.ts";
+import { COMPONENTS, readWithTool } from "../lib/brake.ts";
 import { judgeStep, replaySteps, type StepInput, type StepRecord } from "../lib/practice.ts";
 import { type AnswerKey, findProof, findResult } from "../lib/scoring.ts";
 
@@ -69,6 +69,7 @@ export function workOn(key: AnswerKey, slips: Slips): StepRecord[] {
       component: null,
       tool: null,
       valueMm: null,
+      readMm: null,
       isFaulty: null,
       diagnosis: null,
       evidence: [],
@@ -80,10 +81,11 @@ export function workOn(key: AnswerKey, slips: Slips): StepRecord[] {
 
   tooEarly.forEach(remove);
   (["PAD_PIN", "CALIPER_BOLTS", "CALIPER_BODY", "OUTER_PAD", "INNER_PAD"] as const).forEach(remove);
-  for (const { component, correctTool } of key.measurements) {
+  for (const { component, correctTool, actualMm } of key.measurements) {
     if (unmeasured.includes(component)) continue;
     const otherTool = correctTool === "MICROMETER" ? "VERNIER_CALIPER" : "MICROMETER";
-    take({ type: "MEASURE", component, tool: wrongTool.includes(component) ? otherTool : correctTool });
+    const tool = wrongTool.includes(component) ? otherTool : correctTool;
+    take({ type: "MEASURE", component, tool, readMm: readWithTool(tool, actualMm) });
   }
   take({ type: "INSPECT", component: "PISTON" });
   if (stopsBeforeDiagnosis) return steps;

@@ -23,6 +23,7 @@ function step(type: StepType, fields: Partial<StepRecord> = {}): StepRecord {
     component: null,
     tool: null,
     valueMm: null,
+    readMm: null,
     isFaulty: null,
     diagnosis: null,
     evidence: [],
@@ -48,8 +49,8 @@ test("temuan siswa sesuai dengan keadaan part di kasusnya", () => {
   const result = (input: StepInput) => findResult(input, { ...wornPads, failedInspections: ["PISTON"] });
   assert.deepEqual(result({ type: "INSPECT", component: "PISTON" }), { isFaulty: true });
   assert.deepEqual(result({ type: "INSPECT", component: "PISTON_SEAL" }), { isFaulty: false });
-  assert.deepEqual(result({ type: "MEASURE", component: "DISC", tool: "VERNIER_CALIPER" }), { valueMm: 3.4 });
-  assert.equal(result({ type: "MEASURE", component: "PISTON", tool: "MICROMETER" }), null);
+  assert.deepEqual(result({ type: "MEASURE", component: "DISC", tool: "VERNIER_CALIPER", readMm: null }), { valueMm: 3.4 });
+  assert.equal(result({ type: "MEASURE", component: "PISTON", tool: "MICROMETER", readMm: null }), null);
 });
 
 test("pekerjaan tanpa kesalahan mendapat 100", () => {
@@ -99,6 +100,15 @@ test("pengukuran: alat harus benar dan yang terakhir yang dihitung", () => {
   assert.equal(score(measure("DISC", "VERNIER_CALIPER")), 0);
   assert.equal(score(measure("DISC", "VERNIER_CALIPER"), measure("DISC", "MICROMETER")), 10);
   assert.equal(score(measure("DISC", "MICROMETER"), measure("DISC", "VERNIER_CALIPER")), 0);
+});
+
+test("pengukuran: skala yang salah dibaca tidak dinilai, kecuali meleset satu garis", () => {
+  const score = (tool: Tool, valueMm: number, readMm: number) =>
+    calculateScore([step("MEASURE", { component: "DISC", tool, valueMm, readMm })], wornPads).measurement;
+  assert.equal(score("MICROMETER", 3.42, 3.42), 10);
+  assert.equal(score("MICROMETER", 3.42, 3.41), 10);
+  assert.equal(score("MICROMETER", 3.42, 3.44), 0);
+  assert.equal(score("MICROMETER", 3.42, 3.92), 0);
 });
 
 test("part: kurang dan berlebih sama-sama mengurangi nilai", () => {

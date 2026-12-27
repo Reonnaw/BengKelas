@@ -25,7 +25,11 @@ test("data yang tidak dikenal ditolak", () => {
     { type: "REMOVE" },
     { type: "REMOVE", component: "toString" },
     { type: "MEASURE", component: "DISC" },
-    { type: "MEASURE", component: "DISC", tool: "PENGGARIS" },
+    { type: "MEASURE", component: "DISC", tool: "PENGGARIS", readMm: null },
+    { type: "MEASURE", component: "DISC", tool: "MICROMETER" },
+    { type: "MEASURE", component: "DISC", tool: "MICROMETER", readMm: "3,42" },
+    { type: "MEASURE", component: "DISC", tool: "MICROMETER", readMm: -1 },
+    { type: "MEASURE", component: "DISC", tool: "MICROMETER", readMm: NaN },
     { type: "DIAGNOSE", diagnosis: "PADS_WORN" },
     { type: "DIAGNOSE", diagnosis: "PADS_WORN", evidence: ["RODA"] },
   ];

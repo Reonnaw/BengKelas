@@ -1,4 +1,4 @@
-import { COMPONENT_LABELS, TOOLS } from "./brake.ts";
+import { COMPONENT_LABELS, isReadCorrectly, TOOLS } from "./brake.ts";
 import { describeTriedStep, DIAGNOSIS_LABELS, replaySteps, type StepRecord } from "./practice.ts";
 import { type AnswerKey, findProof, type Score } from "./scoring.ts";
 
@@ -14,12 +14,14 @@ export function findMistakes(steps: readonly StepRecord[], key: AnswerKey): Mist
   for (const tried of new Set(rejected)) add("order", `${tried} sebelum waktunya`);
 
   for (const { component, correctTool } of key.measurements) {
-    const tool = readings.get(component)?.tool;
+    const reading = readings.get(component);
     const label = COMPONENT_LABELS[component];
-    if (!tool) add("measurement", `${label} tidak diukur`);
-    else if (tool !== correctTool) {
-      const [used, correct] = [tool, correctTool].map((id) => TOOLS[id].label.toLowerCase());
+    if (!reading) add("measurement", `${label} tidak diukur`);
+    else if (reading.tool !== correctTool) {
+      const [used, correct] = [reading.tool, correctTool].map((id) => TOOLS[id].label.toLowerCase());
       add("measurement", `${label} diukur dengan ${used}, bukan ${correct}`);
+    } else if (!isReadCorrectly(reading)) {
+      add("measurement", `${label} salah dibaca di ${TOOLS[reading.tool].label.toLowerCase()}`);
     }
   }
 

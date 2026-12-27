@@ -73,7 +73,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     title: "Ukur",
-    text: "Pilih jangka sorong atau mikrometer, lalu ukur kampas dan cakram. Bandingkan hasilnya dengan batas minimal.",
+    text: "Pilih jangka sorong atau mikrometer, lalu baca sendiri skalanya. Bandingkan hasilnya dengan batas minimal.",
     length: SHORT,
     scenes: [
       {

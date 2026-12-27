@@ -17,8 +17,10 @@ export function parseStepInput(value: unknown): StepInput | null {
       return "component" in value &&
         "tool" in value &&
         isOneOf(Component, value.component) &&
-        isOneOf(Tool, value.tool)
-        ? { type: "MEASURE", component: value.component, tool: value.tool }
+        isOneOf(Tool, value.tool) &&
+        "readMm" in value &&
+        isReading(value.readMm)
+        ? { type: "MEASURE", component: value.component, tool: value.tool, readMm: value.readMm }
         : null;
     case "DIAGNOSE":
       return "diagnosis" in value &&
@@ -33,6 +35,10 @@ export function parseStepInput(value: unknown): StepInput | null {
     default:
       return null;
   }
+}
+
+function isReading(value: unknown): value is number | null {
+  return value === null || (typeof value === "number" && value >= 0 && value < 100);
 }
 
 export function isOneOf<T extends string>(options: Record<string, T>, value: unknown): value is T {

@@ -13,7 +13,7 @@ const removePads: StepInput[] = [
   { type: "REMOVE", component: "INNER_PAD" },
 ];
 
-const measureDisc: StepInput = { type: "MEASURE", component: "DISC", tool: "MICROMETER" };
+const measureDisc: StepInput = { type: "MEASURE", component: "DISC", tool: "MICROMETER", readMm: 0.7 };
 const inspectPiston: StepInput = { type: "INSPECT", component: "PISTON" };
 
 /** Menjalankan langkah berurutan seperti di server, lalu mengembalikan catatannya. */
@@ -30,6 +30,7 @@ function run(...inputs: StepInput[]) {
       diagnosis: null,
       evidence: [],
       valueMm: input.type === "MEASURE" ? 0.7 : null,
+      readMm: null,
       isFaulty: input.type === "INSPECT" ? true : null,
       ...input,
     });
@@ -63,6 +64,14 @@ test("catatan langkah menyebut alat, bukti, dan alasan ditolak", () => {
   ]);
 });
 
+test("catatan langkah menyebut angka yang dibaca siswa dan angka yang benar", () => {
+  const steps = run(...removeCaliper, { ...measureDisc, readMm: 1.2 });
+  assert.equal(
+    describeRecordedStep(steps, steps.length - 1),
+    "Cakram diukur dengan mikrometer: 1,20 mm. Skalanya menunjukkan 0,70 mm.",
+  );
+});
+
 test("ketukan ganda tidak dicatat", () => {
   const removePin: StepInput = { type: "REMOVE", component: "PAD_PIN" };
   assert.equal(run(removePin, removePin).length, 1);
@@ -77,13 +86,17 @@ test("komponen yang dipasang lagi tidak dihitung lepas", () => {
 });
 
 test("kampas yang belum dilepas tidak bisa diukur", () => {
-  const measurePad: StepInput = { type: "MEASURE", component: "INNER_PAD", tool: "VERNIER_CALIPER" };
+  const measurePad: StepInput = { type: "MEASURE", component: "INNER_PAD", tool: "VERNIER_CALIPER", readMm: 1.7 };
   const beforeRemoval = replaySteps(run(...removeCaliper, measurePad));
   assert.equal(beforeRemoval.readings.size, 0);
 
   const removePad: StepInput = { type: "REMOVE", component: "INNER_PAD" };
   const afterRemoval = replaySteps(run(...removeCaliper, removePad, measurePad));
-  assert.deepEqual(afterRemoval.readings.get("INNER_PAD"), { tool: "VERNIER_CALIPER", valueMm: 0.7 });
+  assert.deepEqual(afterRemoval.readings.get("INNER_PAD"), {
+    tool: "VERNIER_CALIPER",
+    readMm: 1.7,
+    valueMm: 0.7,
+  });
 });
 
 test("cakram bisa diukur di tempat setelah kaliper lepas", () => {

@@ -7,6 +7,7 @@ import {
   findRemoveBlockers,
   formatMm,
   INSPECTIONS,
+  isReadCorrectly,
   TOOLS,
 } from "./brake.ts";
 import { joinLabels } from "./labels.ts";
@@ -20,7 +21,8 @@ export const DIAGNOSIS_LABELS: Record<Diagnosis, string> = {
 
 export type StepInput =
   | { type: "REMOVE" | "INSTALL" | "REPLACE" | "INSPECT"; component: Component }
-  | { type: "MEASURE"; component: Component; tool: Tool }
+  /** `readMm` kosong berarti alatnya baru ditempelkan dan skalanya belum dibaca. */
+  | { type: "MEASURE"; component: Component; tool: Tool; readMm: number | null }
   | { type: "DIAGNOSE"; diagnosis: Diagnosis; evidence: Component[] }
   | { type: "FINISH" };
 
@@ -31,12 +33,14 @@ export type StepRecord = {
   component: Component | null;
   tool: Tool | null;
   valueMm: number | null;
+  readMm: number | null;
   isFaulty: boolean | null;
   diagnosis: Diagnosis | null;
   evidence: Component[];
 };
 
-export type Reading = { tool: Tool; valueMm: number };
+/** `readMm` adalah angka yang dibaca siswa, `valueMm` angka yang ditunjukkan alatnya. */
+export type Reading = { tool: Tool; readMm: number; valueMm: number };
 
 export type PracticeState = {
   removed: ReadonlySet<Component>;
@@ -61,14 +65,15 @@ export function replaySteps(steps: readonly StepRecord[]): PracticeState {
   let evidence: readonly Component[] = [];
 
   for (const step of steps) {
-    const { type, accepted, component, tool, valueMm, isFaulty } = step;
+    const { type, accepted, component, tool, valueMm, readMm, isFaulty } = step;
     if (!accepted) continue;
     if (type === "DIAGNOSE") ({ diagnosis, evidence } = step);
     if (type === "REMOVE" && component) removed.add(component);
     if (type === "INSTALL" && component) removed.delete(component);
     if (type === "REPLACE" && component) replaced.add(component);
     if (type === "MEASURE" && component && tool && valueMm !== null) {
-      readings.set(component, { tool, valueMm });
+      // Langkah lama tidak menyimpan bacaan siswa, karena dulu angkanya langsung ditampilkan.
+      readings.set(component, { tool, valueMm, readMm: readMm ?? valueMm });
     }
     if (type === "INSPECT" && component && isFaulty !== null) inspections.set(component, isFaulty);
   }
@@ -180,7 +185,7 @@ export function listLabels(components: readonly Component[]) {
 }
 
 export function describeStep(step: StepRecord): string {
-  const { type, component, tool, valueMm, isFaulty, diagnosis, evidence } = step;
+  const { type, component, tool, valueMm, readMm, isFaulty, diagnosis, evidence } = step;
   const label = component ? COMPONENT_LABELS[component] : "";
   switch (type) {
     case "REMOVE":
@@ -191,7 +196,7 @@ export function describeStep(step: StepRecord): string {
       return `${label} diganti baru.`;
     case "MEASURE":
       return tool && valueMm !== null
-        ? `${label} diukur dengan ${TOOLS[tool].label.toLowerCase()}: ${formatMm(valueMm, tool)}.`
+        ? `${label} diukur dengan ${TOOLS[tool].label.toLowerCase()}: ${formatMm(readMm ?? valueMm, tool)}.`
         : `${label} diukur.`;
     case "INSPECT":
       return component && isFaulty !== null
@@ -221,10 +226,19 @@ export function describeTriedStep({ type, component }: StepRecord): string {
   return component ? `${STEP_VERBS[type]} ${listLabels([component])}` : STEP_VERBS[type];
 }
 
+/** Kosong kalau bacaannya benar. */
+export function describeMisreading(reading: Reading) {
+  return isReadCorrectly(reading) ? "" : `Skalanya menunjukkan ${formatMm(reading.valueMm, reading.tool)}.`;
+}
+
 /** Satu kalimat untuk satu langkah. Alasan penolakan tidak disimpan, jadi dihitung ulang dari langkah sebelumnya. */
 export function describeRecordedStep(steps: readonly StepRecord[], index: number): string {
   const step = steps[index];
-  if (step.accepted) return describeStep(step);
+  if (step.accepted) {
+    const { component, tool, valueMm, readMm } = step;
+    const isRead = component && tool && valueMm !== null && readMm !== null;
+    return `${describeStep(step)} ${isRead ? describeMisreading({ tool, valueMm, readMm }) : ""}`.trim();
+  }
 
   const verdict = judgeStep(replaySteps(steps.slice(0, index)), step as StepInput);
   return `${describeTriedStep(step)} ditolak. ${verdict.status === "rejected" ? verdict.reason : ""}`.trim();

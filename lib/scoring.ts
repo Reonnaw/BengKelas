@@ -1,5 +1,5 @@
 import type { Component, Diagnosis, Tool } from "../generated/prisma/enums.ts";
-import { readWithTool } from "./brake.ts";
+import { isReadCorrectly, readWithTool } from "./brake.ts";
 import { replaySteps, type StepInput, type StepRecord } from "./practice.ts";
 
 export type AnswerKey = {
@@ -81,11 +81,14 @@ function scoreOrder(steps: readonly StepRecord[]) {
   return Math.max(0, MAX_SCORE.order - rejectedCount * REJECTED_STEP_PENALTY);
 }
 
-/** Yang dinilai adalah pengukuran terakhir tiap komponen. */
+/** Yang dinilai adalah pengukuran terakhir tiap komponen: alatnya harus tepat dan skalanya terbaca benar. */
 function scoreMeasurement(steps: readonly StepRecord[], key: AnswerKey) {
   const { readings } = replaySteps(steps);
   return key.measurements
-    .filter(({ component, correctTool }) => readings.get(component)?.tool === correctTool)
+    .filter(({ component, correctTool }) => {
+      const reading = readings.get(component);
+      return reading?.tool === correctTool && isReadCorrectly(reading);
+    })
     .reduce((sum, { points }) => sum + points, 0);
 }
 

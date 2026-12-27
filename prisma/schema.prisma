@@ -125,7 +125,10 @@ model Step {
   accepted  Boolean
   component Component?
   tool      Tool?
+  /// Angka yang ditunjukkan alat ukur.
   valueMm   Float?
+  /// Angka yang ditulis siswa setelah membaca skalanya. Kosong di langkah sebelum fitur ini ada.
+  readMm    Float?
   /// Hasil periksa dengan tangan. Kosong untuk jenis langkah lain.
   isFaulty  Boolean?
   diagnosis Diagnosis?

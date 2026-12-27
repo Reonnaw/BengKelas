@@ -98,7 +98,7 @@ function listFindings({ readings, inspections }: PracticeState, limits: ServiceL
   const measured = limits.flatMap(({ component, limitMm }) => {
     const reading = readings.get(component);
     if (!reading) return [];
-    const value = formatMm(reading.valueMm, reading.tool);
+    const value = formatMm(reading.readMm, reading.tool);
     return [{ component, value, note: `minimal ${formatMm(limitMm, "VERNIER_CALIPER")}` }];
   });
   const inspected = [...inspections].map(([component, isFaulty]) => ({

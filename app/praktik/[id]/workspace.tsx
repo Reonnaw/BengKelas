@@ -21,6 +21,7 @@ import type { Feedback, PanelProps } from "./panel";
 import { PartInfo } from "./part-info";
 import { type Phase, PhaseTabs } from "./phase-tabs";
 import { ReplacePanel } from "./replace-panel";
+import { type OpenScale, ScalePanel } from "./scale-panel";
 
 type WorkspaceProps = {
   attemptId: string;
@@ -35,6 +36,7 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
   const [selected, setSelected] = useState<Component | null>(null);
   const [phase, setPhase] = useState<Phase>("Bongkar");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [scale, setScale] = useState<OpenScale | null>(null);
   const [isSaving, startSaving] = useTransition();
   const state = useMemo(() => replaySteps(steps), [steps]);
 
@@ -46,7 +48,15 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
           router.replace(`/hasil/${attemptId}`);
           return;
         }
-        if (result.status !== "failed") setSteps(result.steps);
+        if (result.status === "reading") {
+          if (input.type === "MEASURE") setScale({ ...input, valueMm: result.valueMm });
+          setFeedback(null);
+          return;
+        }
+        if (result.status !== "failed") {
+          setSteps(result.steps);
+          setScale(null);
+        }
         setFeedback(toFeedback(result));
       } catch {
         setFeedback({
@@ -59,12 +69,15 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
 
   function selectPart(part: string) {
     const component = COMPONENTS.find((other) => other === part);
-    if (component) setSelected(component);
+    if (!component) return;
+    setSelected(component);
+    setScale(null);
   }
 
   function changePhase(next: Phase) {
     setPhase(next);
     setFeedback(null);
+    setScale(null);
     const isChecked = selected && (selected in INSPECTIONS || limits.some(({ component }) => component === selected));
     if (next === "Ukur" && !isChecked) setSelected(null);
   }
@@ -79,7 +92,7 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
             selected={selected}
             removed={state.removed}
             replaced={state.replaced}
-            measurement={findLatestMeasurement(steps)}
+            measurement={scale ? { ...scale, stepNumber: steps.length + 1 } : findLatestMeasurement(steps)}
             onSelect={selectPart}
           />
         </ModelFrame>
@@ -87,7 +100,17 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
       </div>
       <div className="flex h-[52%] flex-col border-t border-line landscape:h-auto landscape:w-80 landscape:border-t-0 landscape:border-l lg:landscape:w-96">
         <PhaseTabs active={phase} onChange={changePhase} />
-        <PhasePanel phase={phase} limits={limits} {...panelProps} />
+        {scale ? (
+          <ScalePanel
+            scale={scale}
+            feedback={feedback}
+            isSaving={isSaving}
+            onRead={(readMm) => submit({ type: "MEASURE", component: scale.component, tool: scale.tool, readMm })}
+            onCancel={() => setScale(null)}
+          />
+        ) : (
+          <PhasePanel phase={phase} limits={limits} {...panelProps} />
+        )}
       </div>
     </div>
   );
@@ -108,11 +131,11 @@ function PhasePanel({ phase, limits, ...props }: PanelProps & { phase: Phase; li
   }
 }
 
-function toFeedback(result: Awaited<ReturnType<typeof submitStep>>): Feedback {
+function toFeedback(result: Exclude<Awaited<ReturnType<typeof submitStep>>, { status: "reading" }>): Feedback {
   switch (result.status) {
     case "accepted": {
       const step = result.steps[result.steps.length - 1];
-      // Hanya urutan yang dinilai langsung. Pilihan alat baru dinilai di halaman hasil.
+      // Hanya urutan yang dinilai langsung. Alat ukur dan bacaannya baru dinilai di halaman hasil.
       const isMove = step.type === "REMOVE" || step.type === "INSTALL";
       return isMove
         ? { kind: "correct", text: `Benar. ${describeStep(step)}` }

@@ -34,7 +34,7 @@ export default function LandingPage() {
 const SCORE_RULES: Record<keyof Score, string> = {
   diagnosis: "Kerusakan yang kamu pilih, dan temuan yang kamu jadikan bukti.",
   order: "Bongkar dan pasang sesuai urutan. Setiap langkah yang ditolak mengurangi 5 poin.",
-  measurement: "Alat ukur yang kamu pakai untuk tiap komponen.",
+  measurement: "Alat ukur yang kamu pakai untuk tiap komponen, dan angka yang kamu baca di skalanya.",
   parts: "Part rusak diganti, part yang masih bagus dibiarkan.",
 };
 

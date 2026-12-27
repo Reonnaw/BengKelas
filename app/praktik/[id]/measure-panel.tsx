@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Component, Tool } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, describeInspection, formatMm, INSPECTIONS, TOOLS } from "@/lib/brake";
+import type { Reading } from "@/lib/practice";
 import { Choice, ChoiceGrid } from "./choice";
 import { PanelLayout, type PanelProps } from "./panel";
 
@@ -29,7 +30,7 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
   function submit() {
     if (!selected) return;
     if (isInspected) onSubmit({ type: "INSPECT", component: selected });
-    else if (tool) onSubmit({ type: "MEASURE", component: selected, tool });
+    else if (tool) onSubmit({ type: "MEASURE", component: selected, tool, readMm: null });
   }
 
   return (
@@ -108,7 +109,7 @@ export function MeasurePanel({ limits, state, selected, feedback, isSaving, onSe
 type MeasureRowProps = {
   label: string;
   limitMm: number;
-  reading: { tool: Tool; valueMm: number } | undefined;
+  reading: Reading | undefined;
   isSelected: boolean;
 };
 
@@ -123,7 +124,7 @@ function MeasureRow({ label, limitMm, reading, isSelected }: MeasureRowProps) {
       </span>
       {reading ? (
         <span className="font-heading text-2xl font-semibold tabular-nums">
-          {formatMm(reading.valueMm, reading.tool)}
+          {formatMm(reading.readMm, reading.tool)}
         </span>
       ) : (
         <span className={isSelected ? "" : "text-muted"}>belum diukur</span>

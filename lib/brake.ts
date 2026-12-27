@@ -23,6 +23,11 @@ export function readWithTool(tool: Tool, actualMm: number) {
   return Number(actualMm.toFixed(TOOLS[tool].decimals));
 }
 
+/** Meleset satu garis masih dianggap benar, karena garis di sebelahnya memang hampir lurus. */
+export function isReadCorrectly({ tool, readMm, valueMm }: { tool: Tool; readMm: number; valueMm: number }) {
+  return Math.abs(readMm - valueMm) < 1.5 * 10 ** -TOOLS[tool].decimals;
+}
+
 export function formatMm(valueMm: number, tool: Tool) {
   const text = valueMm.toLocaleString("id-ID", { minimumFractionDigits: TOOLS[tool].decimals });
   return `${text} mm`;

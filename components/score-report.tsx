@@ -3,7 +3,7 @@ import { CheckIcon, CrossIcon } from "@/components/icons";
 import type { Component } from "@/generated/prisma/enums";
 import { type GradedAttempt, readScore } from "@/lib/attempts";
 import { COMPONENT_LABELS, describeInspection, formatMm, TOOLS } from "@/lib/brake";
-import { describeRecordedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
+import { describeMisreading, describeRecordedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
 import { findProof, MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
 
 /** Skor dan rinciannya, dibaca siswa dan guru. `children` ditulis di bawah angka skornya. */
@@ -61,14 +61,16 @@ export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; chi
         <Section aspect="measurement" score={score}>
           {measurements.map(({ component, correctTool }) => {
             const reading = readings.get(component);
-            const isCorrect = reading?.tool === correctTool;
+            const isToolCorrect = reading?.tool === correctTool;
+            const misreading = reading ? describeMisreading(reading) : "";
             return (
-              <Finding key={component} isCorrect={isCorrect}>
+              <Finding key={component} isCorrect={isToolCorrect && !misreading}>
                 {COMPONENT_LABELS[component]}:{" "}
                 {reading
-                  ? `${formatMm(reading.valueMm, reading.tool)} dengan ${TOOLS[reading.tool].label.toLowerCase()}`
+                  ? `${formatMm(reading.readMm, reading.tool)} dengan ${TOOLS[reading.tool].label.toLowerCase()}`
                   : "tidak diukur"}
-                .{!isCorrect && ` Pakai ${TOOLS[correctTool].label.toLowerCase()}.`}
+                . {misreading}
+                {!isToolCorrect && ` Pakai ${TOOLS[correctTool].label.toLowerCase()}.`}
               </Finding>
             );
           })}

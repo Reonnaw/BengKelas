@@ -19,6 +19,7 @@ export const STEP_FIELDS = {
   component: true,
   tool: true,
   valueMm: true,
+  readMm: true,
   isFaulty: true,
   diagnosis: true,
   evidence: true,
@@ -174,6 +175,8 @@ export async function getAttemptForReview(attemptId: string) {
 /** `steps` selalu catatan terbaru dari server, supaya layar siswa tidak tertinggal. */
 export type StepResult =
   | { status: Verdict["status"]; message: string | null; steps: StepRecord[] }
+  /** Alatnya sudah menempel. Belum dicatat sampai siswa mengirim angka yang dibacanya. */
+  | { status: "reading"; valueMm: number }
   | { status: "failed"; message: string };
 
 export function recordStep(studentId: string, attemptId: string, input: StepInput) {
@@ -202,6 +205,8 @@ export function recordStep(studentId: string, attemptId: string, input: StepInpu
     if (!result) {
       return { status: "ignored", message: "Komponen ini tidak diukur di kasus ini.", steps };
     }
+    const isUnread = verdict.status === "accepted" && input.type === "MEASURE" && input.readMm === null;
+    if (isUnread && result.valueMm !== undefined) return { status: "reading", valueMm: result.valueMm };
 
     const step = await tx.step.create({
       data: {
