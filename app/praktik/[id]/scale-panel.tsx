@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import type { Component, Tool } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, TOOLS } from "@/lib/brake";
 import { type Feedback, PanelLayout } from "./panel";
-import { ScaleDrawing } from "./scale-drawing";
+import { ScaleDrawing } from "@/components/scale-drawing";
 
 /** Alat ukur yang sudah menempel di komponen, tetapi belum dibaca siswa. */
 export type OpenScale = { component: Component; tool: Tool; valueMm: number };

@@ -1,6 +1,6 @@
 import type { Component } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, COMPONENTS } from "@/lib/brake";
-import { Choice, ChoiceGrid } from "./choice";
+import { Choice, ChoiceGrid } from "@/components/choice";
 
 /** Urutan `COMPONENTS` adalah urutan bongkarnya. Kalau ditampilkan apa adanya, jawabannya tinggal dibaca. */
 const LISTED = [...COMPONENTS].sort((a, b) => COMPONENT_LABELS[a].localeCompare(COMPONENT_LABELS[b], "id"));

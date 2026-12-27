@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Component, Diagnosis } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, describeInspection, formatMm } from "@/lib/brake";
 import { DIAGNOSIS_LABELS, type PracticeState } from "@/lib/practice";
-import { Choice, ChoiceGrid } from "./choice";
+import { Choice, ChoiceGrid } from "@/components/choice";
 import type { ServiceLimit } from "./measure-panel";
 import { PanelLayout, type PanelProps } from "./panel";
 

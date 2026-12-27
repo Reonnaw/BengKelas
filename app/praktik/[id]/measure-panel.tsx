@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Component, Tool } from "@/generated/prisma/enums";
 import { COMPONENT_LABELS, describeInspection, formatMm, INSPECTIONS, TOOLS } from "@/lib/brake";
 import type { Reading } from "@/lib/practice";
-import { Choice, ChoiceGrid } from "./choice";
+import { Choice, ChoiceGrid } from "@/components/choice";
 import { PanelLayout, type PanelProps } from "./panel";
 
 export type ServiceLimit = { component: Component; limitMm: number };
