@@ -18,7 +18,7 @@ Siswa:
 
 Guru:
 
-- Membuat kelas dan akun siswa. Username dan kata sandinya dibuatkan, dan kata sandi yang lupa bisa diganti.
+- Membuat kelas dan akun siswa. Username dan kata sandinya dibuatkan, dan kata sandi yang lupa bisa diganti. Siswa juga bisa dipindah ke kelas lain atau dihapus.
 - Melihat kesalahan yang paling banyak dibuat di kelas dan skor tiap siswa.
 - Memutar ulang langkah seorang siswa satu per satu, termasuk langkah yang ditolak.
 
@@ -98,7 +98,7 @@ prisma/        skema, migrasi, kasus, dan data contoh
 
 ## Cara kerjanya
 
-- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Posisi skala dikirim setelah alat ukurnya menempel, dan bacaan siswa boleh meleset satu garis. Jawaban kasus dikirim setelah kasusnya selesai.
+- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Posisi skala dikirim setelah alat ukurnya menempel, dan bacaan siswa boleh meleset satu garis. Tebal kampas di model 3D dibulatkan per 0,5 mm, jadi angka persisnya tetap harus diukur. Jawaban kasus dikirim setelah kasusnya selesai.
 - **Keadaan rem dihitung dari catatan langkah.** Ruang praktik, penilaian, dan halaman tinjau memakai fungsi yang sama, `replaySteps`. Trigger di basis data menolak perubahan pada langkah yang sudah tercatat.
 - **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh. Tiap motor punya empat kasus dengan keluhan yang sama dan penyebab berbeda. `lib/pick-case.ts` memilih salah satunya setiap kali siswa memulai.
 - **Guru hanya melihat kelasnya sendiri.** Halaman kelas, halaman tinjau, dan aksi mengelola siswa menyaring data menurut guru yang masuk. Aturannya ada di `lib/classrooms.ts` dan `lib/attempts.ts`.
@@ -128,6 +128,6 @@ Jawaban 200 berarti basis data terbaca, 401 berarti kuncinya salah, dan 500 bera
 ## Batasan
 
 - Ukuran, batas servis, dan urutan bongkar yang ditandai `BELUM DIVERIFIKASI` belum dicek ke buku servis. Jangan dipakai untuk menyervis motor asli.
-- Akun guru masih dibuat oleh pengelola. Siswa belum bisa dipindah kelas atau dihapus dari halaman guru.
-- Gambar 2D rem cakram masih sama untuk ketiga motor.
+- Akun guru masih dibuat oleh pengelola.
+- Kampas yang aus hanya terlihat di model 3D. Gambar 2D memakai kampas yang sama di semua kasus.
 - Aplikasi memerlukan internet.
