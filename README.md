@@ -1,6 +1,6 @@
 # BengKelas
 
-BengKelas adalah aplikasi web untuk latihan servis sepeda motor. Siswa SMK membongkar rem cakram dalam 3D, mengukur part-nya, membuktikan diagnosis, mengganti part yang rusak, lalu memasangnya lagi. Server mencatat dan menilai setiap langkah, jadi guru tahu di langkah mana tiap siswa salah.
+BengKelas adalah aplikasi web untuk latihan servis sepeda motor. Siswa SMK membongkar rem cakram dalam 3D, membaca sendiri skala alat ukurnya, membuktikan diagnosis, mengganti part yang rusak, lalu memasangnya lagi. Server mencatat dan menilai setiap langkah, jadi guru tahu di langkah mana tiap siswa salah.
 
 Situs: <https://bengkelas.naithef.my.id>
 
@@ -9,14 +9,16 @@ Situs: <https://bengkelas.naithef.my.id>
 Tanpa akun:
 
 - Mempelajari part motor matic, motor manual, dan motor kopling. Ada 8 sistem dan 67 part yang bisa diputar, diurai, dan dibaca fungsinya.
+- Berlatih membongkar tiap sistem sesuai urutan, lalu menguji ingatan lewat kuis tugas part.
 
 Siswa:
 
-- Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa. Kalau kasusnya diulang, penyebab dan ukurannya berganti.
+- Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa. Angka di jangka sorong dan mikrometer dibaca sendiri oleh siswa. Kalau kasusnya diulang, penyebab dan ukurannya berganti.
 - Melihat skor tiap percobaan beserta alasan nilainya.
 
 Guru:
 
+- Membuat kelas dan akun siswa. Username dan kata sandinya dibuatkan, dan kata sandi yang lupa bisa diganti.
 - Melihat kesalahan yang paling banyak dibuat di kelas dan skor tiap siswa.
 - Memutar ulang langkah seorang siswa satu per satu, termasuk langkah yang ditolak.
 
@@ -29,10 +31,10 @@ Kata sandinya ada di formulir pengumpulan karya.
 | Akun | Peran | Isi awal |
 | --- | --- | --- |
 | `juri1`, `juri2`, `juri3` | Siswa | Satu kasus selesai dua kali, satu setengah jalan, satu belum dibuka |
-| `juri-guru` | Guru | Kelas berisi pekerjaan siswa contoh |
+| `juri-guru` | Guru | Kelas contoh berisi pekerjaan siswa contoh, Kelas juri berisi pekerjaan ketiga juri |
 
 1. Masuk sebagai `juri1`, lalu kerjakan kasus motor kopling sampai skornya keluar.
-2. Keluar, lalu masuk sebagai `juri-guru`. Halaman Kelas sudah memuat pekerjaan tadi.
+2. Keluar, lalu masuk sebagai `juri-guru`. Buka Kelas juri, dan pekerjaan tadi sudah ada di sana.
 3. Tekan skor Juri 1 untuk memutar ulang langkahnya.
 
 Siswa Contoh dan pekerjaannya adalah data contoh, bukan hasil uji coba di sekolah.
@@ -85,7 +87,7 @@ app/
   kasus/       daftar kasus siswa
   praktik/     ruang praktik
   hasil/       skor siswa
-  guru/        ringkasan kelas
+  guru/        ringkasan kelas, akun siswa
   tinjau/      putar ulang langkah siswa
 components/
   models/      bentuk 3D tiap sistem dan motor
@@ -96,9 +98,10 @@ prisma/        skema, migrasi, kasus, dan data contoh
 
 ## Cara kerjanya
 
-- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Hasil ukur dikirim setelah siswa mengukur, sedangkan jawaban kasus dikirim setelah kasusnya selesai.
+- **Penilaian terjadi di server.** Browser hanya mengirim langkah yang dicoba siswa. Aturan urutannya ada di `lib/brake.ts` dan `lib/practice.ts`, penilaiannya di `lib/scoring.ts`. Posisi skala dikirim setelah alat ukurnya menempel, dan bacaan siswa boleh meleset satu garis. Jawaban kasus dikirim setelah kasusnya selesai.
 - **Keadaan rem dihitung dari catatan langkah.** Ruang praktik, penilaian, dan halaman tinjau memakai fungsi yang sama, `replaySteps`. Trigger di basis data menolak perubahan pada langkah yang sudah tercatat.
-- **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh. Tiap motor punya tiga kasus dengan keluhan yang sama dan penyebab berbeda. `lib/pick-case.ts` memilih salah satunya setiap kali siswa memulai.
+- **Kasus adalah data.** Kasus baru ditulis di `prisma/cases.ts`. Tesnya memastikan kasus itu bisa mencapai skor penuh. Tiap motor punya empat kasus dengan keluhan yang sama dan penyebab berbeda. `lib/pick-case.ts` memilih salah satunya setiap kali siswa memulai.
+- **Guru hanya melihat kelasnya sendiri.** Halaman kelas, halaman tinjau, dan aksi mengelola siswa menyaring data menurut guru yang masuk. Aturannya ada di `lib/classrooms.ts` dan `lib/attempts.ts`.
 - **Percobaan login dibatasi.** Setelah 10 kali gagal dalam 10 menit, username itu ditolak dari alamat IP yang sama. Dari alamat lain, username itu tetap bisa masuk. Aturannya ada di `lib/login-limit.ts`.
 - **Model 3D disusun lewat kode.** Bentuknya ada di `components/models`, tanpa aset unduhan. Gambar 2D dirender dari model yang sama.
 
@@ -125,5 +128,6 @@ Jawaban 200 berarti basis data terbaca, 401 berarti kuncinya salah, dan 500 bera
 ## Batasan
 
 - Ukuran, batas servis, dan urutan bongkar yang ditandai `BELUM DIVERIFIKASI` belum dicek ke buku servis. Jangan dipakai untuk menyervis motor asli.
-- Semua siswa masih dihitung sebagai satu kelas.
+- Akun guru masih dibuat oleh pengelola. Siswa belum bisa dipindah kelas atau dihapus dari halaman guru.
+- Gambar 2D rem cakram masih sama untuk ketiga motor.
 - Aplikasi memerlukan internet.
