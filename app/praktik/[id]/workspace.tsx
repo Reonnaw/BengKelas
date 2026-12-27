@@ -89,6 +89,7 @@ export function Workspace({ attemptId, motor, initialSteps, limits }: WorkspaceP
       <div className="relative min-h-0 flex-1">
         <ModelFrame picture={{ of: "DISC_BRAKE", selected, removed: state.removed, onSelect: selectPart }}>
           <DiscBrakeCanvas
+            motor={motor}
             selected={selected}
             removed={state.removed}
             replaced={state.replaced}

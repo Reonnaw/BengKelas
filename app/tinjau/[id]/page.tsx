@@ -60,7 +60,7 @@ async function ReviewContent({ params }: Pick<PageProps<"/tinjau/[id]">, "params
           : `Dikerjakan sejak ${timeFormat.format(startedAt)} WIB, belum selesai`}
       </p>
       <ScoreHistory attempts={history} path="/tinjau" currentId={id} />
-      {steps.length > 0 && <Replay key={id} steps={steps} />}
+      {steps.length > 0 && <Replay key={id} steps={steps} motor={motor} />}
       <div className="mt-8">
         {finishedAt ? (
           <ScoreReport attempt={attempt}>{answerAndBackLink}</ScoreReport>

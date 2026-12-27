@@ -1,19 +1,20 @@
 "use client";
 
-import type { Component, Tool } from "@/generated/prisma/enums";
+import type { Component, Motor, Tool } from "@/generated/prisma/enums";
 import type { AssemblyProps } from "@/components/viewer/assembly";
 import { ModelCanvas } from "@/components/viewer/model-canvas";
+import { DISC_BRAKE_BY_MOTOR } from "./by-motor";
 import { MeasuringTool } from "./measuring-tool";
-import { DISC_BRAKE } from "./model";
 
 /** Pengukuran yang baru saja dilakukan. `stepNumber` membuat gerakan alatnya diputar ulang. */
 type Measurement = { component: Component; tool: Tool; stepNumber: number };
 
 type DiscBrakeCanvasProps = Omit<AssemblyProps, "attachment"> & {
+  motor?: Motor;
   measurement?: Measurement | null;
 };
 
-export default function DiscBrakeCanvas({ measurement, ...props }: DiscBrakeCanvasProps) {
+export default function DiscBrakeCanvas({ motor = "MATIC", measurement, ...props }: DiscBrakeCanvasProps) {
   const attachment = measurement
     ? {
         part: measurement.component,
@@ -27,5 +28,5 @@ export default function DiscBrakeCanvas({ measurement, ...props }: DiscBrakeCanv
       }
     : null;
 
-  return <ModelCanvas model={DISC_BRAKE} attachment={attachment} {...props} />;
+  return <ModelCanvas model={DISC_BRAKE_BY_MOTOR[motor]} attachment={attachment} {...props} />;
 }

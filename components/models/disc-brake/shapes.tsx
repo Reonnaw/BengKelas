@@ -4,10 +4,11 @@ import {
   Path,
   Shape,
   TubeGeometry,
+  Vector2,
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { Solid } from "@/components/viewer/finish";
+import { type Finish, Solid } from "@/components/viewer/finish";
 import { circleHole, hexagon, LATHE_SIDE, plate, roundedShape, threadProfile, turned } from "@/components/viewer/geometry";
 
 // BELUM DIVERIFIKASI: bentuk dan proporsi disederhanakan, bukan ukuran asli.
@@ -20,21 +21,40 @@ export const DISC_RADIUS = 1.6;
 export const PIN_X = 0.41;
 export const BOLT_POSITION = { x: 0.31, y: 0.7 };
 
-function createDiscRing() {
+type DiscStyle = {
+  /** Jarak tiap baris lubang dari poros. */
+  holeRows: readonly number[];
+  /** Geseran tiap baris lubang, dalam radian. */
+  slant: number;
+  arms: number;
+  /** Banyaknya lekukan di tepi luar. Kosong berarti tepinya bulat. */
+  waves?: number;
+};
+
+function createDiscRing({ holeRows, slant, waves }: DiscStyle) {
   const shape = new Shape();
-  shape.absarc(0, 0, DISC_RADIUS, 0, TAU, false);
+  if (waves) {
+    const edge = Array.from({ length: waves * 16 }, (_, i) => (i / (waves * 16)) * TAU);
+    shape.setFromPoints(
+      edge.map((angle) => {
+        const radius = DISC_RADIUS - 0.03 + 0.03 * Math.cos(angle * waves);
+        return new Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      }),
+    );
+  } else {
+    shape.absarc(0, 0, DISC_RADIUS, 0, TAU, false);
+  }
   shape.holes.push(new Path().absarc(0, 0, 0.98, 0, TAU, true));
   for (let group = 0; group < 14; group++) {
-    [1.1, 1.24, 1.38, 1.5].forEach((radius, i) => {
-      const angle = (group / 14) * TAU + i * 0.075;
+    holeRows.forEach((radius, i) => {
+      const angle = (group / 14) * TAU + i * slant;
       shape.holes.push(circleHole([Math.cos(angle) * radius, Math.sin(angle) * radius], 0.042, 14));
     });
   }
   return plate(shape, -0.05, 0.05, 0.008, 64);
 }
 
-function createDiscCarrier() {
-  const arms = 5;
+function createDiscCarrier({ arms }: DiscStyle) {
   const shape = new Shape();
   shape.absarc(0, 0, 1.02, 0, TAU, false);
   shape.holes.push(new Path().absarc(0, 0, 0.32, 0, TAU, true));
@@ -54,26 +74,32 @@ function createDiscCarrier() {
   return plate(shape, -0.035, 0.075, 0.01, 40);
 }
 
-const discRing = createDiscRing();
-const discCarrier = createDiscCarrier();
 const rivet = turned([[0, -0.1], [0.045, -0.1], [0.06, -0.085], [0.06, 0.085], [0.045, 0.1], [0, 0.1]], 20);
 
-export function Disc() {
-  return (
-    <>
-      <Solid geometry={discRing} finish="brushedMetal" />
-      <Solid geometry={discCarrier} finish="darkSteel" />
-      {Array.from({ length: 5 }, (_, i) => (i / 5) * TAU).map((angle) => (
-        <Solid
-          key={angle}
-          geometry={rivet}
-          finish="steel"
-          position={[Math.cos(angle) * 0.97, Math.sin(angle) * 0.97, 0]}
-        />
-      ))}
-    </>
-  );
+export function createDisc(style: DiscStyle) {
+  const ring = createDiscRing(style);
+  const carrier = createDiscCarrier(style);
+  const rivets = Array.from({ length: style.arms }, (_, i) => (i / style.arms) * TAU);
+
+  return function Disc() {
+    return (
+      <>
+        <Solid geometry={ring} finish="brushedMetal" />
+        <Solid geometry={carrier} finish="darkSteel" />
+        {rivets.map((angle) => (
+          <Solid
+            key={angle}
+            geometry={rivet}
+            finish="steel"
+            position={[Math.cos(angle) * 0.97, Math.sin(angle) * 0.97, 0]}
+          />
+        ))}
+      </>
+    );
+  };
 }
+
+export const Disc = createDisc({ holeRows: [1.1, 1.24, 1.38, 1.5], slant: 0.075, arms: 5 });
 
 function createPistonHousing() {
   const shape = roundedShape(
@@ -132,38 +158,42 @@ const hose = new TubeGeometry(
   14,
 );
 
-export function CaliperBody() {
-  return (
-    <>
-      <Solid geometry={pistonHousing} finish="castMetal" />
-      <Solid geometry={cylinderCap} finish="castMetal" side={LATHE_SIDE} />
-      <Solid geometry={capPlug} finish="darkSteel" flatShading />
-      <Solid geometry={fingers} finish="castMetal" />
-      {[-0.29, 0.29].map((y) => (
-        <Solid key={y} geometry={bridge} finish="castMetal" position={[0.49, y, 0.12]} />
-      ))}
-      {lugs.map((lug, i) => (
-        <Solid key={i} geometry={lug} finish="castMetal" />
-      ))}
-      {[1, -1].map((side) => (
-        <Solid
-          key={side}
-          geometry={boot}
-          finish="rubber"
-          side={LATHE_SIDE}
-          position={[BOLT_POSITION.x, BOLT_POSITION.y * side, 0]}
-        />
-      ))}
-      <Solid geometry={nippleHex} finish="steel" flatShading position={[-0.12, 0.53, 0.46]} />
-      <Solid geometry={nippleCap} finish="rubber" position={[-0.12, 0.63, 0.46]} />
-      <group position={[0.44, -0.3, 0]}>
-        <Solid geometry={hoseFitting} finish="steel" />
-        <Solid geometry={hoseBolt} finish="darkSteel" flatShading />
-      </group>
-      <Solid geometry={hose} finish="rubber" />
-    </>
-  );
+export function createCaliperBody(finish: Finish) {
+  return function CaliperBody() {
+    return (
+      <>
+        <Solid geometry={pistonHousing} finish={finish} />
+        <Solid geometry={cylinderCap} finish={finish} side={LATHE_SIDE} />
+        <Solid geometry={capPlug} finish="darkSteel" flatShading />
+        <Solid geometry={fingers} finish={finish} />
+        {[-0.29, 0.29].map((y) => (
+          <Solid key={y} geometry={bridge} finish={finish} position={[0.49, y, 0.12]} />
+        ))}
+        {lugs.map((lug, i) => (
+          <Solid key={i} geometry={lug} finish={finish} />
+        ))}
+        {[1, -1].map((side) => (
+          <Solid
+            key={side}
+            geometry={boot}
+            finish="rubber"
+            side={LATHE_SIDE}
+            position={[BOLT_POSITION.x, BOLT_POSITION.y * side, 0]}
+          />
+        ))}
+        <Solid geometry={nippleHex} finish="steel" flatShading position={[-0.12, 0.53, 0.46]} />
+        <Solid geometry={nippleCap} finish="rubber" position={[-0.12, 0.63, 0.46]} />
+        <group position={[0.44, -0.3, 0]}>
+          <Solid geometry={hoseFitting} finish="steel" />
+          <Solid geometry={hoseBolt} finish="darkSteel" flatShading />
+        </group>
+        <Solid geometry={hose} finish="rubber" />
+      </>
+    );
+  };
 }
+
+export const CaliperBody = createCaliperBody("castMetal");
 
 const pistonCup = turned([
   [0, 0.07], [0.17, 0.07], [0.17, -0.15], [0.19, -0.17], [0.235, -0.17], [0.247, -0.158],
