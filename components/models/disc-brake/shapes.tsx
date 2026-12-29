@@ -8,8 +8,9 @@ import {
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import type { Motor } from "@/generated/prisma/enums";
 import { type Finish, Solid } from "@/components/viewer/finish";
-import { circleHole, hexagon, LATHE_SIDE, plate, roundedShape, threadProfile, turned } from "@/components/viewer/geometry";
+import { arcBand, around, circleHole, hexagon, LATHE_SIDE, plate, roundedShape, threadProfile, turned } from "@/components/viewer/geometry";
 
 // BELUM DIVERIFIKASI: bentuk dan proporsi disederhanakan, bukan ukuran asli.
 // Sumbu z searah poros roda. Sisi luar motor, tempat piston, ada di z positif.
@@ -31,7 +32,13 @@ type DiscStyle = {
   waves?: number;
 };
 
-function createDiscRing({ holeRows, slant, waves }: DiscStyle) {
+export const DISC_STYLES: Record<Motor, DiscStyle> = {
+  MATIC: { holeRows: [1.1, 1.24, 1.38, 1.5], slant: 0.075, arms: 5 },
+  MANUAL: { holeRows: [1.16, 1.42], slant: 0.22, arms: 4 },
+  KOPLING: { holeRows: [1.1, 1.22, 1.34, 1.46], slant: -0.1, arms: 7, waves: 14 },
+};
+
+function createDiscRing({ holeRows, slant, waves }: DiscStyle, thickness: number) {
   const shape = new Shape();
   if (waves) {
     const edge = Array.from({ length: waves * 16 }, (_, i) => (i / (waves * 16)) * TAU);
@@ -51,7 +58,7 @@ function createDiscRing({ holeRows, slant, waves }: DiscStyle) {
       shape.holes.push(circleHole([Math.cos(angle) * radius, Math.sin(angle) * radius], 0.042, 14));
     });
   }
-  return plate(shape, -0.05, 0.05, 0.008, 64);
+  return plate(shape, -thickness / 2, thickness / 2, 0.008, 64);
 }
 
 function createDiscCarrier({ arms }: DiscStyle) {
@@ -76,15 +83,16 @@ function createDiscCarrier({ arms }: DiscStyle) {
 
 const rivet = turned([[0, -0.1], [0.045, -0.1], [0.06, -0.085], [0.06, 0.085], [0.045, 0.1], [0, 0.1]], 20);
 
-export function createDisc(style: DiscStyle) {
-  const ring = createDiscRing(style);
+/** Cakram aus dibuat lebih tipis daripada ukuran aslinya, karena selisih setengah milimeter tidak akan terlihat. */
+export function createDisc(style: DiscStyle, isWorn = false) {
+  const ring = createDiscRing(style, isWorn ? 0.055 : 0.1);
   const carrier = createDiscCarrier(style);
   const rivets = Array.from({ length: style.arms }, (_, i) => (i / style.arms) * TAU);
 
   return function Disc() {
     return (
       <>
-        <Solid geometry={ring} finish="brushedMetal" />
+        <Solid geometry={ring} finish={isWorn ? "scoredMetal" : "brushedMetal"} />
         <Solid geometry={carrier} finish="darkSteel" />
         {rivets.map((angle) => (
           <Solid
@@ -99,7 +107,7 @@ export function createDisc(style: DiscStyle) {
   };
 }
 
-export const Disc = createDisc({ holeRows: [1.1, 1.24, 1.38, 1.5], slant: 0.075, arms: 5 });
+export const Disc = createDisc(DISC_STYLES.MATIC);
 
 function createPistonHousing() {
   const shape = roundedShape(
@@ -212,6 +220,27 @@ export function PistonSeal() {
     <>
       <Solid geometry={fluidSeal} finish="rubber" side={LATHE_SIDE} />
       <Solid geometry={dustSeal} finish="rubber" side={LATHE_SIDE} />
+    </>
+  );
+}
+
+export function RustyPiston() {
+  return <Solid geometry={pistonCup} finish="rust" side={LATHE_SIDE} />;
+}
+
+const SEAL_CRACKS = 9;
+const crackedSeal = plate(
+  around(SEAL_CRACKS).map((start) => arcBand(0.247, 0.292, start + 0.03, start + TAU / SEAL_CRACKS - 0.03)),
+  0.02,
+  0.075,
+  0.004,
+);
+
+export function CrackedSeal() {
+  return (
+    <>
+      <Solid geometry={crackedSeal} finish="driedRubber" />
+      <Solid geometry={dustSeal} finish="driedRubber" side={LATHE_SIDE} />
     </>
   );
 }

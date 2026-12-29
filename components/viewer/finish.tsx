@@ -33,8 +33,8 @@ function createGrainTexture() {
   return texture;
 }
 
-/** Garis melingkar bekas gesekan kampas di permukaan cakram. */
-function createBrushedTexture(discRadius: number) {
+/** Garis melingkar bekas gesekan kampas di permukaan cakram. Di cakram yang aus, sebagian garisnya menjadi alur. */
+function createBrushedTexture(discRadius: number, isWorn = false) {
   const size = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -50,6 +50,15 @@ function createBrushedTexture(discRadius: number) {
       context.beginPath();
       context.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
       context.stroke();
+    }
+    if (isWorn) {
+      for (let radius = size * 0.32; radius < size / 2; radius += 9 + Math.random() * 12) {
+        context.strokeStyle = "#5c5c5c";
+        context.lineWidth = 2 + Math.random() * 4;
+        context.beginPath();
+        context.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
+        context.stroke();
+      }
     }
   }
   const texture = new CanvasTexture(canvas);
@@ -91,11 +100,15 @@ function createTreadTexture() {
 const grain = createGrainTexture();
 const tread = createTreadTexture();
 const brushed = createBrushedTexture(1.6);
+const scored = createBrushedTexture(1.6, true);
 
-/** Semua bahan memakai abu netral. Bedanya hanya di kilap dan tekstur. */
+/** Selain karat, semua bahan memakai abu netral. Bedanya hanya di kilap dan tekstur. */
 const FINISHES = {
   castMetal: { color: "#a6a8a7", metalness: 0.7, roughness: 0.5, bumpMap: grain, bumpScale: 0.6 },
   brushedMetal: { color: "#e2e4e3", metalness: 0.75, roughness: 0.55, roughnessMap: brushed, map: brushed },
+  scoredMetal: { color: "#c4c6c5", metalness: 0.6, roughness: 0.7, map: scored, bumpMap: scored, bumpScale: 5 },
+  rust: { color: "#54392a", metalness: 0.15, roughness: 1, bumpMap: grain, bumpScale: 4 },
+  driedRubber: { color: "#6b6d6c", metalness: 0, roughness: 1, bumpMap: grain, bumpScale: 3 },
   steel: { color: "#8f9190", metalness: 0.85, roughness: 0.35 },
   darkSteel: { color: "#565857", metalness: 0.7, roughness: 0.45 },
   chrome: { color: "#e6e9e8", metalness: 1, roughness: 0.14 },
