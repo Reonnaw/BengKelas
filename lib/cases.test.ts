@@ -4,7 +4,7 @@ import { Motor } from "../generated/prisma/enums.ts";
 import { CASES } from "../prisma/cases.ts";
 import { readWithTool } from "./brake.ts";
 import type { StepRecord } from "./practice.ts";
-import { calculateScore, findProof, MAX_SCORE } from "./scoring.ts";
+import { calculateScore, describeFault, findProof, MAX_SCORE } from "./scoring.ts";
 
 const EMPTY_STEP = {
   number: 0,
@@ -32,6 +32,17 @@ for (const serviceCase of CASES) {
     assert.deepEqual(calculateScore(steps, serviceCase), MAX_SCORE);
   });
 }
+
+test("setiap part yang harus diganti punya tanda rusak", () => {
+  for (const serviceCase of CASES) {
+    for (const part of serviceCase.partsToReplace) {
+      assert.notEqual(describeFault(part, serviceCase), "", `${serviceCase.slug}: ${part}`);
+    }
+  }
+  const [padsCase] = CASES;
+  assert.equal(describeFault("INNER_PAD", padsCase), "tebalnya 0,7 mm, di bawah batas 1,0 mm");
+  assert.equal(describeFault("DISC", padsCase), "");
+});
 
 test("kasus di satu motor punya keluhan yang sama dan penyebab yang berbeda", () => {
   for (const motor of Object.values(Motor)) {

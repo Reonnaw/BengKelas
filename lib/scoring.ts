@@ -1,5 +1,5 @@
 import type { Component, Diagnosis, Tool } from "../generated/prisma/enums.ts";
-import { isReadCorrectly, readWithTool } from "./brake.ts";
+import { describeInspection, formatMm, isReadCorrectly, readWithTool } from "./brake.ts";
 import { replaySteps, type StepInput, type StepRecord } from "./practice.ts";
 
 export type AnswerKey = {
@@ -63,6 +63,15 @@ export function findResult(input: StepInput, { measurements, failedInspections }
 export function findProof({ measurements, failedInspections }: AnswerKey) {
   const worn = measurements.filter(({ actualMm, limitMm }) => actualMm < limitMm);
   return [...worn.map(({ component }) => component), ...failedInspections];
+}
+
+/** Tanda rusak satu part di kasus ini. Kosong kalau part-nya masih bagus. */
+export function describeFault(component: Component, key: AnswerKey) {
+  if (!findProof(key).includes(component)) return "";
+  const measurement = key.measurements.find((other) => other.component === component);
+  if (!measurement) return describeInspection(component, true);
+  const { actualMm, limitMm, correctTool } = measurement;
+  return `tebalnya ${formatMm(actualMm, correctTool)}, di bawah batas ${formatMm(limitMm, correctTool)}`;
 }
 
 function scoreDiagnosis(steps: readonly StepRecord[], key: AnswerKey) {
