@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { CheckIcon, CrossIcon } from "@/components/icons";
 import { ScoreScale } from "@/components/score-scale";
+import { WearComparison } from "@/components/wear-comparison";
 import Picture from "@/components/viewer/picture";
 import type { Component } from "@/generated/prisma/enums";
 import { type GradedAttempt, readScore } from "@/lib/attempts";
-import { COMPONENT_LABELS, describeInspection, formatMm, TOOLS } from "@/lib/brake";
+import { COMPONENT_LABELS, describeInspection, findVisiblePads, formatMm, TOOLS } from "@/lib/brake";
 import { describeMisreading, describeRecordedStep, DIAGNOSIS_LABELS, listLabels, replaySteps } from "@/lib/practice";
-import { findProof, MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
+import { describeFault, findProof, MAX_SCORE, type Score, SCORE_LABELS, totalScore } from "@/lib/scoring";
 
 /** Skor dan rinciannya, dibaca siswa dan guru. `children` ditulis di samping angka skornya, di atas warna gelap. */
 export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; children: ReactNode }) {
@@ -15,6 +16,7 @@ export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; chi
   const { diagnosis, evidence, readings, inspections, replaced } = replaySteps(attempt.steps);
   const rejectedSteps = attempt.steps.filter(({ accepted }) => !accepted);
   const proof = findProof(attempt.case);
+  const isRepairWrong = diagnosis !== correctDiagnosis || score.parts < MAX_SCORE.parts;
   const missedProof = proof.filter((component) => !evidence.includes(component));
 
   function describeEvidence(component: Component) {
@@ -45,6 +47,14 @@ export function ScoreReport({ attempt, children }: { attempt: GradedAttempt; chi
           </figcaption>
         </figure>
       </div>
+
+      {isRepairWrong && (
+        <WearComparison
+          motor={motor}
+          pads={findVisiblePads(measurements)}
+          parts={partsToReplace.map((component) => ({ component, fault: describeFault(component, attempt.case) }))}
+        />
+      )}
 
       <div className="mt-8 gap-x-14 lg:columns-2">
         <Section aspect="diagnosis" score={score}>

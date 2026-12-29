@@ -30,7 +30,7 @@ Tanpa akun:
 Siswa:
 
 - Mengerjakan tiga kasus rem depan, satu untuk tiap jenis motor. Keluhannya mirip, jadi penyebabnya hanya ketemu dengan mengukur dan memeriksa. Angka di jangka sorong dan mikrometer dibaca sendiri oleh siswa. Kalau kasusnya diulang, penyebab dan ukurannya berganti.
-- Melihat skor tiap percobaan beserta alasan nilainya.
+- Melihat skor tiap percobaan beserta alasan nilainya. Kalau diagnosis atau part yang diganti salah, bentuk part sebelum dan sesudah diganti bisa dibandingkan dalam 3D.
 
 Guru:
 
@@ -186,5 +186,5 @@ Jawaban 200 berarti basis data terbaca, 401 berarti kuncinya salah, dan 500 bera
 
 - Ukuran, batas servis, dan urutan bongkar yang ditandai `BELUM DIVERIFIKASI` belum dicek ke buku servis. Jangan dipakai untuk menyervis motor asli.
 - Akun guru masih dibuat oleh pengelola.
-- Kampas yang aus hanya terlihat di model 3D. Gambar 2D memakai kampas yang sama di semua kasus.
+- Selama praktik, hanya kampas yang terlihat aus, dan hanya di model 3D. Kerusakan part lain baru digambar di halaman hasil. Gambar 2D sama di semua kasus.
 - Aplikasi memerlukan internet.
